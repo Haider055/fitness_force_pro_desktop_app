@@ -11,7 +11,11 @@ import 'package:http/http.dart' as http;
 class CheckFeeRecordsController extends GetxController {
   final searchController = TextEditingController().obs;
 
-  Future<List<StudentFee>> fetchFeeRecords(String id, String name) async {
+  Future<List<StudentFee>> fetchFeeRecords(
+    String id,
+    String name,
+    BuildContext context,
+  ) async {
     try {
       String gymId = Commons.subscriber.id;
       List<StudentFee> list = [];
@@ -37,12 +41,7 @@ class CheckFeeRecordsController extends GetxController {
       } else if (response.statusCode == 404) {
         return list;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return list;
       }
     } catch (e) {
@@ -50,7 +49,76 @@ class CheckFeeRecordsController extends GetxController {
     }
   }
 
-  Future<List<Pending>> fetchPendingDuesFeeRecords() async {
+  Future<List<Pending>> getPendingofFeeRecord(
+    String feeId,
+    BuildContext context,
+  ) async {
+    try {
+      String gymId = Commons.subscriber.id;
+      List<Pending> list = [];
+      final response = await http.get(
+        Uri.parse(
+          "${Commons.host}/Test/getPendingofFeeRecord.php?feeId=$feeId&gymId=$gymId",
+        ),
+        headers: {"Content-Type": "application/json"},
+      );
+
+      Map<String, dynamic> jsonData = json.decode(response.body);
+
+      if (response.statusCode == 200) {
+        if (jsonData['message'] == "DATA FETCHED SUCCESSFULLY") {
+          Iterable l = json.decode(response.body)["data"];
+          list = List<Pending>.from(l.map((model) => Pending.fromJson(model)));
+          return list;
+        } else {
+          return list;
+        }
+      } else if (response.statusCode == 404) {
+        return list;
+      } else {
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
+        return list;
+      }
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
+  Future<List<Pending>> getAllPendingofMember(
+    String id,
+    BuildContext context,
+  ) async {
+    try {
+      String gymId = Commons.subscriber.id;
+      List<Pending> list = [];
+      final response = await http.get(
+        Uri.parse(
+          "${Commons.host}/Test/getAllPendingofMember.php?student_id=$id&gymId=$gymId",
+        ),
+        headers: {"Content-Type": "application/json"},
+      );
+
+      Map<String, dynamic> jsonData = json.decode(response.body);
+
+      if (response.statusCode == 200) {
+        if (jsonData['message'] == "DATA FETCHED SUCCESSFULLY") {
+          Iterable l = json.decode(response.body)["data"];
+          list = List<Pending>.from(l.map((model) => Pending.fromJson(model)));
+          return list;
+        } else {
+          return list;
+        }
+      } else if (response.statusCode == 404) {
+        return list;
+      } else {
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
+        return list;
+      }
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
+
+  Future<List<Pending>> fetchPendingDuesFeeRecords(BuildContext context) async {
     try {
       List<Pending> list = [];
       String gymId = Commons.subscriber.id;
@@ -74,12 +142,7 @@ class CheckFeeRecordsController extends GetxController {
       } else if (response.statusCode == 404) {
         return list;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return list;
       }
     } catch (e) {
@@ -87,7 +150,7 @@ class CheckFeeRecordsController extends GetxController {
     }
   }
 
-  Future<List<Pending>> getClearPendingDuesRecords() async {
+  Future<List<Pending>> getClearPendingDuesRecords(BuildContext context) async {
     try {
       List<Pending> list = [];
       String gymId = Commons.subscriber.id;
@@ -111,12 +174,7 @@ class CheckFeeRecordsController extends GetxController {
       } else if (response.statusCode == 404) {
         return list;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return list;
       }
     } catch (e) {
@@ -125,6 +183,7 @@ class CheckFeeRecordsController extends GetxController {
   }
 
   Future<bool> clearPendingDueRecord(
+    BuildContext context,
     String id,
     String studentId,
     String regarding,
@@ -140,43 +199,29 @@ class CheckFeeRecordsController extends GetxController {
         ),
         headers: {"Content-Type": "application/json"},
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
       if (response.statusCode == 200) {
         if (jsonData['message'] == "Data Updated Successfully") {
           Get.snackbar(
-            "Amount has been Cleared.",
-            "",
+            "Amount has Received.",
+            "The Amount of $amount has been Received",
             colorText: Colors.white,
             backgroundColor: Colors.green,
           );
 
           return true;
         } else {
-          Get.snackbar(
-            "Error",
-            "Something went wrong!",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong!");
           return false;
         }
       } else if (response.statusCode == 404) {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return false;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return false;
       }
     } catch (e) {
@@ -184,7 +229,7 @@ class CheckFeeRecordsController extends GetxController {
     }
   }
 
-  Future<bool> deleteAllPendingDueRecord() async {
+  Future<bool> deleteAllPendingDueRecord(BuildContext context) async {
     try {
       String gymId = Commons.subscriber.id;
       String admin = Commons.admin.name!;
@@ -194,42 +239,28 @@ class CheckFeeRecordsController extends GetxController {
         ),
         headers: {"Content-Type": "application/json"},
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
       if (response.statusCode == 200) {
         if (jsonData['message'] == "All pending records deleted successfully") {
           Get.snackbar(
+            "All Records Deleted",
             "All Records has been deleted.",
-            "",
             colorText: Colors.white,
             backgroundColor: Colors.green,
           );
           return true;
         } else {
-          Get.snackbar(
-            "Error",
-            "Something went wrong!",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong!");
           return false;
         }
       } else if (response.statusCode == 404) {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return false;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return false;
       }
     } catch (e) {
@@ -238,6 +269,7 @@ class CheckFeeRecordsController extends GetxController {
   }
 
   Future<bool> deletePendingDueRecord(
+    BuildContext context,
     String id,
     String studentId,
     String regarding,
@@ -253,42 +285,28 @@ class CheckFeeRecordsController extends GetxController {
         ),
         headers: {"Content-Type": "application/json"},
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
       if (response.statusCode == 200) {
         if (jsonData['message'] == "Data Updated Successfully") {
           Get.snackbar(
-            "Records has been deleted.",
-            "",
+            "Deleted",
+            "Record has been deleted.",
             colorText: Colors.white,
             backgroundColor: Colors.green,
           );
           return true;
         } else {
-          Get.snackbar(
-            "Error",
-            "Something went wrong!",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong!");
           return false;
         }
       } else if (response.statusCode == 404) {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return false;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return false;
       }
     } catch (e) {
@@ -296,7 +314,10 @@ class CheckFeeRecordsController extends GetxController {
     }
   }
 
-  Future<List<Student>> getTodayFeePayingStudents(String date) async {
+  Future<List<Student>> getTodayFeePayingStudents(
+    String date,
+    BuildContext context,
+  ) async {
     try {
       List<Student> list = [];
       String gymId = Commons.subscriber.id;
@@ -320,12 +341,7 @@ class CheckFeeRecordsController extends GetxController {
       } else if (response.statusCode == 404) {
         return list;
       } else {
-        Get.snackbar(
-          "Error",
-          "Something went wrong!",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong!");
         return list;
       }
     } catch (e) {

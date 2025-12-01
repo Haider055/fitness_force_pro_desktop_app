@@ -76,13 +76,14 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                             child: Text(
                               selectedMemberRecords,
                               style: const TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Color(MyColors.midGrayColor),
                               ),
                             ),
                           ),
                           const SizedBox(height: 16.0),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16.0),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -99,7 +100,7 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                                 Expanded(
                                   flex: 3,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 12.0),
+                                    padding: EdgeInsets.only(left: 12.0),
                                     child: HeadingTextW500(
                                       text: "Member",
                                       centerAlign: false,
@@ -175,8 +176,8 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                 final student = students[index];
                 return Container(
                   color: index % 2 == 0
-                      ? Color(MyColors.appbackgroundColor)
-                      : Color(MyColors.white),
+                      ? const Color(MyColors.appbackgroundColor)
+                      : const Color(MyColors.white),
                   width: double.maxFinite,
                   child: Padding(
                     padding: const EdgeInsets.all(10.0),
@@ -189,6 +190,7 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                               student.localId!,
                               style: const TextStyle(
                                 color: Colors.black,
+                                fontFamily: 'Poppins',
                                 fontSize: 16.0,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -219,7 +221,7 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                                           "lib/assets/images/noProfileimage.jpg",
                                         ),
                                       ),
-                                SizedBox(width: 10),
+                                const SizedBox(width: 10),
                                 Column(
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,6 +230,7 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                                       student.name!,
                                       style: const TextStyle(
                                         color: Colors.black,
+                                        fontFamily: 'Poppins',
                                         fontSize: 15.0,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -236,6 +239,7 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                                       student.fatherName!,
                                       style: const TextStyle(
                                         color: Color(MyColors.grayColor2),
+                                        fontFamily: 'Poppins',
                                         fontSize: 13,
                                       ),
                                     ),
@@ -253,6 +257,7 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 14.0,
+                                fontFamily: 'Poppins',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -266,12 +271,16 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 14.0,
+                                fontFamily: 'Poppins',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
                         ),
-                        Expanded(flex: 2, child: Center(child: SizedBox())),
+                        const Expanded(
+                          flex: 2,
+                          child: Center(child: SizedBox()),
+                        ),
                       ],
                     ),
                   ),
@@ -284,7 +293,10 @@ class _TodayFeePayingStudentsState extends State<TodayFeePayingStudents> {
   void getStudentsList() async {
     try {
       todayDate = Commons.getCurrentDate();
-      studentList = await controller.getTodayFeePayingStudents(todayDate);
+      studentList = await controller.getTodayFeePayingStudents(
+        todayDate,
+        context,
+      );
       selectedMemberRecords = "Records Found: ${studentList.length}";
       if (mounted) {
         setState(() {

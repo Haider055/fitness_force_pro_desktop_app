@@ -5,7 +5,6 @@ import 'package:fitness_force_desktop_app/Texts/Heading2.dart';
 import 'package:fitness_force_desktop_app/controllers/AllStudentsController.dart';
 import 'package:fitness_force_desktop_app/controllers/NotificationsController.dart';
 import 'package:fitness_force_desktop_app/models/Notify.dart';
-import 'package:fitness_force_desktop_app/views/screens/EditMemberData.dart';
 import 'package:fitness_force_desktop_app/views/screens/MainScreen.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
@@ -52,7 +51,7 @@ class _NotificationsState extends State<Notifications> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Obx(() {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,14 +62,12 @@ class _NotificationsState extends State<Notifications> {
                 color: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadiusGeometry.circular(10),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: isLoading.value
-                    ? Expanded(
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: Color(MyColors.themeColor),
-                          ),
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(MyColors.themeColor),
                         ),
                       )
                     : Column(
@@ -86,6 +83,7 @@ class _NotificationsState extends State<Notifications> {
                               child: Text(
                                 "Records Found: ${totalRecords.value}",
                                 style: const TextStyle(
+                                  fontFamily: 'Poppins',
                                   color: Color(MyColors.midGrayColor),
                                 ),
                               ),
@@ -106,17 +104,16 @@ class _NotificationsState extends State<Notifications> {
                       showDeleteAllDialog(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(
-                        MyColors.themeColor,
-                      ), // purple color
+                      backgroundColor: const Color(MyColors.themeColor),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       elevation: 0,
                     ),
                     child: const Text(
                       "Clear All",
                       style: TextStyle(
+                        fontFamily: 'Poppins',
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
@@ -141,7 +138,7 @@ class _NotificationsState extends State<Notifications> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -152,15 +149,20 @@ class _NotificationsState extends State<Notifications> {
                     "Delete All Notifications",
                     style: TextStyle(
                       fontSize: 20,
+                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     "Are you sure to delete All Notifications?",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -179,18 +181,20 @@ class _NotificationsState extends State<Notifications> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.calenderGrayColor),
+                            backgroundColor: const Color(
+                              MyColors.calenderGrayColor,
+                            ),
                           ),
                           child: const Text(
                             "Cancel",
                             style: TextStyle(
                               color: Colors.white,
-                              fontWeight: FontWeight.w500,
+fontFamily: 'Poppins',                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       SizedBox(
                         width: 110,
                         height: 40,
@@ -220,12 +224,12 @@ class _NotificationsState extends State<Notifications> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "Yes",
                             style: TextStyle(
-                              color: Colors.white,
+fontFamily: 'Poppins',                              color: Colors.white,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -241,7 +245,6 @@ class _NotificationsState extends State<Notifications> {
       },
     );
   }
-
 
   Widget buildPosts(List<Notify> notifications) {
     // ListView Builder to show data in a list
@@ -262,8 +265,8 @@ class _NotificationsState extends State<Notifications> {
         // Split by space, last part is time, rest is date
         return Container(
           color: index % 2 == 0
-              ? Color(MyColors.appbackgroundColor)
-              : Color(MyColors.white),
+              ? const Color(MyColors.appbackgroundColor)
+              : const Color(MyColors.white),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(
@@ -272,13 +275,13 @@ class _NotificationsState extends State<Notifications> {
                   flex: 10,
                   child: Row(
                     children: [
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       SvgPicture.asset(
                         "lib/assets/icons/bellIconpurple.svg",
                         width: 40,
                         height: 40,
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,7 +324,7 @@ class _NotificationsState extends State<Notifications> {
                           width: 26,
                           height: 26,
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Column(
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +335,7 @@ class _NotificationsState extends State<Notifications> {
                               maxLines: 2,
                               style: const TextStyle(
                                 color: Color(MyColors.black),
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 fontFamily: 'Poppins',
                               ),
@@ -343,7 +346,7 @@ class _NotificationsState extends State<Notifications> {
                               maxLines: 2,
                               style: const TextStyle(
                                 color: Color(MyColors.black),
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 fontFamily: 'Poppins',
                               ),

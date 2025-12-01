@@ -12,7 +12,6 @@ import 'package:fitness_force_desktop_app/views/widgets/MyButton.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_viewer/photo_viewer.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class PendingDueFeeRecords extends StatefulWidget {
   const PendingDueFeeRecords({super.key});
@@ -79,6 +78,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                               child: Text(
                                 "Records: ${studentFeeList.length}",
                                 style: const TextStyle(
+                                  fontFamily: 'Poppins',
                                   color: Color(MyColors.midGrayColor),
                                 ),
                               ),
@@ -88,8 +88,8 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                           const SizedBox(height: 10.0),
 
                           // ---- HEADER ROW ----
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16.0),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -106,7 +106,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                                 Expanded(
                                   flex: 3,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 12.0),
+                                    padding: EdgeInsets.only(left: 12.0),
                                     child: HeadingTextW500(
                                       text: "Member",
                                       centerAlign: false,
@@ -159,7 +159,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                                     ),
                                   ),
                                 ),
-                                const Expanded(flex: 1, child: SizedBox()),
+                                Expanded(flex: 1, child: SizedBox()),
                               ],
                             ),
                           ),
@@ -209,8 +209,8 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
               final record = studentFeeList[index];
               return Container(
                 color: index % 2 == 0
-                    ? Color(MyColors.appbackgroundColor)
-                    : Color(MyColors.white),
+                    ? const Color(MyColors.appbackgroundColor)
+                    : const Color(MyColors.white),
                 margin: const EdgeInsets.symmetric(vertical: 7),
                 width: double.maxFinite,
                 child: Row(
@@ -259,7 +259,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                                     "lib/assets/images/noProfileimage.jpg",
                                   ),
                                 ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,6 +268,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                                 record.name!,
                                 style: const TextStyle(
                                   color: Color(MyColors.black),
+                                  fontFamily: 'Poppins',
                                   fontSize: 15.0,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -275,6 +276,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                               Text(
                                 record.fatherName!,
                                 style: const TextStyle(
+                                  fontFamily: 'Poppins',
                                   fontSize: 13.5,
                                   color: Color(MyColors.grayColor2),
                                 ),
@@ -350,19 +352,20 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                                   ],
                                 ),
                               ),
-                              const PopupMenuItem<String>(
-                                value: 'delete',
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.delete,
-                                      color: Color(MyColors.themeColor),
-                                    ),
-                                    SizedBox(width: 8),
-                                    Text("Delete"),
-                                  ],
+                              if (Commons.admin.type! == "1")
+                                const PopupMenuItem<String>(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.delete,
+                                        color: Color(MyColors.themeColor),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text("Delete"),
+                                    ],
+                                  ),
                                 ),
-                              ),
                             ],
                       ),
                     ),
@@ -383,7 +386,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -394,6 +397,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                     "Delete Permanently?",
                     style: TextStyle(
                       fontSize: 20,
+                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
@@ -402,7 +406,11 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                   Text(
                     "Are you sure you want to delete this Record of Pending Rs ${record.pendingAmount}?",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -425,6 +433,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                             "Cancel",
                             style: TextStyle(
                               color: Colors.black87,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -438,7 +447,9 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                         child: ElevatedButton(
                           onPressed: () async {
                             Get.back();
+                            Commons.showProgressDialog(context);
                             await controller.deletePendingDueRecord(
+                              context,
                               record.id!,
                               record.studentId!,
                               record.regarding!,
@@ -461,6 +472,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                             "Delete",
                             style: TextStyle(
                               color: Colors.white,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -487,7 +499,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -498,6 +510,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                     "Receive Pending Payment",
                     style: TextStyle(
                       fontSize: 20,
+                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
@@ -506,7 +519,11 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                   Text(
                     "Are you sure you want to Clear this Record of Pending Rs ${record.pendingAmount}?",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -529,6 +546,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                             "Cancel",
                             style: TextStyle(
                               color: Colors.black87,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -542,7 +560,9 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                         child: ElevatedButton(
                           onPressed: () async {
                             Get.back();
-                            await controller.clearPendingDueRecord(
+                            Commons.showProgressDialog(context);
+                            bool val = await controller.clearPendingDueRecord(
+                              context,
                               record.id!,
                               record.studentId!,
                               record.regarding!,
@@ -565,6 +585,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                             "Yes",
                             style: TextStyle(
                               color: Colors.white,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -583,7 +604,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
 
   void getPendingDuesList() async {
     try {
-      studentFeeList = await controller.fetchPendingDuesFeeRecords();
+      studentFeeList = await controller.fetchPendingDuesFeeRecords(context);
       studentFeeList = studentFeeList.reversed.toList();
       if (mounted) {
         setState(() {
@@ -593,10 +614,5 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
     } catch (e) {
       throw Exception(e);
     }
-  }
-
-  Future<String> getAdminName() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString("Admin_Name") ?? "";
   }
 }

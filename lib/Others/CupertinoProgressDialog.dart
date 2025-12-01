@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 class CupertinoProgressDialog extends StatelessWidget {
-  const CupertinoProgressDialog({Key? key, required this.msg})
-    : super(key: key);
+  const CupertinoProgressDialog({super.key, required this.msg});
   final String msg;
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: 70,
       height: 70,
       child: Center(

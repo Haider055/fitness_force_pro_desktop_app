@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fitness_force_desktop_app/MyColors.dart';
 
 class MyButton extends StatelessWidget {
   final String text;

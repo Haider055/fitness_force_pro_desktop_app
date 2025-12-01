@@ -48,6 +48,7 @@ class AllAdminsController extends GetxController {
         ),
         headers: {"Content-Type": "application/json"},
       );
+      Commons.hideProgressDialog();
       if (data.statusCode == 200) {
         if (json.decode(data.body)['message'] == "DATA DELTED SUCCESSFULLY") {
           return "ok";

@@ -9,10 +9,10 @@ class NotificatnIconWithBadget extends StatelessWidget {
   final VoidCallback onPressed;
 
   const NotificatnIconWithBadget({
-    Key? key,
+    super.key,
     required this.itemCount,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class NotificatnIconWithBadget extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: Color(MyColors.grayColor2).withOpacity(0.3),
+                  color: const Color(MyColors.grayColor2).withOpacity(0.3),
                   width: 1,
                 ),
               ),
@@ -52,11 +52,11 @@ class NotificatnIconWithBadget extends StatelessWidget {
                   ),
                   constraints: const BoxConstraints(minWidth: 6, minHeight: 6),
                   child: Card(
-                    color: Color(MyColors.themeColor),
+                    color: const Color(MyColors.themeColor),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadiusGeometry.circular(22),
                     ),
-                    child: SizedBox(),
+                    child: const SizedBox(),
                   ),
                 ),
               ),

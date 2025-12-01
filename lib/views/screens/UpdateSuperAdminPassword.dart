@@ -1,11 +1,7 @@
+import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
-import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
-import 'package:fitness_force_desktop_app/Texts/Heading2.dart';
-import 'package:fitness_force_desktop_app/controllers/AddFeeRecordController.dart';
-import 'package:fitness_force_desktop_app/controllers/MarkAttendanceController.dart';
 import 'package:fitness_force_desktop_app/controllers/UpdateSuperAdminPasswordController.dart';
-import 'package:fitness_force_desktop_app/views/screens/MainScreen.dart';
 import 'package:fitness_force_desktop_app/views/widgets/TextFormField1.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -93,13 +89,40 @@ class _UpdateSuperAdminPasswordState extends State<UpdateSuperAdminPassword> {
                               .value
                               .text
                               .isEmpty) {
-                        Get.snackbar(
+                        Commons.showCommonDialog(
+                          context,
+                          "Fill All Fields",
                           "Fields cannot be empty",
-                          "",
-                          backgroundColor: Colors.red,
-                          colorText: Colors.white,
                         );
                       } else {
+                        if (controller
+                                .newUsernameFieldController
+                                .value
+                                .text
+                                .length <
+                            4) {
+                          Commons.showCommonDialog(
+                            context,
+                            "Username is short",
+                            "Username must be atleast 4 character long!",
+                          );
+                          return;
+                        }
+                        if (controller
+                                .newPasswordFieldController
+                                .value
+                                .text
+                                .length <
+                            4) {
+                          Commons.showCommonDialog(
+                            context,
+                            "Password is short",
+                            "Password must be atleast 4 character long!",
+                          );
+                          return;
+                        }
+                        Commons.showProgressDialog(context);
+
                         controller.updateData(context);
                       }
                     },
@@ -115,7 +138,10 @@ class _UpdateSuperAdminPasswordState extends State<UpdateSuperAdminPassword> {
                     ),
                     child: const Text(
                       "Update Password",
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],

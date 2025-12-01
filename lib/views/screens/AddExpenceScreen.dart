@@ -19,7 +19,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AddExpenceScreen extends StatefulWidget {
   const AddExpenceScreen({super.key});
@@ -49,7 +48,6 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
 
   String yearDropDownvalue = 'Year';
   var yearDropDitems = [
-    '2024',
     '2025',
     '2026',
     '2027',
@@ -89,13 +87,14 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
       backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Padding(
         padding: const EdgeInsets.all(6.0),
-        child: Card(
-          elevation: 0,
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(10),
-          ),
-          child: Expanded(
+        child: SizedBox.expand(
+          // ⭐ FIX: replace Expanded
+          child: Card(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadiusGeometry.circular(10),
+            ),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -112,6 +111,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                         fieldController: controller.nameFieldController(),
                       ),
                     ),
+
                     const SizedBox(height: 20.0),
                     SizedBox(
                       width: 500,
@@ -121,30 +121,34 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                         fieldController: controller.amountFieldController(),
                       ),
                     ),
-                    SizedBox(height: 10),
+
+                    const SizedBox(height: 10),
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Column(
                           children: [
-                            HeadingTextW500(
+                            const HeadingTextW500(
                               text: "Select Month",
                               centerAlign: false,
                               size: 13,
                               color: MyColors.black,
                             ),
-                            SizedBox(height: 5),
+                            const SizedBox(height: 5),
                             GestureDetector(
                               onTap: () {
                                 showMonthBottomSheet();
                               },
                               child: Container(
                                 width: 200,
+                                height: 36,
                                 decoration: BoxDecoration(
-                                  color: Color(MyColors.calenderGrayColor),
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                height: 36,
                                 child: Padding(
                                   padding: const EdgeInsets.all(4.0),
                                   child: Row(
@@ -162,7 +166,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                                         size: 14,
                                         color: MyColors.white,
                                       ),
-                                      Icon(
+                                      const Icon(
                                         Icons.arrow_drop_down,
                                         color: Colors.white,
                                       ),
@@ -173,27 +177,31 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(width: 16),
+
+                        const SizedBox(width: 16),
+
                         Column(
                           children: [
-                            HeadingTextW500(
-                              text: "Select Month",
+                            const HeadingTextW500(
+                              text: "Select Year",
                               centerAlign: false,
                               size: 13,
                               color: MyColors.black,
                             ),
-                            SizedBox(height: 5),
+                            const SizedBox(height: 5),
                             GestureDetector(
                               onTap: () {
                                 showYearBottomSheet();
                               },
                               child: Container(
                                 width: 140,
+                                height: 36,
                                 decoration: BoxDecoration(
-                                  color: Color(MyColors.calenderGrayColor),
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
+                                  ),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                height: 36,
                                 child: Padding(
                                   padding: const EdgeInsets.all(4.0),
                                   child: Row(
@@ -211,7 +219,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                                         size: 14,
                                         color: MyColors.white,
                                       ),
-                                      Icon(
+                                      const Icon(
                                         Icons.arrow_drop_down,
                                         color: Colors.white,
                                       ),
@@ -226,6 +234,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                     ),
 
                     const SizedBox(height: 40.0),
+
                     Padding(
                       padding: const EdgeInsets.only(bottom: 28.0),
                       child: SizedBox(
@@ -238,11 +247,12 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                                   yearDropDownvalue == "Year") {
                                 Commons.showCommonDialog(
                                   context,
-                                  "Error",
+                                  "Select Month and Year",
                                   "Please select month and year.",
                                 );
                                 return;
                               }
+
                               if (controller
                                       .nameFieldController
                                       .value
@@ -253,40 +263,28 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                                       .value
                                       .text
                                       .isNotEmpty) {
-                                String res = await controller.addExpence(
+                                Commons.showProgressDialog(context);
+                                await controller.addExpence(
                                   context,
                                   controller.nameFieldController.value.text,
                                   controller.amountFieldController.value.text,
                                   monthDropdownvalue,
                                   yearDropDownvalue,
                                 );
-                                // if (res) {}
                               } else {
-                                Get.snackbar(
-                                  "Error",
+                                Commons.showCommonDialog(
+                                  context,
+                                  "Fill all fields",
                                   "Field cannot be empty, please fill all fields",
-                                  backgroundColor: const Color(
-                                    MyColors.themeColor,
-                                  ),
-                                  colorText: const Color(MyColors.white),
                                 );
                               }
-                            } catch (e) {
-                              e.toString();
-                            }
+                            } catch (e) {}
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(
-                              MyColors.themeColor,
-                            ), // White background
+                            backgroundColor: const Color(MyColors.themeColor),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                10,
-                              ), // Border radius 9
+                              borderRadius: BorderRadius.circular(6),
                             ),
-                            side: BorderSide(
-                              color: Colors.grey.shade300,
-                            ), // Optional border
                             padding: const EdgeInsets.symmetric(
                               vertical: 8,
                               horizontal: 20,
@@ -295,6 +293,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                           child: const Text(
                             "Add Expence",
                             style: TextStyle(
+                              fontFamily: 'Poppins',
                               fontSize: 16,
                               color: Color(MyColors.white),
                             ),
@@ -302,6 +301,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                         ),
                       ),
                     ),
+
                     isLoading
                         ? const Center(
                             child: Padding(
@@ -334,14 +334,14 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -355,13 +355,13 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -422,14 +422,14 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -443,13 +443,13 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

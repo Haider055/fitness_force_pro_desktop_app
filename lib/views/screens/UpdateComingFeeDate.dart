@@ -30,7 +30,7 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue, // header & active date color
               onPrimary: Colors.white, // text color on header
               onSurface: Colors.black, // default text color
@@ -61,7 +61,7 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
@@ -90,7 +90,7 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
                   width: 500,
                   child: Column(
                     children: [
-                      Align(
+                      const Align(
                         alignment: Alignment.topLeft,
                         child: HeadingTextW500(
                           text: "Pick Date",
@@ -106,11 +106,11 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
                         child: SizedBox(
                           height: 44,
                           child: Card(
-                            color: Color(MyColors.white),
+                            color: const Color(MyColors.white),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadiusGeometry.circular(8),
-                              side: BorderSide(
+                              side: const BorderSide(
                                 width: 1,
                                 color: Color(MyColors.grayUnFocus),
                               ),
@@ -164,7 +164,10 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
                           colorText: Colors.white,
                         );
                       } else {
-                        var res = await controller.pleseUpdateUpcomingFeeDate();
+                        Commons.showProgressDialog(context);
+                        var res = await controller.pleseUpdateUpcomingFeeDate(
+                          context,
+                        );
                         if (res) {
                           admissionDateValue.value = "";
                         }
@@ -182,7 +185,7 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
                     backgroundColor: WidgetStateProperty.all<Color>(
                       const Color(MyColors.themeColor),
                     ),
-                    elevation: WidgetStatePropertyAll(0),
+                    elevation: const WidgetStatePropertyAll(0),
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
                         borderRadius: BorderRadiusGeometry.circular(6),
@@ -191,7 +194,10 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
                   ),
                   child: const Text(
                     "Update",
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],

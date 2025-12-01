@@ -12,7 +12,6 @@ import 'package:fitness_force_desktop_app/views/widgets/MyButton.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_viewer/photo_viewer.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ClearPendingDueFeeRecords extends StatefulWidget {
   const ClearPendingDueFeeRecords({super.key});
@@ -62,8 +61,8 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
           child: Column(
             children: [
               isLoading
-                  ? Expanded(
-                      child: const Center(
+                  ? const Expanded(
+                      child: Center(
                         child: CircularProgressIndicator(
                           color: Color(MyColors.themeBlueColor),
                         ),
@@ -87,7 +86,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                                   child: ElevatedButton(
                                     onPressed: () async {
                                       if (studentFeeList.isNotEmpty) {
-                                        showDeleteDialog(context);
+                                        showDeleteAllDialog(context);
                                       } else {}
                                     },
                                     style: ElevatedButton.styleFrom(
@@ -95,13 +94,14 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                                         0xFFAA40E9,
                                       ), // purple color
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(6),
                                       ),
                                       elevation: 0,
                                     ),
                                     child: const Text(
                                       "Clear All",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: Colors.white,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -114,6 +114,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                                 child: Text(
                                   "Records: ${studentFeeList.length}",
                                   style: const TextStyle(
+                                    fontFamily: 'Poppins',
                                     color: Color(MyColors.midGrayColor),
                                   ),
                                 ),
@@ -121,8 +122,8 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                             ],
                           ),
                           const SizedBox(height: 10.0),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16.0),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -139,7 +140,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                                 Expanded(
                                   flex: 3,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 12.0),
+                                    padding: EdgeInsets.only(left: 12.0),
                                     child: HeadingTextW500(
                                       text: "Member",
                                       centerAlign: false,
@@ -300,7 +301,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                                     "lib/assets/images/noProfileimage.jpg",
                                   ),
                                 ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,6 +309,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                               Text(
                                 record.name!,
                                 style: const TextStyle(
+                                  fontFamily: 'Poppins',
                                   color: Color(MyColors.black),
                                   fontSize: 15.0,
                                   fontWeight: FontWeight.w500,
@@ -316,6 +318,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                               Text(
                                 record.fatherName!,
                                 style: const TextStyle(
+                                  fontFamily: 'Poppins',
                                   fontSize: 13.5,
                                   color: Color(MyColors.grayColor2),
                                 ),
@@ -359,7 +362,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                       flex: 2,
                       child: Center(
                         child: HeadingTextW500(
-                          text: "${record.recievedBy!}",
+                          text: record.recievedBy!,
                           centerAlign: true,
                           size: 13,
                           color: MyColors.black,
@@ -373,15 +376,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                         onSelected: (value) async {
                           // if (value == 'received') {
                           // } else {}
-                          await controller.deletePendingDueRecord(
-                            record.id!,
-                            record.studentId!,
-                            record.regarding!,
-                            record.amount!,
-                            record.name!,
-                            Commons.admin.name!,
-                          );
-                          getPendingDuesList();
+                          showDeleteDialog(context, record);
                         },
                         itemBuilder: (BuildContext context) =>
                             <PopupMenuEntry<String>>[
@@ -408,7 +403,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
           );
   }
 
-  Future<void> showDeleteDialog(BuildContext context) async {
+  Future<void> showDeleteAllDialog(BuildContext context) async {
     return showDialog(
       context: context,
       barrierDismissible: true,
@@ -418,7 +413,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -429,15 +424,140 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                     "Delete all Records?",
                     style: TextStyle(
                       fontSize: 20,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Are you sure you want to delete all Records?",
+                    textAlign: TextAlign.center,
+
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Cancel Button
+                      SizedBox(
+                        width: 110,
+                        height: 40,
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Color(0xFFE0E0E0)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            backgroundColor: Colors.white,
+                          ),
+                          child: const Text(
+                            "Cancel",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      // Delete Button
+                      SizedBox(
+                        width: 110,
+                        height: 40,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            Get.back();
+
+                            await controller.deleteAllPendingDueRecord(context);
+                            getPendingDuesList();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(
+                              MyColors.themeColor,
+                            ), // purple color
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: const Text(
+                            "Confirm",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void getPendingDuesList() async {
+    try {
+      studentFeeList = await controller.getClearPendingDuesRecords(context);
+      studentFeeList = studentFeeList.reversed.toList();
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      throw Exception(e);
+    }
+  }
+
+  Future<void> showDeleteDialog(BuildContext context, Pending record) async {
+    return showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          backgroundColor: Colors.white,
+          child: SizedBox(
+            width: 400,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    "Delete Permanently?",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "Are you sure you want to delete all Records?",
+                    "Are you sure you want to delete this Record of Pending Rs ${record.pendingAmount}?",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -460,6 +580,7 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                             "Cancel",
                             style: TextStyle(
                               color: Colors.black87,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -473,8 +594,16 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                         child: ElevatedButton(
                           onPressed: () async {
                             Get.back();
-
-                            await controller.deleteAllPendingDueRecord();
+                            Commons.showProgressDialog(context);
+                            await controller.deletePendingDueRecord(
+                              context,
+                              record.id!,
+                              record.studentId!,
+                              record.regarding!,
+                              record.amount!,
+                              record.name!,
+                              Commons.admin.name!,
+                            );
                             getPendingDuesList();
                           },
                           style: ElevatedButton.styleFrom(
@@ -487,8 +616,9 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                             elevation: 0,
                           ),
                           child: const Text(
-                            "Confirm",
+                            "Delete",
                             style: TextStyle(
+                              fontFamily: 'Poppins',
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -504,24 +634,5 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
         );
       },
     );
-  }
-
-  void getPendingDuesList() async {
-    try {
-      studentFeeList = await controller.getClearPendingDuesRecords();
-      studentFeeList = studentFeeList.reversed.toList();
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    } catch (e) {
-      throw Exception(e);
-    }
-  }
-
-  Future<String> getAdminName() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString("Admin_Name") ?? "";
   }
 }

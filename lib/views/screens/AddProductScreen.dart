@@ -1,20 +1,11 @@
 import 'dart:io';
-import 'dart:ui';
 import 'package:file_picker/file_picker.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/controllers/AddnewProductController.dart';
-import 'package:fitness_force_desktop_app/views/screens/AdminLoginScreen.dart';
 import 'package:flutter/material.dart';
-import 'package:fitness_force_desktop_app/views/screens/MainScreen.dart';
-import 'package:fitness_force_desktop_app/views/widgets/MyButton.dart';
 import 'package:fitness_force_desktop_app/views/widgets/TextFormField1.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
-import 'package:fitness_force_desktop_app/controllers/AddnewStudentController.dart';
-import 'package:fitness_force_desktop_app/models/Student.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -174,7 +165,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                   ), // White background
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(
-                                      10,
+                                      6,
                                     ), // Border radius 9
                                   ),
                                   side: BorderSide(
@@ -189,6 +180,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                   "Add Product",
                                   style: TextStyle(
                                     fontSize: 16,
+                                    fontFamily: 'Poppins',
                                     color: Color(MyColors.white),
                                   ),
                                 ),

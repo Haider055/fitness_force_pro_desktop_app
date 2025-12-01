@@ -48,7 +48,10 @@ class AttendanceRecordController extends GetxController {
     }
   }
 
-  Future<List<Attendance>> getAttendanceByDate(String date) async {
+  Future<List<Attendance>> getAttendanceByDate(
+    BuildContext context,
+    String date,
+  ) async {
     List<Attendance> list = [];
     String gymId = Commons.subscriber.id;
     try {
@@ -72,10 +75,13 @@ class AttendanceRecordController extends GetxController {
         }
         return list;
       } else if (response.statusCode == 404) {
-        Get.snackbar("No Records Found", "", backgroundColor: Colors.red,colorText: Colors.white);
         return list;
       } else {
-        Get.snackbar("Failed", "Oops!, Something went wrong", backgroundColor: Colors.red,colorText: Colors.white);
+        Commons.showCommonDialog(
+          context,
+          "Failed",
+          "Oops!, Something went wrong",
+        );
         return list;
       }
     } catch (e) {

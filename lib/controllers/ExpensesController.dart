@@ -34,6 +34,7 @@ class ExpensesController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -88,6 +89,7 @@ class ExpensesController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -178,12 +180,12 @@ class ExpensesController extends GetxController {
                     height: 20,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   const Text(
                     "Expence Added",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   const SizedBox(height: 20),
 

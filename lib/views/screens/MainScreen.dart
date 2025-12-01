@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:ffi';
 
 import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
+import 'package:fitness_force_desktop_app/Others/SubMainScreens/InventorySubScreen.dart';
 import 'package:fitness_force_desktop_app/Others/SubMainScreens/MemberSubScreen.dart';
 import 'package:fitness_force_desktop_app/models/DashBoardData.dart';
 import 'package:fitness_force_desktop_app/models/NotificationCount.dart';
 import 'package:fitness_force_desktop_app/views/screens/ContactUsScreen.dart';
+import 'package:fitness_force_desktop_app/views/screens/SettingsScreen.dart';
+import 'package:fitness_force_desktop_app/views/screens/SubscriptionExpiredScreen.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW700.dart';
@@ -31,7 +34,6 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -52,7 +54,7 @@ class _MainScreenState extends State<MainScreen> {
   DashboardData? dashboardData;
   List<DateTime> currentWeek = [];
   int todayDate = 0;
-  Widget _rightSideView = Center(
+  Widget _rightSideView = const Center(
     child: HeadingTextW500(
       text: "dummy",
       centerAlign: false,
@@ -72,31 +74,13 @@ class _MainScreenState extends State<MainScreen> {
 
   Timer? _timer;
 
-  void setLoginConditiontoFalse() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('isLoggedIn', false);
-      await prefs.setString('Admin_Name', "");
-      await prefs.setString('Admin_Type', "");
-      await prefs.setString('notification_count', notificationsCount);
-      await prefs.setString('inapp_notification_count', notificationsCount);
-
-      onScreen = false;
-      if (_timer != null) {
-        _timer!.cancel();
-      }
-      Get.to(const AdminLoginScreen());
-    } catch (e) {
-      e.printError();
-    }
-  }
-
   bool onScreen = true;
 
   void startRepeatingFunction() {
-    _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 60), (timer) {
       if (onScreen) {
         getNotificationsInfo();
+        runDashboardData();
       } else {}
     });
   }
@@ -108,7 +92,6 @@ class _MainScreenState extends State<MainScreen> {
     if (_timer != null) {
       _timer!.cancel();
     }
-    setLoginConditiontoFalse();
   }
 
   @override
@@ -124,7 +107,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Color(MyColors.appbackgroundColor),
+        backgroundColor: const Color(MyColors.appbackgroundColor),
         body: Row(
           children: [
             Expanded(
@@ -185,7 +168,7 @@ class _MainScreenState extends State<MainScreen> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadiusGeometry.circular(7),
                             ),
-                            color: Color(MyColors.white),
+                            color: const Color(MyColors.white),
                             child: Padding(
                               padding: const EdgeInsets.only(
                                 left: 32,
@@ -202,8 +185,8 @@ class _MainScreenState extends State<MainScreen> {
                                       SvgPicture.asset(
                                         "lib/assets/icons/logoutIcon.svg",
                                       ),
-                                      SizedBox(width: 10),
-                                      Headingdescription(
+                                      const SizedBox(width: 10),
+                                      const Headingdescription(
                                         text: "Logout",
                                         centerAlign: false,
                                         size: 16,
@@ -241,8 +224,8 @@ class _MainScreenState extends State<MainScreen> {
                                   ),
                                 ),
                                 color: selectedOption.value == 0
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
+                                    ? const Color(MyColors.themeColor)
+                                    : const Color(MyColors.appbackgroundColor),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 32,
@@ -255,10 +238,14 @@ class _MainScreenState extends State<MainScreen> {
                                     children: [
                                       Row(
                                         children: [
-                                          SvgPicture.asset(
-                                            "lib/assets/icons/overview_icon.svg",
-                                          ),
-                                          SizedBox(width: 10),
+                                          selectedOption.value == 0
+                                              ? SvgPicture.asset(
+                                                  "lib/assets/icons/overview_icon.svg",
+                                                )
+                                              : SvgPicture.asset(
+                                                  "lib/assets/icons/overiewGray.svg",
+                                                ),
+                                          const SizedBox(width: 10),
                                           Headingdescription(
                                             text: "Overview",
                                             centerAlign: false,
@@ -295,8 +282,8 @@ class _MainScreenState extends State<MainScreen> {
                                   ),
                                 ),
                                 color: selectedOption.value == 1
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
+                                    ? const Color(MyColors.themeColor)
+                                    : const Color(MyColors.appbackgroundColor),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 32,
@@ -307,10 +294,14 @@ class _MainScreenState extends State<MainScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/members_icon.svg",
-                                      ),
-                                      SizedBox(width: 10),
+                                      selectedOption.value == 1
+                                          ? SvgPicture.asset(
+                                              "lib/assets/icons/membersWhite.svg",
+                                            )
+                                          : SvgPicture.asset(
+                                              "lib/assets/icons/members_icon.svg",
+                                            ),
+                                      const SizedBox(width: 10),
                                       Headingdescription(
                                         text: "Members",
                                         centerAlign: false,
@@ -345,8 +336,8 @@ class _MainScreenState extends State<MainScreen> {
                                   ),
                                 ),
                                 color: selectedOption.value == 2
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
+                                    ? const Color(MyColors.themeColor)
+                                    : const Color(MyColors.appbackgroundColor),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 32,
@@ -357,10 +348,14 @@ class _MainScreenState extends State<MainScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/fee_icon.svg",
-                                      ),
-                                      SizedBox(width: 10),
+                                      selectedOption.value == 2
+                                          ? SvgPicture.asset(
+                                              "lib/assets/icons/feeIconWhite.svg",
+                                            )
+                                          : SvgPicture.asset(
+                                              "lib/assets/icons/fee_icon.svg",
+                                            ),
+                                      const SizedBox(width: 10),
                                       Headingdescription(
                                         text: "Fee",
                                         centerAlign: false,
@@ -395,8 +390,8 @@ class _MainScreenState extends State<MainScreen> {
                                   ),
                                 ),
                                 color: selectedOption.value == 3
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
+                                    ? const Color(MyColors.themeColor)
+                                    : const Color(MyColors.appbackgroundColor),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 32,
@@ -407,10 +402,14 @@ class _MainScreenState extends State<MainScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/attendance_icon.svg",
-                                      ),
-                                      SizedBox(width: 10),
+                                      selectedOption.value == 3
+                                          ? SvgPicture.asset(
+                                              "lib/assets/icons/attendanceIconWhite.svg",
+                                            )
+                                          : SvgPicture.asset(
+                                              "lib/assets/icons/attendance_icon.svg",
+                                            ),
+                                      const SizedBox(width: 10),
                                       Headingdescription(
                                         text: "Attendance",
                                         centerAlign: false,
@@ -426,56 +425,70 @@ class _MainScreenState extends State<MainScreen> {
                             }),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(4);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
+                        Commons.admin.type == "1"
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 8.0,
+                                  right: 8.0,
+                                  top: 4.0,
                                 ),
-                                color: selectedOption.value == 4
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/attendance_icon.svg",
+                                child: GestureDetector(
+                                  onTap: () {
+                                    onOptionClick(4);
+                                  },
+                                  child: Obx(() {
+                                    return Card(
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(7),
                                       ),
-                                      SizedBox(width: 10),
-                                      Headingdescription(
-                                        text: "Admin",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: selectedOption.value == 4
-                                            ? MyColors.white
-                                            : MyColors.black,
+                                      color: selectedOption.value == 4
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(
+                                              MyColors.appbackgroundColor,
+                                            ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 32,
+                                          right: 8.0,
+                                          top: 8.0,
+                                          bottom: 8.0,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            selectedOption.value == 4
+                                                ? Icon(
+                                                    Icons
+                                                        .admin_panel_settings_outlined,
+                                                    color: Colors.white,
+                                                    size: 22,
+                                                  )
+                                                : Icon(
+                                                    Icons
+                                                        .admin_panel_settings_outlined,
+                                                    color: Colors.blueGrey,
+                                                    size: 22,
+                                                  ),
+                                            const SizedBox(width: 10),
+                                            Headingdescription(
+                                              text: "Admin",
+                                              centerAlign: false,
+                                              size: 16,
+                                              color: selectedOption.value == 4
+                                                  ? MyColors.white
+                                                  : MyColors.black,
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ],
-                                  ),
+                                    );
+                                  }),
                                 ),
-                              );
-                            }),
-                          ),
-                        ),
+                              )
+                            : SizedBox(),
                         Padding(
                           padding: const EdgeInsets.only(
                             left: 8.0,
@@ -495,8 +508,8 @@ class _MainScreenState extends State<MainScreen> {
                                   ),
                                 ),
                                 color: selectedOption.value == 5
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
+                                    ? const Color(MyColors.themeColor)
+                                    : const Color(MyColors.appbackgroundColor),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 32,
@@ -507,10 +520,16 @@ class _MainScreenState extends State<MainScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/expences_icon.svg",
-                                      ),
-                                      SizedBox(width: 10),
+                                      selectedOption.value == 5
+                                          ? Image.asset(
+                                              "lib/assets/icons/expanceIcon.png",
+                                              width: 24,
+                                              height: 24,
+                                            )
+                                          : SvgPicture.asset(
+                                              "lib/assets/icons/expences_icon.svg",
+                                            ),
+                                      const SizedBox(width: 10),
                                       Headingdescription(
                                         text: "Sale and Expence",
                                         centerAlign: false,
@@ -526,6 +545,128 @@ class _MainScreenState extends State<MainScreen> {
                             }),
                           ),
                         ),
+                        Commons.admin.type == "1"
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 8.0,
+                                  right: 8.0,
+                                  top: 4.0,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    onOptionClick(6);
+                                  },
+                                  child: Obx(() {
+                                    return Card(
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(7),
+                                      ),
+                                      color: selectedOption.value == 6
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(
+                                              MyColors.appbackgroundColor,
+                                            ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 32,
+                                          right: 8.0,
+                                          top: 8.0,
+                                          bottom: 8.0,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            selectedOption.value == 6
+                                                ? SvgPicture.asset(
+                                                    "lib/assets/icons/inventoryIconwhite.svg",
+                                                    width: 26,
+                                                    height: 26,
+                                                  )
+                                                : SvgPicture.asset(
+                                                    "lib/assets/icons/inventoryIcon.svg",
+                                                    width: 26,
+                                                    height: 26,
+                                                  ),
+                                            const SizedBox(width: 10),
+                                            Headingdescription(
+                                              text: "Inventory",
+                                              centerAlign: false,
+                                              size: 16,
+                                              color: selectedOption.value == 6
+                                                  ? MyColors.white
+                                                  : MyColors.black,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              )
+                            : SizedBox(),
+                        Commons.admin.type == "1"
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 8.0,
+                                  right: 8.0,
+                                  top: 4.0,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    onOptionClick(7);
+                                  },
+                                  child: Obx(() {
+                                    return Card(
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(7),
+                                      ),
+                                      color: selectedOption.value == 7
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(
+                                              MyColors.appbackgroundColor,
+                                            ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 32,
+                                          right: 8.0,
+                                          top: 8.0,
+                                          bottom: 8.0,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            selectedOption.value == 7
+                                                ? Image.asset(
+                                                    "lib/assets/icons/NotificationWhiteicon.png",
+                                                    width: 24,
+                                                    height: 24,
+                                                  )
+                                                : SvgPicture.asset(
+                                                    "lib/assets/icons/bell_icon.svg",
+                                                  ),
+                                            const SizedBox(width: 10),
+                                            Headingdescription(
+                                              text: "Notification",
+                                              centerAlign: false,
+                                              size: 16,
+                                              color: selectedOption.value == 7
+                                                  ? MyColors.white
+                                                  : MyColors.black,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              )
+                            : SizedBox(),
                         Padding(
                           padding: const EdgeInsets.only(
                             left: 8.0,
@@ -534,7 +675,7 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                           child: GestureDetector(
                             onTap: () {
-                              onOptionClick(6);
+                              onOptionClick(8);
                             },
                             child: Obx(() {
                               return Card(
@@ -544,59 +685,9 @@ class _MainScreenState extends State<MainScreen> {
                                     7,
                                   ),
                                 ),
-                                color: selectedOption.value == 6
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/bell_icon.svg",
-                                      ),
-                                      SizedBox(width: 10),
-                                      Headingdescription(
-                                        text: "Notification",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: selectedOption.value == 6
-                                            ? MyColors.white
-                                            : MyColors.black,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(7);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 7
-                                    ? Color(MyColors.themeColor)
-                                    : Color(MyColors.appbackgroundColor),
+                                color: selectedOption.value == 8
+                                    ? const Color(MyColors.themeColor)
+                                    : const Color(MyColors.appbackgroundColor),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 32,
@@ -609,15 +700,20 @@ class _MainScreenState extends State<MainScreen> {
                                     children: [
                                       Row(
                                         children: [
-                                          SvgPicture.asset(
-                                            "lib/assets/icons/contactus_support.svg",
-                                          ),
-                                          SizedBox(width: 10),
+                                          selectedOption.value == 8
+                                              ? SvgPicture.asset(
+                                                  "lib/assets/icons/contactus_support.svg",
+                                                  color: Colors.white,
+                                                )
+                                              : SvgPicture.asset(
+                                                  "lib/assets/icons/contactus_support.svg",
+                                                ),
+                                          const SizedBox(width: 10),
                                           Headingdescription(
                                             text: "Contact us",
                                             centerAlign: false,
                                             size: 16,
-                                            color: selectedOption.value == 7
+                                            color: selectedOption.value == 8
                                                 ? MyColors.white
                                                 : MyColors.black,
                                           ),
@@ -630,6 +726,68 @@ class _MainScreenState extends State<MainScreen> {
                             }),
                           ),
                         ),
+                        Commons.admin.type == "1"
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 8.0,
+                                  right: 8.0,
+                                  top: 4.0,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    onOptionClick(9);
+                                  },
+                                  child: Obx(() {
+                                    return Card(
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(7),
+                                      ),
+                                      color: selectedOption.value == 9
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(
+                                              MyColors.appbackgroundColor,
+                                            ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 32,
+                                          right: 8.0,
+                                          top: 8.0,
+                                          bottom: 8.0,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            selectedOption.value == 9
+                                                ? Icon(
+                                                    Icons.settings,
+                                                    size: 22,
+                                                    color: Colors.white,
+                                                  )
+                                                : Icon(
+                                                    Icons.settings,
+                                                    size: 22,
+                                                    color: Colors.grey,
+                                                  ),
+                                            const SizedBox(width: 10),
+                                            Headingdescription(
+                                              text: "Settings",
+                                              centerAlign: false,
+                                              size: 16,
+                                              color: selectedOption.value == 9
+                                                  ? MyColors.white
+                                                  : MyColors.black,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              )
+                            : SizedBox(),
                       ],
                     ),
                   ],
@@ -686,7 +844,7 @@ class _MainScreenState extends State<MainScreen> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
                           HeadingTextW700(
                             text: Commons.subscriber.gymName,
                             centerAlign: false,
@@ -701,7 +859,7 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                           Row(
                             children: [
-                              HeadingTextW600(
+                              const HeadingTextW600(
                                 text: "Hey",
                                 centerAlign: false,
                                 size: 20,
@@ -713,10 +871,11 @@ class _MainScreenState extends State<MainScreen> {
                                 size: 20,
                                 color: MyColors.themeColor,
                               ),
-                              SizedBox(width: 9),
+                              const SizedBox(width: 9),
                               HeadingTextW600(
-                                text:
-                                    "${Commons.admin.type == "1" ? "(Super-Admin)" : "(Admin)"}",
+                                text: Commons.admin.type == "1"
+                                    ? "(Super-Admin)"
+                                    : "(Admin)",
                                 centerAlign: false,
                                 size: 13,
                                 color: MyColors.grayColor2,
@@ -743,25 +902,25 @@ class _MainScreenState extends State<MainScreen> {
                                   }
                                 },
                               ),
-                              SizedBox(width: 10),
+                              const SizedBox(width: 10),
                               Container(
                                 height: 30,
-                                color: Color(MyColors.grayColor2),
+                                color: const Color(MyColors.grayColor2),
                                 width: 0.5,
                               ),
-                              SizedBox(width: 10),
+                              const SizedBox(width: 10),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 0,
                                 children: [
                                   HeadingTextW500(
-                                    text: "${Commons.admin.name ?? "N/A"}",
+                                    text: Commons.admin.name ?? "N/A",
                                     centerAlign: false,
                                     size: 14,
                                     color: MyColors.themeColor,
                                   ),
                                   Headingdescription(
-                                    text: "${Commons.admin.username ?? "N/A"}",
+                                    text: Commons.admin.username ?? "N/A",
                                     centerAlign: false,
                                     size: 12,
                                     color: MyColors.black,
@@ -799,8 +958,8 @@ class _MainScreenState extends State<MainScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: val
-                              ? Color(MyColors.themeColor)
-                              : Color(MyColors.appbackgroundColor),
+                              ? const Color(MyColors.themeColor)
+                              : const Color(MyColors.appbackgroundColor),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Column(
@@ -868,8 +1027,8 @@ class _MainScreenState extends State<MainScreen> {
                                                 width: 30,
                                                 fit: BoxFit.contain,
                                               ),
-                                              SizedBox(width: 10),
-                                              HeadingTextW700(
+                                              const SizedBox(width: 10),
+                                              const HeadingTextW700(
                                                 text: "Today Present",
                                                 centerAlign: false,
                                                 size: 18,
@@ -887,7 +1046,7 @@ class _MainScreenState extends State<MainScreen> {
                                           color: MyColors.black,
                                         ),
                                       ),
-                                      Positioned(
+                                      const Positioned(
                                         bottom: 16,
                                         left: 0,
                                         right: 0,
@@ -929,8 +1088,8 @@ class _MainScreenState extends State<MainScreen> {
                                                 width: 30,
                                                 fit: BoxFit.contain,
                                               ),
-                                              SizedBox(width: 10),
-                                              HeadingTextW700(
+                                              const SizedBox(width: 10),
+                                              const HeadingTextW700(
                                                 text: "Total Members",
                                                 centerAlign: false,
                                                 size: 18,
@@ -948,7 +1107,7 @@ class _MainScreenState extends State<MainScreen> {
                                           color: MyColors.black,
                                         ),
                                       ),
-                                      Positioned(
+                                      const Positioned(
                                         bottom: 16,
                                         left: 0,
                                         right: 0,
@@ -990,8 +1149,8 @@ class _MainScreenState extends State<MainScreen> {
                                                 width: 30,
                                                 fit: BoxFit.contain,
                                               ),
-                                              SizedBox(width: 10),
-                                              HeadingTextW700(
+                                              const SizedBox(width: 10),
+                                              const HeadingTextW700(
                                                 text: "New Members",
                                                 centerAlign: false,
                                                 size: 18,
@@ -1009,7 +1168,7 @@ class _MainScreenState extends State<MainScreen> {
                                           color: MyColors.black,
                                         ),
                                       ),
-                                      Positioned(
+                                      const Positioned(
                                         bottom: 16,
                                         left: 0,
                                         right: 0,
@@ -1050,8 +1209,8 @@ class _MainScreenState extends State<MainScreen> {
                                                 width: 30,
                                                 fit: BoxFit.contain,
                                               ),
-                                              SizedBox(width: 10),
-                                              HeadingTextW700(
+                                              const SizedBox(width: 10),
+                                              const HeadingTextW700(
                                                 text: "Total Admins",
                                                 centerAlign: false,
                                                 size: 18,
@@ -1069,7 +1228,7 @@ class _MainScreenState extends State<MainScreen> {
                                           color: MyColors.black,
                                         ),
                                       ),
-                                      Positioned(
+                                      const Positioned(
                                         bottom: 16,
                                         left: 0,
                                         right: 0,
@@ -1101,6 +1260,8 @@ class _MainScreenState extends State<MainScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 4.0, left: 4.0),
                     child: Card(
+                      elevation: 0,
+                      color: Colors.white,
                       child: Stack(
                         children: [
                           Positioned(
@@ -1163,8 +1324,6 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                         ],
                       ),
-                      elevation: 0,
-                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -1172,6 +1331,8 @@ class _MainScreenState extends State<MainScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 4.0, right: 4.0),
                     child: Card(
+                      elevation: 0,
+                      color: Colors.white,
                       child: Stack(
                         children: [
                           Positioned(
@@ -1197,14 +1358,25 @@ class _MainScreenState extends State<MainScreen> {
                               padding: const EdgeInsets.all(4.0),
                               child: Column(
                                 children: [
+                                  HeadingTextW600(
+                                    text: "Attendance QR",
+                                    centerAlign: true,
+                                    size: 15,
+                                    color: MyColors.black,
+                                  ),
                                   Padding(
                                     padding: const EdgeInsets.all(6.0),
                                     child: Row(
                                       children: [
-                                        SvgPicture.asset(
-                                          "lib/assets/images/scanhereimage.svg",
-                                          height: 40,
-                                          width: 100,
+                                        GestureDetector(
+                                          onTap: () {
+                                            showAttendanceQRDialog(context);
+                                          },
+                                          child: SvgPicture.asset(
+                                            "lib/assets/images/scanhereimage.svg",
+                                            height: 40,
+                                            width: 100,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -1288,8 +1460,6 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                         ],
                       ),
-                      elevation: 0,
-                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -1314,9 +1484,9 @@ class _MainScreenState extends State<MainScreen> {
         children: [
           Row(
             children: [
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               HeadingTextW600(
-                text: "$pageName",
+                text: pageName,
                 centerAlign: false,
                 size: 24,
                 color: MyColors.black,
@@ -1341,25 +1511,25 @@ class _MainScreenState extends State<MainScreen> {
                       }
                     },
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Container(
                     height: 30,
-                    color: Color(MyColors.grayColor2),
+                    color: const Color(MyColors.grayColor2),
                     width: 0.5,
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 0,
                     children: [
                       HeadingTextW500(
-                        text: "Haider Ali",
+                        text: Commons.admin.name ?? "N/A",
                         centerAlign: false,
                         size: 14,
                         color: MyColors.themeColor,
                       ),
                       Headingdescription(
-                        text: "HaiderAli1112",
+                        text: Commons.admin.username ?? "N/A",
                         centerAlign: false,
                         size: 12,
                         color: MyColors.black,
@@ -1420,9 +1590,12 @@ class _MainScreenState extends State<MainScreen> {
 
   void onOptionClick(int pos) {
     try {
+      if (!isActive.value) {
+        return;
+      }
       if (pos == 1) {
-        _rightSideView = MemberSubScreen(onScreenChange: updateRightSideView);
         Commons.headingText.value = "Members";
+        _rightSideView = MemberSubScreen(onScreenChange: updateRightSideView);
       } else if (pos == 2) {
         Commons.headingText.value = "Fee";
         _rightSideView = FeeSubScreen(onScreenChange: updateRightSideView);
@@ -1438,11 +1611,19 @@ class _MainScreenState extends State<MainScreen> {
         Commons.headingText.value = "Sale and Expence";
         _rightSideView = ExpencesSubScreen(onScreenChange: updateRightSideView);
       } else if (pos == 6) {
-        Commons.headingText.value = "Notification";
-        _rightSideView = Notifications();
+        Commons.headingText.value = "Inventory";
+        _rightSideView = InventorySubScreen(
+          onScreenChange: updateRightSideView,
+        );
       } else if (pos == 7) {
+        Commons.headingText.value = "Notification";
+        _rightSideView = const Notifications();
+      } else if (pos == 8) {
         Commons.headingText.value = "Contact Us";
-        _rightSideView = ContactUsScreen();
+        _rightSideView = const ContactUsScreen();
+      } else if (pos == 9) {
+        Commons.headingText.value = "Settings";
+        _rightSideView = const SettingsScreen();
       }
       selectedOption.value = pos;
     } catch (e) {
@@ -1504,7 +1685,7 @@ class _MainScreenState extends State<MainScreen> {
 
         // Parse safely with logs
         DateTime serverUtc = format.parse(currentDate, true).toLocal();
-        expiryDate.value = expiryDate.value + " 00:00:00";
+        expiryDate.value = "${expiryDate.value} 00:00:00";
         DateTime expiry = format1.parse(expiryDate.value, true).toLocal();
 
         print("✅ Parsed server date: $serverUtc");
@@ -1514,6 +1695,14 @@ class _MainScreenState extends State<MainScreen> {
         isActive.value = !expiry.isBefore(serverUtc);
 
         expiryDate.value = expiryDate.value.substring(0, 12);
+        if (!isActive.value) {
+          selectedOption.value = -1;
+          Commons.expiryDate = expiryDate.value;
+          _rightSideView = SubscriptionExpiredScreen();
+        }
+        if (selectedOption.value == -1 && isActive.value) {
+          selectedOption.value = 0;
+        }
         setState(() {});
       }
     } catch (e, s) {
@@ -1533,7 +1722,7 @@ class _MainScreenState extends State<MainScreen> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -1544,15 +1733,20 @@ class _MainScreenState extends State<MainScreen> {
                     "New Notification",
                     style: TextStyle(
                       fontSize: 20,
+                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     "New Notification has been Received, please check.",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -1570,18 +1764,64 @@ class _MainScreenState extends State<MainScreen> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "OK",
                             style: TextStyle(
                               color: Colors.white,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void showAttendanceQRDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.all(50),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Profile image
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: HeadingTextW700(
+                      text: "Attendance QR",
+                      centerAlign: false,
+                      size: 20,
+                      color: MyColors.black,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 300,
+                    width: 300,
+                    child: QrImageView(
+                      data:
+                          "${Commons.host}/Test/markStudentAttendance.php", // your text, URL, or ID
+                      version: QrVersions.auto,
+                      backgroundColor: Colors.white,
+                    ),
                   ),
                 ],
               ),

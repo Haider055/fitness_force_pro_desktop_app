@@ -9,14 +9,13 @@ import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/views/screens/MainScreen.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class Adminlogincontroller extends GetxController {
   final idFieldController = TextEditingController().obs;
   final userNameFieldController = TextEditingController().obs;
   final passFieldController = TextEditingController().obs;
 
-  Future<String> adminLoginFunc() async {
+  Future<String> adminLoginFunc(BuildContext context) async {
     String userName = "";
     String pass = "";
     userName = userNameFieldController.value.text.toString();
@@ -31,6 +30,7 @@ class Adminlogincontroller extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
       Map<String, dynamic> jsonData = json.decode(response.body);
 
       if (response.statusCode == 200) {
@@ -40,48 +40,29 @@ class Adminlogincontroller extends GetxController {
         if (jsonData.keys.contains('data')) {
           List<dynamic> data = jsonData['data'];
           Admin? admin = Admin.fromJson(data.first);
-          if (admin != null) {
-            Dbfunctions.addOrUpdateAdmins(admin);
-            Commons.subscriber = Dbfunctions.getAllSubscribers().first;
-            Commons.admin = admin;
-            Commons.monthlyFee = Dbfunctions.getAllMonthlyFee().first;
-          }
-          Get.snackbar(
-            "Login Successfully",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.green,
-          );
+          Dbfunctions.addOrUpdateAdmins(admin);
+          Commons.subscriber = Dbfunctions.getAllSubscribers().first;
+          Commons.admin = admin;
+          Commons.monthlyFee = Dbfunctions.getAllMonthlyFee().first;
         } else {
-          Get.snackbar(
-            "Something went wrong",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong");
           return "";
         }
         userNameFieldController.value.text = "";
         passFieldController.value.text = "";
-        if (Dbfunctions.getAllAdmins().length > 0) {
+        if (Dbfunctions.getAllAdmins().isNotEmpty) {
           Get.to(const MainScreen());
         } else {
-          Get.snackbar(
-            "Data not saved",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.green,
-          );
+          Commons.showCommonDialog(context, "Error", "Data not saved");
         }
         return "Login Successfully";
       } else {
         // If the server did not return a 200 CREATED response,
         // then throw an exception.
-        Get.snackbar(
+        Commons.showCommonDialog(
+          context,
           "Wrong Username OR Password",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
+          "The Username or password you entered is wrong",
         );
         return "failed";
       }
@@ -93,7 +74,7 @@ class Adminlogincontroller extends GetxController {
     }
   }
 
-  Future<String> fitnessForceLoginFunc() async {
+  Future<String> fitnessForceLoginFunc(BuildContext context) async {
     String userName = "";
     String pass = "";
     String id = "";
@@ -109,6 +90,7 @@ class Adminlogincontroller extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
       Map<String, dynamic> jsonData = json.decode(response.body);
 
       if (response.statusCode == 200) {
@@ -118,28 +100,20 @@ class Adminlogincontroller extends GetxController {
         if (jsonData.keys.contains('data')) {
           List<dynamic> data = jsonData['data'];
           Subscriber? subscriber = Subscriber.fromJson(data.first);
-          if (subscriber != null) {
-            Dbfunctions.addOrUpdateSubscriber(subscriber);
-            await getGymFeeInfo(id);
-          }
+          Dbfunctions.addOrUpdateSubscriber(subscriber);
+          await getGymFeeInfo(id, context);
         } else {
-          Get.snackbar(
-            "Something went wrong",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong");
           return "";
         }
         return "";
       } else {
         // If the server did not return a 200 CREATED response,
         // then throw an exception.
-        Get.snackbar(
-          "Wrong Username OR Password",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
+        Commons.showCommonDialog(
+          context,
+          "Wrong credentials",
+          "Something went wrong",
         );
         return "failed";
       }
@@ -151,7 +125,7 @@ class Adminlogincontroller extends GetxController {
     }
   }
 
-  Future<String> getGymFeeInfo(String id) async {
+  Future<String> getGymFeeInfo(String id, BuildContext context) async {
     try {
       final response = await http.get(
         Uri.parse("${Commons.host}/Test/getGymFeeInfo.php?gymId=$id"),
@@ -168,48 +142,25 @@ class Adminlogincontroller extends GetxController {
         if (jsonData.keys.contains('data')) {
           List<dynamic> data = jsonData['data'];
           MonthlyFee? monthlyFee = MonthlyFee.fromJson(data.first);
-          if (monthlyFee != null) {
-            Dbfunctions.addOrUpdateMonthlyFee(monthlyFee);
-          }
+          Dbfunctions.addOrUpdateMonthlyFee(monthlyFee);
           userNameFieldController.value.text = "";
           passFieldController.value.text = "";
           idFieldController.value.text = "";
-          if (Dbfunctions.getAllSubscribers().length > 0 &&
-              Dbfunctions.getAllMonthlyFee().length > 0) {
-            Get.snackbar(
-              "Login Successfully",
-              "",
-              colorText: Colors.white,
-              backgroundColor: Colors.green,
-            );
+          if (Dbfunctions.getAllSubscribers().isNotEmpty &&
+              Dbfunctions.getAllMonthlyFee().isNotEmpty) {
             Get.to(const AdminLoginScreen());
           } else {
-            Get.snackbar(
-              "Data not saved",
-              "",
-              colorText: Colors.white,
-              backgroundColor: Colors.red,
-            );
+            Commons.showCommonDialog(context, "Error", "Data not saved");
           }
           return "Login Successfully";
         } else {
-          Get.snackbar(
-            "Something went wrong",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong");
           return "";
         }
       } else {
         // If the server did not return a 200 CREATED response,
         // then throw an exception.
-        Get.snackbar(
-          "Something went wrong",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong");
         return "failed";
       }
 

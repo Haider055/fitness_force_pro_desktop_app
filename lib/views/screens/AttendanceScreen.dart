@@ -49,7 +49,6 @@ class _AttendanceState extends State<AttendanceScreen> {
 
   String yearDropDownvalue = '';
   var yearDropDitems = [
-    '2024',
     '2025',
     '2026',
     '2027',
@@ -96,7 +95,7 @@ class _AttendanceState extends State<AttendanceScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(10),
               ),
-              color: Color(MyColors.white),
+              color: const Color(MyColors.white),
               child: Padding(
                 padding: const EdgeInsets.all(5.0),
                 child: Row(
@@ -120,7 +119,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                       children: [
                         Column(
                           children: [
-                            Align(
+                            const Align(
                               alignment: Alignment.topLeft,
                               child: HeadingTextW500(
                                 text: "Select Month",
@@ -129,7 +128,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                                 color: MyColors.black,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             GestureDetector(
                               onTap: () {
                                 showMonthBottomSheet();
@@ -137,8 +136,10 @@ class _AttendanceState extends State<AttendanceScreen> {
                               child: Container(
                                 width: 200,
                                 decoration: BoxDecoration(
-                                  color: Color(MyColors.calenderGrayColor),
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                                 height: 36,
                                 child: Padding(
@@ -158,7 +159,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                                         size: 14,
                                         color: MyColors.white,
                                       ),
-                                      Icon(
+                                      const Icon(
                                         Icons.arrow_drop_down,
                                         color: Colors.white,
                                       ),
@@ -169,16 +170,16 @@ class _AttendanceState extends State<AttendanceScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(width: 16),
+                        const SizedBox(width: 16),
                         Column(
                           children: [
-                            HeadingTextW500(
+                            const HeadingTextW500(
                               text: "Select Month",
                               centerAlign: false,
                               size: 13,
                               color: MyColors.black,
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             GestureDetector(
                               onTap: () {
                                 showYearBottomSheet();
@@ -186,8 +187,10 @@ class _AttendanceState extends State<AttendanceScreen> {
                               child: Container(
                                 width: 140,
                                 decoration: BoxDecoration(
-                                  color: Color(MyColors.calenderGrayColor),
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                                 height: 36,
                                 child: Padding(
@@ -207,7 +210,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                                         size: 14,
                                         color: MyColors.white,
                                       ),
-                                      Icon(
+                                      const Icon(
                                         Icons.arrow_drop_down,
                                         color: Colors.white,
                                       ),
@@ -220,10 +223,10 @@ class _AttendanceState extends State<AttendanceScreen> {
                         ),
                       ],
                     ),
-                    SizedBox(width: 16),
+                    const SizedBox(width: 16),
                     Column(
                       children: [
-                        HeadingTextW500(
+                        const HeadingTextW500(
                           text: "",
                           centerAlign: false,
                           size: 14,
@@ -267,7 +270,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(
-                                0xFFAA40E9,
+                                MyColors.themeColor,
                               ), // purple color
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
@@ -277,6 +280,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                             child: const Text(
                               " Show ",
                               style: TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -312,7 +316,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                   ),
                 ),
               ),
-              SizedBox(width: 14),
+              const SizedBox(width: 14),
               SizedBox(
                 height: 40,
                 width: 210,
@@ -321,7 +325,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadiusGeometry.circular(6),
                   ),
-                  color: Color(MyColors.redColor),
+                  color: const Color(MyColors.redColor),
                   child: Center(
                     child: HeadingTextW500(
                       text: "Absent: ${daysList.length - presentDays}",
@@ -358,7 +362,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                                 child: Column(
                                   children: [
                                     isLoadingAttendance
-                                        ? SizedBox()
+                                        ? const SizedBox()
                                         : Padding(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 50.0,
@@ -497,6 +501,8 @@ class _AttendanceState extends State<AttendanceScreen> {
                                                           style:
                                                               const TextStyle(
                                                                 fontSize: 14,
+                                                                fontFamily:
+                                                                    'Poppins',
                                                                 color: Colors
                                                                     .white,
                                                                 fontWeight:
@@ -504,12 +510,16 @@ class _AttendanceState extends State<AttendanceScreen> {
                                                                         .w500,
                                                               ),
                                                         ),
-                                                        SizedBox(width: 5),
+                                                        const SizedBox(
+                                                          width: 5,
+                                                        ),
                                                         Text(
                                                           monthDropdownvalue,
                                                           style:
                                                               const TextStyle(
                                                                 fontSize: 12,
+                                                                fontFamily:
+                                                                    'Poppins',
                                                                 color: Colors
                                                                     .white,
                                                                 fontWeight:
@@ -529,7 +539,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                                                             5.0,
                                                           ),
                                                       child: isPresent
-                                                          ? HeadingTextW500(
+                                                          ? const HeadingTextW500(
                                                               text: "Present",
                                                               centerAlign:
                                                                   false,
@@ -537,7 +547,7 @@ class _AttendanceState extends State<AttendanceScreen> {
                                                               color: MyColors
                                                                   .white,
                                                             )
-                                                          : HeadingTextW500(
+                                                          : const HeadingTextW500(
                                                               text: "Absent",
                                                               centerAlign:
                                                                   false,
@@ -616,7 +626,7 @@ class _AttendanceState extends State<AttendanceScreen> {
         DateTime date = DateTime(year, month + 1, index + 1);
         return "${DateFormat('dd MMM, yyyy').format(date)} ${DateFormat('E').format(date)}";
       });
-      Future.delayed(Duration(milliseconds: 500), () {
+      Future.delayed(const Duration(milliseconds: 500), () {
         setState(() {});
       });
     }
@@ -634,14 +644,14 @@ class _AttendanceState extends State<AttendanceScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -655,13 +665,13 @@ class _AttendanceState extends State<AttendanceScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -722,14 +732,14 @@ class _AttendanceState extends State<AttendanceScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -743,13 +753,13 @@ class _AttendanceState extends State<AttendanceScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

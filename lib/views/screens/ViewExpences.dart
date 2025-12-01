@@ -50,7 +50,6 @@ class _ViewExpencesState extends State<ViewExpences> {
 
   String yearDropDownvalue = 'Year';
   var yearDropDitems = [
-    '2024',
     '2025',
     '2026',
     '2027',
@@ -102,7 +101,7 @@ class _ViewExpencesState extends State<ViewExpences> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Column(
         children: [
           Expanded(
@@ -126,13 +125,13 @@ class _ViewExpencesState extends State<ViewExpences> {
                                 children: [
                                   Column(
                                     children: [
-                                      HeadingTextW500(
+                                      const HeadingTextW500(
                                         text: "Select Month",
                                         centerAlign: false,
                                         size: 13,
                                         color: MyColors.black,
                                       ),
-                                      SizedBox(height: 5),
+                                      const SizedBox(height: 5),
                                       GestureDetector(
                                         onTap: () {
                                           showMonthBottomSheet();
@@ -140,11 +139,11 @@ class _ViewExpencesState extends State<ViewExpences> {
                                         child: Container(
                                           width: 200,
                                           decoration: BoxDecoration(
-                                            color: Color(
+                                            color: const Color(
                                               MyColors.calenderGrayColor,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              6,
                                             ),
                                           ),
                                           height: 36,
@@ -165,7 +164,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                                                   size: 14,
                                                   color: MyColors.white,
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_drop_down,
                                                   color: Colors.white,
                                                 ),
@@ -176,16 +175,16 @@ class _ViewExpencesState extends State<ViewExpences> {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(width: 16),
+                                  const SizedBox(width: 16),
                                   Column(
                                     children: [
-                                      HeadingTextW500(
+                                      const HeadingTextW500(
                                         text: "Select Year",
                                         centerAlign: false,
                                         size: 13,
                                         color: MyColors.black,
                                       ),
-                                      SizedBox(height: 5),
+                                      const SizedBox(height: 5),
                                       GestureDetector(
                                         onTap: () {
                                           showYearBottomSheet();
@@ -193,11 +192,11 @@ class _ViewExpencesState extends State<ViewExpences> {
                                         child: Container(
                                           width: 140,
                                           decoration: BoxDecoration(
-                                            color: Color(
+                                            color: const Color(
                                               MyColors.calenderGrayColor,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              6,
                                             ),
                                           ),
                                           height: 36,
@@ -218,7 +217,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                                                   size: 14,
                                                   color: MyColors.white,
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_drop_down,
                                                   color: Colors.white,
                                                 ),
@@ -231,10 +230,10 @@ class _ViewExpencesState extends State<ViewExpences> {
                                   ),
                                 ],
                               ),
-                              SizedBox(width: 22),
+                              const SizedBox(width: 22),
                               Column(
                                 children: [
-                                  HeadingTextW500(
+                                  const HeadingTextW500(
                                     text: "",
                                     centerAlign: false,
                                     size: 14,
@@ -259,7 +258,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                                         MyColors.themeColor,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(6),
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 20,
@@ -268,6 +267,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                                     child: const Text(
                                       "Show",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: Color(MyColors.white),
                                         fontSize: 14.0,
                                       ),
@@ -280,8 +280,8 @@ class _ViewExpencesState extends State<ViewExpences> {
                         ),
                       ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16.0),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 16.0),
                       child: Row(
                         children: [
                           Expanded(
@@ -355,7 +355,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                     ),
                     Obx(() {
                       return isLoading.value
-                          ? Expanded(
+                          ? const Expanded(
                               child: Center(
                                 child: CircularProgressIndicator(
                                   color: Color(MyColors.themeColor),
@@ -388,7 +388,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadiusGeometry.circular(6),
                     side: BorderSide(
-                      color: Color(MyColors.themeColor).withOpacity(0.7),
+                      color: const Color(MyColors.themeColor).withOpacity(0.7),
                     ),
                   ),
                   color: Colors.white,
@@ -419,8 +419,8 @@ class _ViewExpencesState extends State<ViewExpences> {
         final expence = results[index];
         return Container(
           color: index % 2 == 0
-              ? Color(MyColors.appbackgroundColor)
-              : Color(MyColors.white),
+              ? const Color(MyColors.appbackgroundColor)
+              : const Color(MyColors.white),
           child: Padding(
             padding: const EdgeInsets.all(10.0),
             child: Row(
@@ -432,6 +432,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                       "${index + 1}",
                       style: const TextStyle(
                         color: Colors.black,
+                        fontFamily: 'Poppins',
                         fontSize: 16.0,
                         fontWeight: FontWeight.w500,
                       ),
@@ -442,10 +443,11 @@ class _ViewExpencesState extends State<ViewExpences> {
                   flex: 3,
                   child: Center(
                     child: Text(
-                      "${expence.name!}",
+                      expence.name!,
                       style: const TextStyle(
                         color: Colors.black,
                         fontSize: 16.0,
+                        fontFamily: 'Poppins',
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -455,10 +457,11 @@ class _ViewExpencesState extends State<ViewExpences> {
                   flex: 2,
                   child: Center(
                     child: Text(
-                      "${expence.amount!}",
+                      expence.amount!,
                       style: const TextStyle(
                         color: Colors.black,
                         fontSize: 16.0,
+                        fontFamily: 'Poppins',
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -471,6 +474,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                       "${expence.month!} ${expence.year!}",
                       style: const TextStyle(
                         color: Colors.black,
+                        fontFamily: 'Poppins',
                         fontSize: 16.0,
                         fontWeight: FontWeight.w500,
                       ),
@@ -481,9 +485,10 @@ class _ViewExpencesState extends State<ViewExpences> {
                   flex: 2,
                   child: Center(
                     child: Text(
-                      "${expence.date!}",
+                      expence.date!,
                       style: const TextStyle(
                         color: Colors.black,
+                        fontFamily: 'Poppins',
                         fontSize: 16.0,
                         fontWeight: FontWeight.w500,
                       ),
@@ -533,7 +538,7 @@ class _ViewExpencesState extends State<ViewExpences> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -543,6 +548,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                   const Text(
                     "Delete Expence Record?",
                     style: TextStyle(
+                      fontFamily: 'Poppins',
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
@@ -552,7 +558,11 @@ class _ViewExpencesState extends State<ViewExpences> {
                   Text(
                     "Are you sure you want to delete this Record of Expence Rs ${expence.amount}?",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -574,6 +584,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                           child: const Text(
                             "Cancel",
                             style: TextStyle(
+                              fontFamily: 'Poppins',
                               color: Colors.black87,
                               fontWeight: FontWeight.w500,
                             ),
@@ -591,6 +602,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                             int index = records.indexWhere(
                               (Expence) => Expence.id == expence.id,
                             );
+                            Commons.showProgressDialog(context);
                             var res = await controller.deleteExpence(
                               context,
                               expence.id!,
@@ -628,6 +640,7 @@ class _ViewExpencesState extends State<ViewExpences> {
                           child: const Text(
                             "Delete",
                             style: TextStyle(
+                              fontFamily: 'Poppins',
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -657,14 +670,14 @@ class _ViewExpencesState extends State<ViewExpences> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -678,13 +691,13 @@ class _ViewExpencesState extends State<ViewExpences> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -745,14 +758,14 @@ class _ViewExpencesState extends State<ViewExpences> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -766,13 +779,13 @@ class _ViewExpencesState extends State<ViewExpences> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

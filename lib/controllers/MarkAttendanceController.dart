@@ -23,9 +23,12 @@ class MarkAttendanceController extends GetxController {
       String date = Commons.getCurrentDate();
       String time = Commons.getCurrentTime();
       String timeHuman = Commons.getCurrentTimeHumanRead();
-      String upcomingFeeDate = await pleseGetUpcomingFeeDate(id);
+      String upcomingFeeDate = await pleseGetUpcomingFeeDate(id, context);
+      print("-----");
+      print(upcomingFeeDate);
 
       if (upcomingFeeDate == "") {
+        Commons.hideProgressDialog();
         return "";
       }
       String gymId = Commons.subscriber.id;
@@ -38,6 +41,7 @@ class MarkAttendanceController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -56,29 +60,22 @@ class MarkAttendanceController extends GetxController {
           showMarkAttendanceDialog(context, id, month, year, date);
           return "Attendance Marked Successfully";
         } else {
-          Get.snackbar(
-            jsonData['message'],
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
+          Commons.showCommonDialog(
+            context,
+            "Error",
+            jsonData['message'].toString(),
           );
           return "Something went wrong";
         }
       } else if (response.statusCode == 404) {
-        Get.snackbar(
+        Commons.showCommonDialog(
+          context,
           "Member not found",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
+          "Member not found with this ID",
         );
         return "Member not found";
       } else {
-        Get.snackbar(
-          "Something went wrong",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong");
         return "Something went wrong";
       }
     } catch (e) {
@@ -87,7 +84,10 @@ class MarkAttendanceController extends GetxController {
     return "failed";
   }
 
-  Future<String> pleseGetUpcomingFeeDate(String id) async {
+  Future<String> pleseGetUpcomingFeeDate(
+    String id,
+    BuildContext context,
+  ) async {
     try {
       String res = "";
       String gymId = Commons.subscriber.id;
@@ -111,13 +111,20 @@ class MarkAttendanceController extends GetxController {
           res = jsonFee['coming_fee_date'];
           return res;
         } else {
+          Commons.hideProgressDialog();
           return res;
         }
       } else if (response.statusCode == 404) {
-        Get.snackbar("Member not found", "", colorText: Colors.white);
+        Commons.hideProgressDialog();
+        Commons.showCommonDialog(
+          context,
+          "Member not found",
+          "Member not found with this ID",
+        );
         return res;
       } else {
-        Get.snackbar("Something went wrong", "", colorText: Colors.white);
+        Commons.hideProgressDialog();
+        Commons.showCommonDialog(context, "Error", "Something went wrong");
         return res;
       }
     } catch (e) {
@@ -167,12 +174,12 @@ class MarkAttendanceController extends GetxController {
                     height: 20,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   const Text(
                     "Attendance Marked",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   const SizedBox(height: 20),
 
@@ -252,7 +259,7 @@ class MarkAttendanceController extends GetxController {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -268,10 +275,10 @@ class MarkAttendanceController extends GetxController {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     "Atendance cannot be marked becaue fee is not paid on time.",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(fontSize: 15, color: Colors.black87),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -288,7 +295,7 @@ class MarkAttendanceController extends GetxController {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "Ok",
@@ -320,7 +327,7 @@ class MarkAttendanceController extends GetxController {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -336,10 +343,10 @@ class MarkAttendanceController extends GetxController {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     "The attendance has already been marked.",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(fontSize: 15, color: Colors.black87),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -356,7 +363,7 @@ class MarkAttendanceController extends GetxController {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "Ok",

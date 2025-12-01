@@ -12,7 +12,7 @@ class HeadingText extends StatelessWidget {
         padding: const EdgeInsets.only(left: 25.0, right: 25.0),
         child: Text(text,
             textAlign: centerAlign ? TextAlign.center : TextAlign.start,
-            style: TextStyle(
+            style: const TextStyle(
                 color: Colors.black,
                 fontSize: 22.0,
                 fontWeight: FontWeight.w600,

@@ -6,7 +6,6 @@ import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ResetFeeController extends GetxController {
   final standardFeeFieldController = TextEditingController().obs;
@@ -25,6 +24,7 @@ class ResetFeeController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -46,20 +46,10 @@ class ResetFeeController extends GetxController {
             fee.admissionFeeAmount!,
           );
         } else {
-          Get.snackbar(
-            "Something went wrong",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
-          );
+          Commons.showCommonDialog(context, "Error", "Something went wrong");
         }
       } else {
-        Get.snackbar(
-          "Something went wrong",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong");
       }
     } catch (e) {
       throw Exception(e);
@@ -93,12 +83,12 @@ class ResetFeeController extends GetxController {
                     height: 20,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   const Text(
                     "Fee Info Updated",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   const SizedBox(height: 20),
 

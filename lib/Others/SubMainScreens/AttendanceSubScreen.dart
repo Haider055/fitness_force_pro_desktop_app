@@ -29,7 +29,7 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(4.0),
@@ -69,19 +69,19 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                               );
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 height: 100,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "1"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -98,9 +98,10 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                           child: Text(
                                             "Mark Attendance",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "1"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(MyColors.grayColor1),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -120,7 +121,7 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "1"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "1"
                                                 ? Padding(
                                                     padding:
@@ -177,19 +178,19 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                               widget.onScreenChange(const AttendanceScreen());
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 height: 100,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "2"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -206,9 +207,10 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                           child: Text(
                                             "Attendance Records",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "2"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(MyColors.grayColor1),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -228,7 +230,7 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "2"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "2"
                                                 ? Padding(
                                                     padding:
@@ -284,18 +286,18 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                               widget.onScreenChange(const AttendeesByDate());
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "3"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -312,9 +314,10 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                           child: Text(
                                             "View Attendees",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "3"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(MyColors.grayColor1),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -334,7 +337,7 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "3"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "3"
                                                 ? Padding(
                                                     padding:
@@ -353,7 +356,7 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                                           10.0,
                                                         ),
                                                     child: SvgPicture.asset(
-                                                      "lib/assets/icons/markattendancegray.svg",
+                                                      "lib/assets/icons/attendantbydategray.svg",
                                                       height: 29,
                                                       width: 29,
                                                     ),

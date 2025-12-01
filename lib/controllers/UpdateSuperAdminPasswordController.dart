@@ -9,7 +9,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class UpdateSuperAdminPasswordController extends GetxController {
   final previousUsernameFieldController = TextEditingController().obs;
@@ -31,6 +30,7 @@ class UpdateSuperAdminPasswordController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -140,7 +140,7 @@ class UpdateSuperAdminPasswordController extends GetxController {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -156,10 +156,10 @@ class UpdateSuperAdminPasswordController extends GetxController {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     "Please enter correct old Username and Password to update",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(fontSize: 15, color: Colors.black87),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -176,7 +176,7 @@ class UpdateSuperAdminPasswordController extends GetxController {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "Ok",
@@ -224,12 +224,12 @@ class UpdateSuperAdminPasswordController extends GetxController {
                     height: 20,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   const Text(
                     "Username Password has been updated",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   const SizedBox(height: 20),
 

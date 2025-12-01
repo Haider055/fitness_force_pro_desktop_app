@@ -1,3 +1,4 @@
+import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
@@ -43,28 +44,41 @@ class _MarkStudentAttendanceState extends State<MarkStudentAttendance> {
               const SizedBox(height: 24.0),
               ElevatedButton(
                 onPressed: () {
+                  if (controller.idFieldController.value.text.isEmpty) {
+                    Commons.showCommonDialog(
+                      context,
+                      "Error",
+                      "Field cannot be empty",
+                    );
+                    return;
+                  }
                   if (controller.idFieldController.value.text.isNumericOnly) {
+                    Commons.showProgressDialog(context);
                     controller.markStudentAttendance(
                       context,
                       controller.idFieldController.value.text.toString(),
                     );
                   } else {
-                    Get.snackbar("Please write numeric ID", "");
+                    Commons.showCommonDialog(
+                      context,
+                      "Put Number Only",
+                      "Please write numeric ID",
+                    );
                   }
                 },
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.all<Color>(
-                    Color(MyColors.themeColor),
+                    const Color(MyColors.themeColor),
                   ),
                   shape: WidgetStatePropertyAll(
                     RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(5),
+                      borderRadius: BorderRadiusGeometry.circular(6),
                     ),
                   ),
                 ),
                 child: const Text(
                   "Mark Today's Attendance",
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(fontFamily: 'Poppins', color: Colors.white),
                 ),
               ),
             ],

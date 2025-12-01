@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
-import 'package:fitness_force_desktop_app/Texts/Heading2.dart';
 import 'package:fitness_force_desktop_app/controllers/AllStudentsController.dart';
-import 'package:fitness_force_desktop_app/views/screens/EditMemberData.dart';
-import 'package:fitness_force_desktop_app/views/screens/MainScreen.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:fitness_force_desktop_app/views/widgets/MyButton.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 import 'package:photo_viewer/photo_viewer.dart';
 
@@ -147,7 +142,10 @@ class _AllStudentsState extends State<AllStudents> {
                   padding: const EdgeInsets.only(right: 32.0, top: 8.0),
                   child: Text(
                     "Records Found: $totalRecords",
-                    style: const TextStyle(color: Color(MyColors.midGrayColor)),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Color(MyColors.midGrayColor),
+                    ),
                   ),
                 ),
               ),
@@ -237,6 +235,7 @@ class _AllStudentsState extends State<AllStudents> {
                                 style: const TextStyle(
                                   color: Color(MyColors.themeBlueColor),
                                   fontSize: 16.0,
+                                  fontFamily: 'Poppins',
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -275,6 +274,7 @@ class _AllStudentsState extends State<AllStudents> {
                               style: const TextStyle(
                                 color: Color(MyColors.themeBlueColor),
                                 fontSize: 19.0,
+                                fontFamily: 'Poppins',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -282,6 +282,7 @@ class _AllStudentsState extends State<AllStudents> {
                             const Text(
                               "/",
                               style: TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Color(MyColors.themeBlueColor),
                               ),
                             ),
@@ -289,6 +290,7 @@ class _AllStudentsState extends State<AllStudents> {
                             Text(
                               student.fatherName!,
                               style: const TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Color(MyColors.themeBlueColor),
                               ),
                             ),
@@ -350,6 +352,7 @@ class _AllStudentsState extends State<AllStudents> {
                                           Text(
                                             "ID: ${student.id!}",
                                             style: const TextStyle(
+                                              fontFamily: 'Poppins',
                                               fontWeight: FontWeight.w500,
                                               fontSize: 20.0,
                                             ),
@@ -357,6 +360,7 @@ class _AllStudentsState extends State<AllStudents> {
                                           Text(
                                             student.name!,
                                             style: const TextStyle(
+                                              fontFamily: 'Poppins',
                                               fontWeight: FontWeight.w500,
                                               fontSize: 20.0,
                                             ),
@@ -364,18 +368,21 @@ class _AllStudentsState extends State<AllStudents> {
                                           Text(
                                             "Father Name:  ${student.fatherName!}",
                                             style: const TextStyle(
+                                              fontFamily: 'Poppins',
                                               fontSize: 16.0,
                                             ),
                                           ),
                                           Text(
                                             "Phone:  ${student.phone!}",
                                             style: const TextStyle(
+                                              fontFamily: 'Poppins',
                                               fontSize: 16.0,
                                             ),
                                           ),
                                           Text(
                                             "Cnic:  ${student.cnic!}",
                                             style: const TextStyle(
+                                              fontFamily: 'Poppins',
                                               fontSize: 16.0,
                                             ),
                                           ),
@@ -383,84 +390,98 @@ class _AllStudentsState extends State<AllStudents> {
                                             "Age:  ${student.age!} years",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Weight:  ${student.weight!} Kg",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Arm Size:  ${student.armSize!} inch",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Chest Size:  ${student.chestSize!} inch",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Belly Size:  ${student.bellySize!} inch",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Waist Size:  ${student.waistSize!} inch",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Monthly Fee:  Rs ${student.fee!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Admission Fee:  Rs ${student.admissionFee!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Total Fee:  Rs ${student.total!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Due Fee:  Rs ${student.dueFee!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Package:  ${student.package!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Next Fee Date:  ${student.comingFeeDate!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             "Password:  ${student.password!}",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                           Text(
                                             " Admission Date:  ${student.joiningDate!} ${student.joinTime!} ",
                                             style: const TextStyle(
                                               fontSize: 16.0,
+                                              fontFamily: 'Poppins',
                                             ),
                                           ),
                                         ],
@@ -489,6 +510,7 @@ class _AllStudentsState extends State<AllStudents> {
                                 child: const Text(
                                   "Details",
                                   style: TextStyle(
+                                    fontFamily: 'Poppins',
                                     color: Color(MyColors.themeBlueColor),
                                   ),
                                 ),
@@ -498,14 +520,14 @@ class _AllStudentsState extends State<AllStudents> {
                               padding: const EdgeInsets.all(4.0),
                               child: InkWell(
                                 onTap: () async {
-                                  var res = await Get.to(
-                                    () => const EditMemberdata(),
-                                    arguments: student,
-                                  );
-                                  if (res == "update") {
-                                    aLLStudents.clear();
-                                    getStudentsList();
-                                  }
+                                  // var res = await Get.to(
+                                  //   () => const EditMemberdata(),
+                                  //   arguments: student,
+                                  // );
+                                  // if (res == "update") {
+                                  //   aLLStudents.clear();
+                                  //   getStudentsList();
+                                  // }
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.only(
@@ -517,6 +539,7 @@ class _AllStudentsState extends State<AllStudents> {
                                   child: const Text(
                                     "Update",
                                     style: TextStyle(
+                                      fontFamily: 'Poppins',
                                       color: Color(MyColors.themeBlueColor),
                                     ),
                                   ),
@@ -535,6 +558,7 @@ class _AllStudentsState extends State<AllStudents> {
                                     content: Container(
                                       child: Text(
                                         "Are you sure to Permanently Remove Member ID ${student.id!} ?",
+                                        style: TextStyle(fontFamily: 'Poppins'),
                                       ),
                                     ),
                                     middleTextStyle: const TextStyle(
@@ -583,6 +607,7 @@ class _AllStudentsState extends State<AllStudents> {
                                   child: const Text(
                                     "Delete",
                                     style: TextStyle(
+                                      fontFamily: 'Poppins',
                                       color: Color(MyColors.themeBlueColor),
                                     ),
                                   ),

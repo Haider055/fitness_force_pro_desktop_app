@@ -2,6 +2,9 @@ import 'dart:math';
 
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
+import 'package:fitness_force_desktop_app/controllers/CheckFeeRecordsController.dart';
+import 'package:fitness_force_desktop_app/models/Pending.dart';
+import 'package:fitness_force_desktop_app/views/screens/CheckFeeRecords.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +21,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:photo_viewer/photo_viewer.dart';
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+
 
 class AddFeeRecord extends StatefulWidget {
   const AddFeeRecord({super.key});
@@ -97,6 +100,10 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
     }
   }
 
+  final CheckFeeRecordsController checkFeeRecordsController = Get.put(
+    CheckFeeRecordsController(),
+  );
+
   String standardFee = "";
   String admFee = "";
   String premiumFee = "";
@@ -126,8 +133,8 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
               // Top Row with Back Button and Heading
               // Member Search and Form
               isLoading
-                  ? Expanded(
-                      child: const Center(
+                  ? const Expanded(
+                      child: Center(
                         child: CircularProgressIndicator(
                           color: Color(MyColors.themeColor),
                         ),
@@ -195,7 +202,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                               ],
                                             ),
                                           ),
-                                          SizedBox(height: 5),
+                                          const SizedBox(height: 5),
                                           Row(
                                             children: [
                                               Expanded(
@@ -232,7 +239,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                               ),
                                             ],
                                           ),
-                                          SizedBox(height: 5),
+                                          const SizedBox(height: 5),
                                           Row(
                                             children: [
                                               Expanded(
@@ -479,7 +486,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                       child: Container(
                                                         width: 200,
                                                         decoration: BoxDecoration(
-                                                          color: Color(
+                                                          color: const Color(
                                                             MyColors
                                                                 .calenderGrayColor,
                                                           ),
@@ -513,7 +520,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                                 color: MyColors
                                                                     .white,
                                                               ),
-                                                              Icon(
+                                                              const Icon(
                                                                 Icons
                                                                     .arrow_drop_down,
                                                                 color: Colors
@@ -524,7 +531,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                         ),
                                                       ),
                                                     ),
-                                                    SizedBox(width: 12),
+                                                    const SizedBox(width: 12),
                                                     GestureDetector(
                                                       onTap: () {
                                                         showYearBottomSheet();
@@ -532,7 +539,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                       child: Container(
                                                         width: 140,
                                                         decoration: BoxDecoration(
-                                                          color: Color(
+                                                          color: const Color(
                                                             MyColors
                                                                 .calenderGrayColor,
                                                           ),
@@ -566,7 +573,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                                 color: MyColors
                                                                     .white,
                                                               ),
-                                                              Icon(
+                                                              const Icon(
                                                                 Icons
                                                                     .arrow_drop_down,
                                                                 color: Colors
@@ -616,7 +623,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                          10,
+                                                          6,
                                                         ), // Border radius 9
                                                   ),
                                                   side: BorderSide(
@@ -628,7 +635,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                         horizontal: 20,
                                                       ),
                                                 ),
-                                                onPressed: () {
+                                                onPressed: () async {
                                                   if (controller
                                                           .idFieldController
                                                           .value
@@ -711,19 +718,53 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                       );
                                                       return;
                                                     }
-
-                                                    controller.addStudentFee(
+                                                    Commons.showProgressDialog(
                                                       context,
-                                                      id,
-                                                      name,
-                                                      fatherName,
-                                                      fee,
-                                                      monthDropdownvalue,
-                                                      yearDropDownvalue,
-                                                      date,
-                                                      selectedStudentImage,
-                                                      remaining,
                                                     );
+
+                                                    await controller
+                                                        .addStudentFee(
+                                                          context,
+                                                          id,
+                                                          name,
+                                                          fatherName,
+                                                          fee,
+                                                          monthDropdownvalue,
+                                                          yearDropDownvalue,
+                                                          date,
+                                                          selectedStudentImage,
+                                                          remaining,
+                                                        );
+                                                    List<Pending> pendingslist =
+                                                        await checkFeeRecordsController
+                                                            .getAllPendingofMember(
+                                                              id,
+                                                              context,
+                                                            );
+                                                    if (pendingslist
+                                                        .isNotEmpty) {
+                                                      if (pendingslist.length ==
+                                                          1) {
+                                                        if (pendingslist
+                                                                .elementAt(0)
+                                                                .date! ==
+                                                            date) {
+                                                          return;
+                                                        } else {
+                                                          Commons.showCommonDialog(
+                                                            context,
+                                                            "This Member has Pendings",
+                                                            "This member has to pay some pending dues",
+                                                          );
+                                                        }
+                                                      } else {
+                                                        Commons.showCommonDialog(
+                                                          context,
+                                                          "This Member has Pendings",
+                                                          "This member has to pay some pending dues",
+                                                        );
+                                                      }
+                                                    }
                                                   } else {
                                                     Get.snackbar(
                                                       "Error",
@@ -737,6 +778,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                 child: const Text(
                                                   'Submit Fee',
                                                   style: TextStyle(
+                                                    fontFamily: 'Poppins',
                                                     color: Colors.white,
                                                   ),
                                                 ),
@@ -773,8 +815,12 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                       floatingLabelBehavior:
                                           FloatingLabelBehavior.never,
                                       filled: true,
-                                      fillColor: Color(MyColors.lightSilver),
-                                      hoverColor: Color(MyColors.lightSilver),
+                                      fillColor: const Color(
+                                        MyColors.lightSilver,
+                                      ),
+                                      hoverColor: const Color(
+                                        MyColors.lightSilver,
+                                      ),
                                       prefixIcon: Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: SvgPicture.asset(
@@ -868,14 +914,15 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
-                                  "${student.localId!}",
+                                  student.localId!,
                                   style: const TextStyle(
+                                    fontFamily: 'Poppins',
                                     color: Color(MyColors.black),
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                SizedBox(width: 16),
+                                const SizedBox(width: 16),
                                 SizedBox(
                                   height: 36,
                                   width: 36,
@@ -906,6 +953,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: Color(MyColors.black),
                                         fontSize: 14.0,
                                         fontWeight: FontWeight.w500,
@@ -916,6 +964,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: 'Poppins',
                                         fontSize: 12,
                                         color: Color(MyColors.grayColor2),
                                       ),
@@ -952,10 +1001,11 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                     bottom: 3,
                                     top: 3,
                                   ),
-                                  child: Center(
-                                    child: const Text(
+                                  child: const Center(
+                                    child: Text(
                                       "Submit Fee",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         fontSize: 13,
                                         color: Color(MyColors.white),
                                       ),
@@ -1018,14 +1068,14 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -1039,13 +1089,13 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -1106,14 +1156,14 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -1127,13 +1177,13 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

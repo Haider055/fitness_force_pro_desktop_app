@@ -11,6 +11,7 @@ import 'package:fitness_force_desktop_app/views/screens/MonthlyCollectedFeeRecor
 import 'package:fitness_force_desktop_app/views/screens/PendingDueFeeRecords.dart';
 import 'package:fitness_force_desktop_app/views/screens/ResetGymFee.dart';
 import 'package:fitness_force_desktop_app/views/screens/ShowPendingFee.dart';
+import 'package:fitness_force_desktop_app/views/screens/OverdueMonthsScreen.dart';
 import 'package:fitness_force_desktop_app/views/screens/TodayFeePayingStudents.dart';
 import 'package:fitness_force_desktop_app/views/screens/UpdateComingFeeDate.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +38,7 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(4.0),
@@ -77,18 +78,18 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                   widget.onScreenChange(const AddFeeRecord());
                                 },
                                 child: Obx(() {
-                                  return Container(
+                                  return SizedBox(
                                     width: double.maxFinite,
                                     child: Card(
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
+                                        side: const BorderSide(
                                           color: Color(MyColors.grayColor1),
                                         ),
                                       ),
                                       color: focusNum.value == "1"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(MyColors.white),
                                       elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
@@ -103,9 +104,12 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                               child: Text(
                                                 "Add Fee Record",
                                                 style: TextStyle(
+                                                  fontFamily: 'Poppins',
                                                   color: focusNum.value == "1"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
+                                                      ? const Color(
+                                                          MyColors.white,
+                                                        )
+                                                      : const Color(
                                                           MyColors.grayColor1,
                                                         ),
                                                   fontSize: 18.5,
@@ -161,18 +165,18 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                   );
                                 },
                                 child: Obx(() {
-                                  return Container(
+                                  return SizedBox(
                                     width: double.maxFinite,
                                     child: Card(
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
+                                        side: const BorderSide(
                                           color: Color(MyColors.grayColor1),
                                         ),
                                       ),
                                       color: focusNum.value == "2"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(MyColors.white),
                                       elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
@@ -187,9 +191,12 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                               child: Text(
                                                 "Member Fee Records",
                                                 style: TextStyle(
+                                                  fontFamily: 'Poppins',
                                                   color: focusNum.value == "2"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
+                                                      ? const Color(
+                                                          MyColors.white,
+                                                        )
+                                                      : const Color(
                                                           MyColors.grayColor1,
                                                         ),
                                                   fontSize: 18.5,
@@ -243,18 +250,18 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                   widget.onScreenChange(const Showpendingfee());
                                 },
                                 child: Obx(() {
-                                  return Container(
+                                  return SizedBox(
                                     width: double.maxFinite,
                                     child: Card(
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
+                                        side: const BorderSide(
                                           color: Color(MyColors.grayColor1),
                                         ),
                                       ),
                                       color: focusNum.value == "3"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(MyColors.white),
                                       elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
@@ -269,9 +276,12 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                               child: Text(
                                                 "Track Monthly Fee",
                                                 style: TextStyle(
+                                                  fontFamily: 'Poppins',
                                                   color: focusNum.value == "3"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
+                                                      ? const Color(
+                                                          MyColors.white,
+                                                        )
+                                                      : const Color(
                                                           MyColors.grayColor1,
                                                         ),
                                                   fontSize: 18.5,
@@ -303,175 +313,303 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                             ),
                           ),
                         ),
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              top: 3,
-                              left: 20.0,
-                              right: 20,
-                            ),
-                            child: MouseRegion(
-                              onEnter: (event) {
-                                focusNum.value = "4";
-                              },
-                              onExit: (event) {
-                                focusNum.value = "0";
-                              },
-                              child: GestureDetector(
-                                onTap: () {
-                                  Commons.headingText.value =
-                                      "Daily Collected Fee";
-                                  widget.onScreenChange(
-                                    const DailyCollectedFeeRecord(),
-                                  );
-                                },
-                                child: Obx(() {
-                                  return Container(
-                                    width: double.maxFinite,
-                                    child: Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
-                                          color: Color(MyColors.grayColor1),
-                                        ),
-                                      ),
-                                      color: focusNum.value == "4"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
-                                      elevation: 0,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Expanded(
-                                            flex: 7,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 32.0,
-                                              ),
-                                              child: Text(
-                                                "Daily collected Fee",
-                                                style: TextStyle(
-                                                  color: focusNum.value == "4"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
-                                                          MyColors.grayColor1,
-                                                        ),
-                                                  fontSize: 18.5,
-                                                  fontWeight: FontWeight.w500,
+                        Commons.admin.type! == "1"
+                            ? Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 3,
+                                    left: 20.0,
+                                    right: 20,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (event) {
+                                      focusNum.value = "4";
+                                    },
+                                    onExit: (event) {
+                                      focusNum.value = "0";
+                                    },
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Commons.headingText.value =
+                                            "Daily Collected Fee";
+                                        widget.onScreenChange(
+                                          const DailyCollectedFeeRecord(),
+                                        );
+                                      },
+                                      child: Obx(() {
+                                        return SizedBox(
+                                          width: double.maxFinite,
+                                          child: Card(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              side: const BorderSide(
+                                                color: Color(
+                                                  MyColors.grayColor1,
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: focusNum.value == "4"
-                                                ? SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconWhite.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                            color: focusNum.value == "4"
+                                                ? const Color(
+                                                    MyColors.themeColor,
                                                   )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconGary.svg",
-                                                    height: 42,
-                                                    width: 42,
-                                                  ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              top: 3,
-                              left: 20.0,
-                              right: 20,
-                            ),
-                            child: MouseRegion(
-                              onEnter: (event) {
-                                focusNum.value = "5";
-                              },
-                              onExit: (event) {
-                                focusNum.value = "0";
-                              },
-                              child: GestureDetector(
-                                onTap: () {
-                                  Commons.headingText.value =
-                                      "Monthly Collected Fee";
-                                  widget.onScreenChange(
-                                    const MonthlyCollectedFeeRecords(),
-                                  );
-                                },
-                                child: Obx(() {
-                                  return Container(
-                                    width: double.maxFinite,
-                                    child: Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
-                                          color: Color(MyColors.grayColor1),
-                                        ),
-                                      ),
-                                      color: focusNum.value == "5"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
-                                      elevation: 0,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Expanded(
-                                            flex: 7,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 32.0,
-                                              ),
-                                              child: Text(
-                                                "Monthly collected Fee",
-                                                style: TextStyle(
-                                                  color: focusNum.value == "5"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
-                                                          MyColors.grayColor1,
+                                                : const Color(MyColors.white),
+                                            elevation: 0,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 32.0,
                                                         ),
-                                                  fontSize: 18.5,
-                                                  fontWeight: FontWeight.w500,
+                                                    child: Text(
+                                                      "Daily collected Fee",
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color:
+                                                            focusNum.value ==
+                                                                "4"
+                                                            ? const Color(
+                                                                MyColors.white,
+                                                              )
+                                                            : const Color(
+                                                                MyColors
+                                                                    .grayColor1,
+                                                              ),
+                                                        fontSize: 18.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: focusNum.value == "4"
+                                                      ? SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconWhite.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        )
+                                                      : SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconGary.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Expanded(child: Container()),
+                        Commons.admin.type! == "1"
+                            ? Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 3,
+                                    left: 20.0,
+                                    right: 20,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (event) {
+                                      focusNum.value = "5";
+                                    },
+                                    onExit: (event) {
+                                      focusNum.value = "0";
+                                    },
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Commons.headingText.value =
+                                            "Monthly Collected Fee";
+                                        widget.onScreenChange(
+                                          const MonthlyCollectedFeeRecords(),
+                                        );
+                                      },
+                                      child: Obx(() {
+                                        return SizedBox(
+                                          width: double.maxFinite,
+                                          child: Card(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              side: const BorderSide(
+                                                color: Color(
+                                                  MyColors.grayColor1,
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: focusNum.value == "5"
-                                                ? SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconWhite.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                            color: focusNum.value == "5"
+                                                ? const Color(
+                                                    MyColors.themeColor,
                                                   )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconGary.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                                : const Color(MyColors.white),
+                                            elevation: 0,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 32.0,
+                                                        ),
+                                                    child: Text(
+                                                      "Monthly collected Fee",
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color:
+                                                            focusNum.value ==
+                                                                "5"
+                                                            ? const Color(
+                                                                MyColors.white,
+                                                              )
+                                                            : const Color(
+                                                                MyColors
+                                                                    .grayColor1,
+                                                              ),
+                                                        fontSize: 18.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
                                                   ),
+                                                ),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: focusNum.value == "5"
+                                                      ? SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconWhite.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        )
+                                                      : SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconGary.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ],
-                                      ),
+                                        );
+                                      }),
                                     ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(flex: 2, child: Container()),
+                                  ),
+                                ),
+                              )
+                            : Expanded(child: Container()),
+                        Commons.admin.type! == "1"
+                            ? Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 3,
+                                    left: 20.0,
+                                    right: 20,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (event) {
+                                      focusNum.value = "11";
+                                    },
+                                    onExit: (event) {
+                                      focusNum.value = "0";
+                                    },
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Commons.headingText.value =
+                                            "Overdue Months";
+                                        widget.onScreenChange(
+                                          const OverdueMonthsScreen(),
+                                        );
+                                      },
+                                      child: Obx(() {
+                                        return SizedBox(
+                                          width: double.maxFinite,
+                                          child: Card(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              side: const BorderSide(
+                                                color: Color(
+                                                  MyColors.grayColor1,
+                                                ),
+                                              ),
+                                            ),
+                                            color: focusNum.value == "11"
+                                                ? const Color(
+                                                    MyColors.themeColor,
+                                                  )
+                                                : const Color(MyColors.white),
+                                            elevation: 0,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 32.0,
+                                                        ),
+                                                    child: Text(
+                                                      "Overdue Months",
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color:
+                                                            focusNum.value ==
+                                                                "11"
+                                                            ? const Color(
+                                                                MyColors.white,
+                                                              )
+                                                            : const Color(
+                                                                MyColors
+                                                                    .grayColor1,
+                                                              ),
+                                                        fontSize: 18.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: focusNum.value == "11"
+                                                      ? SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconWhite.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        )
+                                                      : SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconGary.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Expanded(child: Container()),
                       ],
                     ),
                   ),
@@ -503,18 +641,18 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                   );
                                 },
                                 child: Obx(() {
-                                  return Container(
+                                  return SizedBox(
                                     width: double.maxFinite,
                                     child: Card(
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
+                                        side: const BorderSide(
                                           color: Color(MyColors.grayColor1),
                                         ),
                                       ),
                                       color: focusNum.value == "6"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(MyColors.white),
                                       elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
@@ -529,9 +667,12 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                               child: Text(
                                                 "Today Fee payer",
                                                 style: TextStyle(
+                                                  fontFamily: 'Poppins',
                                                   color: focusNum.value == "6"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
+                                                      ? const Color(
+                                                          MyColors.white,
+                                                        )
+                                                      : const Color(
                                                           MyColors.grayColor1,
                                                         ),
                                                   fontSize: 18.5,
@@ -587,18 +728,18 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                   );
                                 },
                                 child: Obx(() {
-                                  return Container(
+                                  return SizedBox(
                                     width: double.maxFinite,
                                     child: Card(
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
+                                        side: const BorderSide(
                                           color: Color(MyColors.grayColor1),
                                         ),
                                       ),
                                       color: focusNum.value == "7"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
+                                          ? const Color(MyColors.themeColor)
+                                          : const Color(MyColors.white),
                                       elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
@@ -613,9 +754,12 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                               child: Text(
                                                 "Pending Dues Records",
                                                 style: TextStyle(
+                                                  fontFamily: 'Poppins',
                                                   color: focusNum.value == "7"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
+                                                      ? const Color(
+                                                          MyColors.white,
+                                                        )
+                                                      : const Color(
                                                           MyColors.grayColor1,
                                                         ),
                                                   fontSize: 18.5,
@@ -647,253 +791,301 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                             ),
                           ),
                         ),
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              top: 3,
-                              left: 20.0,
-                              right: 20,
-                            ),
-                            child: MouseRegion(
-                              onEnter: (event) {
-                                focusNum.value = "8";
-                              },
-                              onExit: (event) {
-                                focusNum.value = "0";
-                              },
-                              child: GestureDetector(
-                                onTap: () {
-                                  Commons.headingText.value =
-                                      "Cleared Dues Records";
-                                  widget.onScreenChange(
-                                    const ClearPendingDueFeeRecords(),
-                                  );
-                                },
-                                child: Obx(() {
-                                  return Container(
-                                    width: double.maxFinite,
-                                    child: Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
-                                          color: Color(MyColors.grayColor1),
-                                        ),
-                                      ),
-                                      color: focusNum.value == "8"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
-                                      elevation: 0,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          Expanded(
-                                            flex: 7,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 32.0,
-                                              ),
-                                              child: Text(
-                                                "Cleared Dues Records",
-                                                style: TextStyle(
-                                                  color: focusNum.value == "8"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
-                                                          MyColors.grayColor1,
-                                                        ),
-                                                  fontSize: 18.5,
-                                                  fontWeight: FontWeight.w500,
+                        Commons.admin.type! == "1"
+                            ? Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 3,
+                                    left: 20.0,
+                                    right: 20,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (event) {
+                                      focusNum.value = "8";
+                                    },
+                                    onExit: (event) {
+                                      focusNum.value = "0";
+                                    },
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Commons.headingText.value =
+                                            "Cleared Dues Records";
+                                        widget.onScreenChange(
+                                          const ClearPendingDueFeeRecords(),
+                                        );
+                                      },
+                                      child: Obx(() {
+                                        return SizedBox(
+                                          width: double.maxFinite,
+                                          child: Card(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              side: const BorderSide(
+                                                color: Color(
+                                                  MyColors.grayColor1,
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: focusNum.value == "8"
-                                                ? SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconWhite.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                            color: focusNum.value == "8"
+                                                ? const Color(
+                                                    MyColors.themeColor,
                                                   )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconGary.svg",
-                                                    height: 42,
-                                                    width: 42,
-                                                  ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              top: 3,
-                              left: 20.0,
-                              right: 20,
-                            ),
-                            child: MouseRegion(
-                              onEnter: (event) {
-                                focusNum.value = "9";
-                              },
-                              onExit: (event) {
-                                focusNum.value = "0";
-                              },
-                              child: GestureDetector(
-                                onTap: () {
-                                  Commons.headingText.value =
-                                      "Update Next Fee Date";
-                                  widget.onScreenChange(
-                                    const UpdateComingFeeDate(),
-                                  );
-                                },
-                                child: Obx(() {
-                                  return Container(
-                                    width: double.maxFinite,
-                                    child: Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
-                                          color: Color(MyColors.grayColor1),
-                                        ),
-                                      ),
-                                      color: focusNum.value == "9"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
-                                      elevation: 0,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          Expanded(
-                                            flex: 7,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 32.0,
-                                              ),
-                                              child: Text(
-                                                "Update Next Fee Date",
-                                                style: TextStyle(
-                                                  color: focusNum.value == "9"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
-                                                          MyColors.grayColor1,
+                                                : const Color(MyColors.white),
+                                            elevation: 0,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 32.0,
                                                         ),
-                                                  fontSize: 18.5,
-                                                  fontWeight: FontWeight.w500,
+                                                    child: Text(
+                                                      "Cleared Dues Records",
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color:
+                                                            focusNum.value ==
+                                                                "8"
+                                                            ? const Color(
+                                                                MyColors.white,
+                                                              )
+                                                            : const Color(
+                                                                MyColors
+                                                                    .grayColor1,
+                                                              ),
+                                                        fontSize: 18.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: focusNum.value == "8"
+                                                      ? SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconWhite.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        )
+                                                      : SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconGary.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Expanded(child: Container()),
+                        Commons.admin.type! == "1"
+                            ? Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 3,
+                                    left: 20.0,
+                                    right: 20,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (event) {
+                                      focusNum.value = "9";
+                                    },
+                                    onExit: (event) {
+                                      focusNum.value = "0";
+                                    },
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Commons.headingText.value =
+                                            "Update Next Fee Date";
+                                        widget.onScreenChange(
+                                          const UpdateComingFeeDate(),
+                                        );
+                                      },
+                                      child: Obx(() {
+                                        return SizedBox(
+                                          width: double.maxFinite,
+                                          child: Card(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              side: const BorderSide(
+                                                color: Color(
+                                                  MyColors.grayColor1,
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: focusNum.value == "9"
-                                                ? SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconWhite.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                            color: focusNum.value == "9"
+                                                ? const Color(
+                                                    MyColors.themeColor,
                                                   )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconGary.svg",
-                                                    height: 42,
-                                                    width: 42,
-                                                  ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              top: 3,
-                              left: 20.0,
-                              right: 20,
-                            ),
-                            child: MouseRegion(
-                              onEnter: (event) {
-                                focusNum.value = "10";
-                              },
-                              onExit: (event) {
-                                focusNum.value = "0";
-                              },
-                              child: GestureDetector(
-                                onTap: () {
-                                  Commons.headingText.value = "Update Fee";
-                                  widget.onScreenChange(const ResetGymFee());
-                                },
-                                child: Obx(() {
-                                  return Container(
-                                    width: double.maxFinite,
-                                    child: Card(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                        side: BorderSide(
-                                          color: Color(MyColors.grayColor1),
-                                        ),
-                                      ),
-                                      color: focusNum.value == "10"
-                                          ? Color(MyColors.themeColor)
-                                          : Color(MyColors.white),
-                                      elevation: 0,
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            flex: 7,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 32.0,
-                                              ),
-                                              child: Text(
-                                                "Update Fee",
-                                                style: TextStyle(
-                                                  color: focusNum.value == "10"
-                                                      ? Color(MyColors.white)
-                                                      : Color(
-                                                          MyColors.grayColor1,
+                                                : const Color(MyColors.white),
+                                            elevation: 0,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 32.0,
                                                         ),
-                                                  fontSize: 18.5,
-                                                  fontWeight: FontWeight.w500,
+                                                    child: Text(
+                                                      "Update Next Fee Date",
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color:
+                                                            focusNum.value ==
+                                                                "9"
+                                                            ? const Color(
+                                                                MyColors.white,
+                                                              )
+                                                            : const Color(
+                                                                MyColors
+                                                                    .grayColor1,
+                                                              ),
+                                                        fontSize: 18.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: focusNum.value == "9"
+                                                      ? SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconWhite.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        )
+                                                      : SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconGary.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Expanded(child: Container()),
+                        Commons.admin.type! == "1"
+                            ? Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 3,
+                                    left: 20.0,
+                                    right: 20,
+                                  ),
+                                  child: MouseRegion(
+                                    onEnter: (event) {
+                                      focusNum.value = "10";
+                                    },
+                                    onExit: (event) {
+                                      focusNum.value = "0";
+                                    },
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        Commons.headingText.value =
+                                            "Update Fee";
+                                        widget.onScreenChange(
+                                          const ResetGymFee(),
+                                        );
+                                      },
+                                      child: Obx(() {
+                                        return SizedBox(
+                                          width: double.maxFinite,
+                                          child: Card(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              side: const BorderSide(
+                                                color: Color(
+                                                  MyColors.grayColor1,
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            flex: 3,
-                                            child: focusNum.value == "10"
-                                                ? SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconWhite.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                            color: focusNum.value == "10"
+                                                ? const Color(
+                                                    MyColors.themeColor,
                                                   )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/forwardCircleIconGary.svg",
-                                                    height: 42,
-                                                    width: 42,
+                                                : const Color(MyColors.white),
+                                            elevation: 0,
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 32.0,
+                                                        ),
+                                                    child: Text(
+                                                      "Update Fee",
+                                                      style: TextStyle(
+                                                        fontFamily: 'Poppins',
+                                                        color:
+                                                            focusNum.value ==
+                                                                "10"
+                                                            ? const Color(
+                                                                MyColors.white,
+                                                              )
+                                                            : const Color(
+                                                                MyColors
+                                                                    .grayColor1,
+                                                              ),
+                                                        fontSize: 18.5,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
                                                   ),
+                                                ),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: focusNum.value == "10"
+                                                      ? SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconWhite.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        )
+                                                      : SvgPicture.asset(
+                                                          "lib/assets/icons/forwardCircleIconGary.svg",
+                                                          height: 42,
+                                                          width: 42,
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        ],
-                                      ),
+                                        );
+                                      }),
                                     ),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
+                                  ),
+                                ),
+                              )
+                            : Expanded(child: Container()),
                         Expanded(flex: 2, child: Container()),
                       ],
                     ),

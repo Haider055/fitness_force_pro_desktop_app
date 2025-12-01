@@ -1,3 +1,4 @@
+import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/controllers/AdminLoginController.dart';
 import 'package:fitness_force_desktop_app/views/screens/AdminLoginScreen.dart';
 import 'package:flutter/cupertino.dart';
@@ -65,13 +66,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           "Admin Login 👋",
                           style: TextStyle(
                             fontSize: 22,
+                            fontFamily: 'Poppins',
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           "Please enter your details to sign in to your account.",
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            color: Colors.grey[600],
+                          ),
                         ),
                         const SizedBox(height: 30),
                         TextField(
@@ -90,8 +95,21 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         // Password Field
                         TextField(
                           controller: controller.passFieldController(),
-                          obscureText: true,
+                          obscureText: _isPasswordHidden,
                           decoration: InputDecoration(
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _isPasswordHidden
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _isPasswordHidden =
+                                      !_isPasswordHidden; // 👈 toggle visibility
+                                });
+                              },
+                            ),
                             floatingLabelBehavior: FloatingLabelBehavior.never,
                             labelText: "Password",
                             hintText: "Enter your password",
@@ -110,7 +128,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.purple,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                             ),
                             onPressed: () {
@@ -137,13 +155,15 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                   backgroundColor: Colors.red,
                                 );
                               } else {
-                                controller.adminLoginFunc();
+                                Commons.showProgressDialog(context);
+                                controller.adminLoginFunc(context);
                               }
                             },
                             child: const Text(
                               "Login",
                               style: TextStyle(
                                 fontSize: 16,
+                                fontFamily: 'Poppins',
                                 color: Colors.white,
                               ),
                             ),

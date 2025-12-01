@@ -1,9 +1,12 @@
 class SaleRecord {
   final String id;
   final String subscriberId;
-  final String productName;
-  final String productPrice;
-  final String productProfit;
+  final String name;
+  final String purchasePrice;
+  final String sellingPrice;
+  final String profit;
+  final String quantity;
+  final String totalBill;
   final String month;
   final String year;
   final String date;
@@ -12,9 +15,12 @@ class SaleRecord {
   SaleRecord({
     required this.id,
     required this.subscriberId,
-    required this.productName,
-    required this.productPrice,
-    required this.productProfit,
+    required this.name,
+    required this.purchasePrice,
+    required this.sellingPrice,
+    required this.profit,
+    required this.quantity,
+    required this.totalBill,
     required this.month,
     required this.year,
     required this.date,
@@ -25,9 +31,12 @@ class SaleRecord {
     return SaleRecord(
       id: json['id'].toString(),
       subscriberId: json['subscriber_id'].toString(),
-      productName: json['product_name'] ?? "",
-      productPrice: json['product_price'] ?? "0",
-      productProfit: json['product_profit'] ?? "0",
+      name: json['name'] ?? "",
+      purchasePrice: json['purchase_price'] ?? "0",
+      sellingPrice: json['selling_price'] ?? "0",
+      profit: json['profit'] ?? "0",
+      quantity: json['quantity'] ?? "0",
+      totalBill: json['total_bill'] ?? "0",
       month: json['month'] ?? "",
       year: json['year'] ?? "",
       date: json['date'] ?? "",
@@ -39,9 +48,12 @@ class SaleRecord {
     return {
       "id": id,
       "subscriber_id": subscriberId,
-      "product_name": productName,
-      "product_price": productPrice,
-      "product_profit": productProfit,
+      "name": name,
+      "purchase_price": purchasePrice,
+      "selling_price": sellingPrice,
+      "profit": profit,
+      "quantity": quantity,
+      "total_bill": totalBill,
       "month": month,
       "year": year,
       "date": date,

@@ -1,6 +1,5 @@
+import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/controllers/AdminLoginController.dart';
-import 'package:fitness_force_desktop_app/views/screens/AdminLoginScreen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -65,13 +64,17 @@ class _FitnessForceLoginState extends State<FitnessForceLogin> {
                           "Fitness Force Login",
                           style: TextStyle(
                             fontSize: 22,
+                            fontFamily: 'Poppins',
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           "Please enter your details to use this application",
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            color: Colors.grey[600],
+                          ),
                         ),
                         const SizedBox(height: 30),
                         TextField(
@@ -136,7 +139,7 @@ class _FitnessForceLoginState extends State<FitnessForceLogin> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.purple,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                             ),
                             onPressed: () {
@@ -174,13 +177,15 @@ class _FitnessForceLoginState extends State<FitnessForceLogin> {
                                   backgroundColor: Colors.red,
                                 );
                               } else {
-                                controller.fitnessForceLoginFunc();
+                                Commons.showProgressDialog(context);
+                                controller.fitnessForceLoginFunc(context);
                               }
                             },
                             child: const Text(
                               "Login",
                               style: TextStyle(
                                 fontSize: 16,
+                                fontFamily: 'Poppins',
                                 color: Colors.white,
                               ),
                             ),

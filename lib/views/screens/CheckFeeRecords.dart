@@ -4,6 +4,7 @@ import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading2.dart';
 import 'package:fitness_force_desktop_app/controllers/AllStudentsController.dart';
 import 'package:fitness_force_desktop_app/controllers/CheckFeeRecordsController.dart';
+import 'package:fitness_force_desktop_app/models/Pending.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:fitness_force_desktop_app/models/StudentFee.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
@@ -14,9 +15,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:pdf/pdf.dart';
 import 'dart:convert';
-
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:photo_viewer/photo_viewer.dart';
+import 'package:printing/printing.dart';
 
 class CheckFeeRecords extends StatefulWidget {
   const CheckFeeRecords({super.key});
@@ -105,7 +109,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
@@ -142,8 +146,8 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                               floatingLabelBehavior:
                                   FloatingLabelBehavior.never,
                               filled: true,
-                              fillColor: Color(MyColors.lightSilver),
-                              hoverColor: Color(MyColors.lightSilver),
+                              fillColor: const Color(MyColors.lightSilver),
+                              hoverColor: const Color(MyColors.lightSilver),
                               prefixIcon: Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: SvgPicture.asset(
@@ -289,7 +293,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
     // ListView Builder to show data in a list
     return Card(
       elevation: 2,
-      color: Color(MyColors.white),
+      color: const Color(MyColors.white),
       child: Padding(
         padding: const EdgeInsets.all(4.0),
         child: ListView.builder(
@@ -314,14 +318,15 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
-                                  "${student.localId!}",
+                                  student.localId!,
                                   style: const TextStyle(
                                     color: Color(MyColors.black),
+                                    fontFamily: 'Poppins',
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                SizedBox(width: 16),
+                                const SizedBox(width: 16),
                                 SizedBox(
                                   height: 36,
                                   width: 36,
@@ -352,6 +357,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: Color(MyColors.black),
                                         fontSize: 14.0,
                                         fontWeight: FontWeight.w500,
@@ -362,6 +368,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
+                                        fontFamily: 'Poppins',
                                         fontSize: 12,
                                         color: Color(MyColors.grayColor2),
                                       ),
@@ -389,6 +396,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                       .fetchFeeRecords(
                                         student.localId!,
                                         student.name!,
+                                        context,
                                       );
                                   isLoadingItems = false;
                                   if (mounted) {
@@ -422,10 +430,11 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                     bottom: 3,
                                     top: 3,
                                   ),
-                                  child: Center(
-                                    child: const Text(
+                                  child: const Center(
+                                    child: Text(
                                       "view",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         fontSize: 13,
                                         color: Color(MyColors.white),
                                       ),
@@ -459,8 +468,8 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
           padding: const EdgeInsets.symmetric(horizontal: 3.0),
           child: Card(
             color: index % 2 == 0
-                ? Color(MyColors.appbackgroundColor)
-                : Color(MyColors.white),
+                ? const Color(MyColors.appbackgroundColor)
+                : const Color(MyColors.white),
             elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(12.0),
@@ -475,6 +484,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                               "Admission Fee",
                               style: TextStyle(
                                 color: Colors.black,
+                                fontFamily: 'Poppins',
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -485,6 +495,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                   student.month!,
                                   style: const TextStyle(
                                     color: Colors.black,
+                                    fontFamily: 'Poppins',
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -494,6 +505,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                   student.year!,
                                   style: const TextStyle(
                                     color: Colors.black,
+                                    fontFamily: 'Poppins',
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -512,16 +524,18 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                             "Amount Recieved: ",
                             style: TextStyle(
                               color: Colors.black,
+                              fontFamily: 'Poppins',
                               fontSize: 14.0,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                           Expanded(
                             child: Text(
-                              student.amount!,
+                              "Rs ${student.amount!}",
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Colors.black,
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w400,
@@ -542,6 +556,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                             "Submitted at: ",
                             style: TextStyle(
                               color: Colors.black,
+                              fontFamily: 'Poppins',
                               fontSize: 14.0,
                               fontWeight: FontWeight.w500,
                             ),
@@ -552,6 +567,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Colors.black,
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w400,
@@ -572,6 +588,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                             "Recieved by: ",
                             style: TextStyle(
                               color: Colors.black,
+                              fontFamily: 'Poppins',
                               fontSize: 14.0,
                               fontWeight: FontWeight.w500,
                             ),
@@ -582,6 +599,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Colors.black,
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w400,
@@ -595,10 +613,66 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                   Expanded(
                     flex: 2,
                     child: Center(
-                      child: SvgPicture.asset(
-                        "lib/assets/icons/paidpurplebox.svg",
-                        width: 100,
-                        height: 29,
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(
+                            "lib/assets/icons/paidpurplebox.svg",
+                            width: 100,
+                            height: 29,
+                          ),
+                          Commons.admin.type! == "1"
+                              ? PopupMenuButton<String>(
+                                  icon: const Icon(
+                                    Icons.more_vert,
+                                    color: Colors.black,
+                                  ),
+                                  onSelected: (value) async {
+                                    List<Pending> pendingslist =
+                                        await controller.getPendingofFeeRecord(
+                                          student.id!,
+                                          context,
+                                        );
+                                    String pending = "0";
+                                    if (pendingslist.isNotEmpty) {
+                                      pending = pendingslist
+                                          .elementAt(0)
+                                          .pendingAmount!;
+                                    }
+                                    showFeeSubmittedDialog(
+                                      context,
+                                      student.id!,
+                                      student.studentId!,
+                                      student.name!,
+                                      student.fatherName!,
+                                      student.amount!,
+                                      student.month!,
+                                      student.year!,
+                                      student.recieveDate!,
+                                      student.recievedBy!,
+                                      pending,
+                                    );
+                                  },
+                                  itemBuilder: (BuildContext context) =>
+                                      <PopupMenuEntry<String>>[
+                                        const PopupMenuItem<String>(
+                                          value: 'print',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.print,
+                                                color: Color(
+                                                  MyColors.themeColor,
+                                                ),
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text("View Slip"),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                )
+                              : SizedBox(),
+                        ],
                       ),
                     ),
                   ),
@@ -608,6 +682,309 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
           ),
         );
       },
+    );
+  }
+
+  void showFeeSubmittedDialog(
+    BuildContext context,
+    String recordId,
+    String id,
+    String name,
+    String fName,
+    String fee,
+    String month,
+    String year,
+    String date,
+    String receiveBy,
+    String pending,
+  ) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        child: SizedBox(
+          width: 450,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    "lib/assets/icons/main_icon.svg",
+                    width: 100,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Fee Submitted",
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  const SizedBox(height: 20),
+
+                  // Form Fields (Read-Only Style)
+                  _infoCard("Fee ID", recordId),
+                  _infoCard("Member ID", id),
+                  _infoCard("Member Name", name),
+                  _infoCard("Father Name", fName),
+                  _infoCard("Month", "$month $year"),
+                  _infoCard("Amount", "Rs. $fee"),
+                  _infoCard("Pending Amount", "Rs. $pending"),
+                  _infoCard("Date", date),
+                  _infoCard("Admin", receiveBy),
+
+                  const SizedBox(height: 10),
+
+                  // OK Button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "OK",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            printFeeSlip(
+                              id,
+                              name,
+                              fName,
+                              fee,
+                              pending,
+                              month,
+                              year,
+                              date,
+                              Commons.admin.name ?? "N/A",
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "Print",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _infoCard(String title, String value) {
+    return Container(
+      width: double.infinity,
+      height: 40,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              color: Colors.black,
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> printFeeSlip(
+    String id,
+    String name,
+    String fName,
+    String fee,
+    String pending,
+    String month,
+    String year,
+    String date,
+    String takenBy,
+  ) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: const PdfPageFormat(74 * PdfPageFormat.mm, double.infinity),
+        margin: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              // ---- HEADER ----
+              pw.Text(
+                Commons.subscriber.gymName,
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 14,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 4),
+              pw.Text(
+                'Fee Slip',
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 10),
+
+              // ---- DETAIL ROWS ----
+              _detailRow("Member ID", id),
+              _detailRow("Member Name", name),
+              _detailRow("Father Name", fName),
+              _detailRow("Month", "$month $year"),
+              _detailRow("Fee Amount", "Rs. $fee"),
+              _detailRow("Pending", pending),
+              _detailRow("Date", date),
+              _detailRow("Receive By", takenBy),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 16),
+
+              // ---- FOOTER ----
+              pw.Text(
+                "Payment Received",
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.Text(
+                "Contact: ${Commons.subscriber.ownerPhone ?? "N/A"} ",
+                style: pw.TextStyle(
+                  fontSize: 10,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.Text(
+                "Thank you for your payment!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+              pw.Text(
+                "Reciept Printed by Fitness Force Pro!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.SizedBox(height: 20),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  // ====== Helper widgets ======
+
+  pw.Widget _detailRow(String title, String value) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(title, style: const pw.TextStyle(fontSize: 10)),
+          pw.Text(
+            value,
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _dashedLine() {
+    return pw.Container(
+      width: double.infinity,
+      child: pw.Text(
+        '----------------------------------------------',
+        textAlign: pw.TextAlign.center,
+        style: const pw.TextStyle(fontSize: 12),
+      ),
     );
   }
 }

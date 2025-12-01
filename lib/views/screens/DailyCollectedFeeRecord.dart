@@ -105,7 +105,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue, // header & active date color
               onPrimary: Colors.white, // text color on header
               onSurface: Colors.black, // default text color
@@ -125,22 +125,21 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: isLoading
-          ? Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(6.0),
-                child: Card(
-                  elevation: 0,
-                  color: Colors.white,
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: Color(MyColors.themeBlueColor),
-                    ),
+          ? Padding(
+              padding: const EdgeInsets.all(6.0),
+              child: Card(
+                elevation: 0,
+                color: Colors.white,
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    color: Color(MyColors.themeBlueColor),
                   ),
                 ),
               ),
             )
           : Column(
               children: [
+                // -------- UPPER CARD -----------
                 Expanded(
                   flex: 9,
                   child: Padding(
@@ -148,7 +147,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                     child: Card(
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadiusGeometry.circular(6),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       color: Colors.white,
                       child: Column(
@@ -161,13 +160,15 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    HeadingTextW500(
+                                    const HeadingTextW500(
                                       text: "Pick Date",
                                       centerAlign: false,
                                       size: 15,
                                       color: MyColors.grayColor1,
                                     ),
-                                    SizedBox(width: 10),
+                                    const SizedBox(width: 10),
+
+                                    // DATE PICKER
                                     Obx(() {
                                       return GestureDetector(
                                         onTap: () {
@@ -175,15 +176,15 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                         },
                                         child: Container(
                                           width: 200,
+                                          height: 36,
                                           decoration: BoxDecoration(
-                                            color: Color(
+                                            color: const Color(
                                               MyColors.calenderGrayColor,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              6,
                                             ),
                                           ),
-                                          height: 36,
                                           child: Padding(
                                             padding: const EdgeInsets.all(4.0),
                                             child: Row(
@@ -201,7 +202,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                                   size: 14,
                                                   color: MyColors.white,
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_drop_down,
                                                   color: Colors.white,
                                                 ),
@@ -211,14 +212,18 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                         ),
                                       );
                                     }),
-                                    SizedBox(width: 20),
-                                    HeadingTextW500(
+
+                                    const SizedBox(width: 20),
+
+                                    const HeadingTextW500(
                                       text: "Filter By Admin",
                                       centerAlign: false,
                                       size: 15,
                                       color: MyColors.grayColor1,
                                     ),
-                                    SizedBox(width: 10),
+                                    const SizedBox(width: 10),
+
+                                    // ADMIN FILTER
                                     Obx(() {
                                       return GestureDetector(
                                         onTap: () {
@@ -226,15 +231,15 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                         },
                                         child: Container(
                                           width: 220,
+                                          height: 36,
                                           decoration: BoxDecoration(
-                                            color: Color(
+                                            color: const Color(
                                               MyColors.calenderGrayColor,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              6,
                                             ),
                                           ),
-                                          height: 36,
                                           child: Padding(
                                             padding: const EdgeInsets.all(4.0),
                                             child: Row(
@@ -246,15 +251,13 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                                   width: 22,
                                                   height: 22,
                                                 ),
-                                                Center(
-                                                  child: HeadingTextW500(
-                                                    text: adminValue.value,
-                                                    centerAlign: false,
-                                                    size: 14,
-                                                    color: MyColors.white,
-                                                  ),
+                                                HeadingTextW500(
+                                                  text: adminValue.value,
+                                                  centerAlign: false,
+                                                  size: 14,
+                                                  color: MyColors.white,
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_drop_down,
                                                   color: Colors.white,
                                                 ),
@@ -264,10 +267,15 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                         ),
                                       );
                                     }),
-                                    SizedBox(width: 22),
+
+                                    const SizedBox(width: 22),
+
+                                    // SEARCH BUTTON
                                     TextButton(
                                       onPressed: () {
-                                        if (dateValue.isNotEmpty) getRecords();
+                                        if (dateValue.value.isNotEmpty) {
+                                          getRecords();
+                                        }
                                       },
                                       style: TextButton.styleFrom(
                                         backgroundColor: const Color(
@@ -275,7 +283,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                         ),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(
-                                            10,
+                                            6,
                                           ),
                                         ),
                                         padding: const EdgeInsets.symmetric(
@@ -283,9 +291,10 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                         ),
                                       ),
                                       child: const Text(
-                                        "Search",
+                                        "Show",
                                         style: TextStyle(
-                                          color: Color(MyColors.white),
+                                          fontFamily: 'Poppins',
+                                          color: Colors.white,
                                           fontSize: 14.0,
                                         ),
                                       ),
@@ -295,8 +304,10 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                               ),
                             ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16.0),
+
+                          // HEADER ROW
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -313,7 +324,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                                 Expanded(
                                   flex: 3,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 12.0),
+                                    padding: EdgeInsets.only(left: 12.0),
                                     child: HeadingTextW500(
                                       text: "Member",
                                       centerAlign: false,
@@ -358,19 +369,18 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                               ],
                             ),
                           ),
+
+                          // RECORD LIST
                           Expanded(
                             child: filteredStudents.isEmpty
                                 ? const Center(child: Text("No Records Found!"))
                                 : Padding(
                                     padding: const EdgeInsets.only(top: 12.0),
                                     child: ListView.builder(
-                                      shrinkWrap: true,
                                       itemCount: filteredStudents.length,
-                                      key: ValueKey(filteredStudents.length),
                                       itemBuilder: (context, index) {
-                                        final student = filteredStudents[index];
                                         return buildPostsStudentFee(
-                                          student,
+                                          filteredStudents[index],
                                           index,
                                         );
                                       },
@@ -382,6 +392,8 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                     ),
                   ),
                 ),
+
+                // ---------- BOTTOM TOTAL FEE CARD -------------
                 Expanded(
                   flex: 1,
                   child: Center(
@@ -390,9 +402,11 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                       height: 55,
                       child: Card(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(6),
+                          borderRadius: BorderRadius.circular(6),
                           side: BorderSide(
-                            color: Color(MyColors.themeColor).withOpacity(0.7),
+                            color: const Color(
+                              MyColors.themeColor,
+                            ).withOpacity(0.7),
                           ),
                         ),
                         color: Colors.white,
@@ -419,8 +433,8 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
     // _getTotalFee();
     return Container(
       color: index % 2 == 0
-          ? Color(MyColors.appbackgroundColor)
-          : Color(MyColors.white),
+          ? const Color(MyColors.appbackgroundColor)
+          : const Color(MyColors.white),
       width: double.maxFinite,
       child: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -433,6 +447,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                   studentFee.studentId!,
                   style: const TextStyle(
                     color: Colors.black,
+                    fontFamily: 'Poppins',
                     fontSize: 16.0,
                     fontWeight: FontWeight.w500,
                   ),
@@ -463,7 +478,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                               "lib/assets/images/noProfileimage.jpg",
                             ),
                           ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,6 +495,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                           studentFee.fatherName!,
                           style: const TextStyle(
                             color: Color(MyColors.grayColor2),
+                            fontFamily: 'Poppins',
                             fontSize: 13,
                           ),
                         ),
@@ -496,6 +512,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                   studentFee.recievedBy!,
                   style: const TextStyle(
                     color: Colors.black,
+                    fontFamily: 'Poppins',
                     fontSize: 14.0,
                     fontWeight: FontWeight.w500,
                   ),
@@ -509,6 +526,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                   studentFee.amount!,
                   style: const TextStyle(
                     color: Colors.black,
+                    fontFamily: 'Poppins',
                     fontSize: 14.0,
                     fontWeight: FontWeight.w500,
                   ),
@@ -524,6 +542,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                     Text(
                       studentFee.month!,
                       style: const TextStyle(
+                        fontFamily: 'Poppins',
                         color: Colors.black,
                         fontSize: 14.0,
                         fontWeight: FontWeight.w500,
@@ -534,6 +553,7 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                       studentFee.year!,
                       style: const TextStyle(
                         color: Colors.black,
+                        fontFamily: 'Poppins',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -593,14 +613,14 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -614,13 +634,13 @@ class _DailyCollectedFeeRecordState extends State<DailyCollectedFeeRecord> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

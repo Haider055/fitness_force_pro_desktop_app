@@ -98,13 +98,13 @@ class _ResetGymFeeState extends State<ResetGymFee> {
                             .value
                             .text
                             .isNumericOnly) {
+                      Commons.showProgressDialog(context);
                       await controller.pleaseResetFee(context);
                     } else {
-                      Get.snackbar(
+                      Commons.showCommonDialog(
+                        context,
+                        "Put Numbers Only",
                         "Please write number values only!",
-                        "",
-                        backgroundColor: Colors.red,
-                        colorText: Colors.white,
                       );
                     }
                   },
@@ -112,7 +112,7 @@ class _ResetGymFeeState extends State<ResetGymFee> {
                     backgroundColor: WidgetStateProperty.all<Color>(
                       const Color(MyColors.themeColor),
                     ),
-                    elevation: WidgetStatePropertyAll(0),
+                    elevation: const WidgetStatePropertyAll(0),
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
                         borderRadius: BorderRadiusGeometry.circular(6),
@@ -121,7 +121,10 @@ class _ResetGymFeeState extends State<ResetGymFee> {
                   ),
                   child: const Text(
                     "Update",
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],

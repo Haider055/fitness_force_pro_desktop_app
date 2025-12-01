@@ -43,7 +43,7 @@ class Textformfield1 extends StatelessWidget {
               ),
               cursorColor: const Color(MyColors.grayUnFocus),
               decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                 floatingLabelBehavior: FloatingLabelBehavior.never,
                 labelStyle: const TextStyle(
                   color: Color.fromARGB(255, 202, 201, 201),

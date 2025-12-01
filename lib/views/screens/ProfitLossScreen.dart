@@ -22,10 +22,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:outline_pie_chart/outline_pie_chart.dart';
+import 'package:pdf/pdf.dart';
 import 'dart:convert';
 import 'package:pie_chart_3d/pie_chart_3d.dart';
 import 'package:photo_viewer/photo_viewer.dart';
 import 'package:intl/intl.dart';
+import 'dart:typed_data';
+import 'package:esc_pos_dart/esc_pos_dart.dart';
+import 'package:resource_portable/resource.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 class ProfitLossScreen extends StatefulWidget {
   const ProfitLossScreen({super.key});
@@ -54,6 +60,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
   bool isFirstTime = true;
   String totalExpences = "0";
   String totalCollectedFee = "0";
+  String totalCollectedIncome = "0";
   String profit = "0";
   String sales = "0";
   String salesProfit = "0";
@@ -81,7 +88,6 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
 
   String yearDropDownvalue = 'Year';
   var yearDropDitems = [
-    '2024',
     '2025',
     '2026',
     '2027',
@@ -118,7 +124,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
@@ -126,7 +132,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),
           ),
-          color: Color(MyColors.white),
+          color: const Color(MyColors.white),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -140,13 +146,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                           children: [
                             Column(
                               children: [
-                                HeadingTextW500(
+                                const HeadingTextW500(
                                   text: "Select Month",
                                   centerAlign: false,
                                   size: 13,
                                   color: MyColors.black,
                                 ),
-                                SizedBox(height: 5),
+                                const SizedBox(height: 5),
                                 GestureDetector(
                                   onTap: () {
                                     showMonthBottomSheet();
@@ -154,8 +160,10 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                   child: Container(
                                     width: 200,
                                     decoration: BoxDecoration(
-                                      color: Color(MyColors.calenderGrayColor),
-                                      borderRadius: BorderRadius.circular(10),
+                                      color: const Color(
+                                        MyColors.calenderGrayColor,
+                                      ),
+                                      borderRadius: BorderRadius.circular(6),
                                     ),
                                     height: 36,
                                     child: Padding(
@@ -175,7 +183,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                             size: 14,
                                             color: MyColors.white,
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_drop_down,
                                             color: Colors.white,
                                           ),
@@ -190,13 +198,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             const SizedBox(width: 20.0),
                             Column(
                               children: [
-                                HeadingTextW500(
+                                const HeadingTextW500(
                                   text: "Select Year",
                                   centerAlign: false,
                                   size: 13,
                                   color: MyColors.black,
                                 ),
-                                SizedBox(height: 5),
+                                const SizedBox(height: 5),
                                 GestureDetector(
                                   onTap: () {
                                     showYearBottomSheet();
@@ -204,8 +212,10 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                   child: Container(
                                     width: 140,
                                     decoration: BoxDecoration(
-                                      color: Color(MyColors.calenderGrayColor),
-                                      borderRadius: BorderRadius.circular(10),
+                                      color: const Color(
+                                        MyColors.calenderGrayColor,
+                                      ),
+                                      borderRadius: BorderRadius.circular(6),
                                     ),
                                     height: 36,
                                     child: Padding(
@@ -225,7 +235,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                             size: 14,
                                             color: MyColors.white,
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_drop_down,
                                             color: Colors.white,
                                           ),
@@ -239,7 +249,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             const SizedBox(width: 20.0),
                             Column(
                               children: [
-                                HeadingTextW500(
+                                const HeadingTextW500(
                                   text: "",
                                   centerAlign: false,
                                   size: 16,
@@ -261,6 +271,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       setState(() {
                                         totalExpences = "0";
                                         totalCollectedFee = "0";
+                                        totalCollectedIncome = "0";
                                         isFirstTime = false;
                                         isLoadingData = true;
                                       });
@@ -281,6 +292,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                         .fetchSaleRecords(
                                           monthDropdownvalue,
                                           yearDropDownvalue,
+                                          context,
                                         );
                                     int totalExpenceInt = 0;
                                     for (
@@ -306,30 +318,18 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       i < saleRecords.length;
                                       i++
                                     ) {
-                                      if (saleRecords
-                                              .elementAt(i)
-                                              .productPrice !=
-                                          null) {
-                                        totalSalesInt =
-                                            int.parse(
-                                              saleRecords
-                                                  .elementAt(i)
-                                                  .productPrice!,
-                                            ) +
-                                            totalSalesInt;
-                                      }
-                                      if (saleRecords
-                                              .elementAt(i)
-                                              .productProfit !=
-                                          null) {
-                                        totalSalesProfitInt =
-                                            int.parse(
-                                              saleRecords
-                                                  .elementAt(i)
-                                                  .productProfit!,
-                                            ) +
-                                            totalSalesProfitInt;
-                                      }
+                                      totalSalesInt =
+                                          int.parse(
+                                            saleRecords
+                                                .elementAt(i)
+                                                .sellingPrice!,
+                                          ) +
+                                          totalSalesInt;
+                                      totalSalesProfitInt =
+                                          int.parse(
+                                            saleRecords.elementAt(i).profit!,
+                                          ) +
+                                          totalSalesProfitInt;
                                     }
                                     int totalCollectedFeeInt = 0;
                                     for (
@@ -347,21 +347,23 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       }
                                     }
                                     // add the fee and sales
-                                    totalCollectedFeeInt =
-                                        totalCollectedFeeInt + totalSalesInt;
 
                                     int profitInt = 0;
                                     profitInt =
                                         totalCollectedFeeInt +
                                         totalSalesProfitInt -
                                         totalExpenceInt;
+                                    totalCollectedFee = totalCollectedFeeInt
+                                        .toString();
+                                    totalCollectedFeeInt =
+                                        totalCollectedFeeInt + totalSalesInt;
                                     profit = NumberFormat('#,##0').format(
                                       int.tryParse(
                                             profitInt.toString() ?? '0',
                                           ) ??
                                           "0",
                                     );
-                                    totalCollectedFee = NumberFormat('#,##0')
+                                    totalCollectedIncome = NumberFormat('#,##0')
                                         .format(
                                           int.tryParse(
                                                 totalCollectedFeeInt
@@ -424,7 +426,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                     }
                                   },
                                   style: ButtonStyle(
-                                    elevation: WidgetStatePropertyAll(0),
+                                    elevation: const WidgetStatePropertyAll(0),
                                     shape: WidgetStatePropertyAll(
                                       RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(6),
@@ -432,12 +434,15 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                     ),
                                     backgroundColor:
                                         WidgetStateProperty.all<Color>(
-                                          Color(MyColors.themeColor),
+                                          const Color(MyColors.themeColor),
                                         ),
                                   ),
                                   child: const Text(
                                     "Show",
-                                    style: TextStyle(color: Colors.white),
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -446,7 +451,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                         ),
                         const SizedBox(height: 4.0),
                         reportText == ""
-                            ? SizedBox()
+                            ? const SizedBox()
                             : Align(
                                 alignment: Alignment.topLeft,
                                 child: Padding(
@@ -462,8 +467,8 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                       ],
                     ),
               isLoadingData
-                  ? Expanded(
-                      child: const Center(
+                  ? const Expanded(
+                      child: Center(
                         child: Padding(
                           padding: EdgeInsets.all(16.0),
                           child: CircularProgressIndicator(
@@ -482,13 +487,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Card(
-                                color: Color(0xFF14B8A6).withOpacity(0.3),
+                                color: const Color(0xFF14B8A6).withOpacity(0.3),
                                 child: Center(
                                   child: Column(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
                                     children: [
-                                      HeadingTextW700(
+                                      const HeadingTextW700(
                                         text: "Net Income",
                                         centerAlign: false,
                                         size: 23,
@@ -505,7 +510,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.center,
                                                 children: [
-                                                  HeadingTextW500(
+                                                  const HeadingTextW500(
                                                     text: "Income",
                                                     centerAlign: true,
                                                     size: 20,
@@ -520,7 +525,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 ],
                                               ),
                                             ),
-                                            Center(
+                                            const Center(
                                               child: SizedBox(
                                                 width: 120,
                                                 height: 120,
@@ -547,37 +552,107 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(
-                                        width: 150,
-                                        child: Card(
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadiusGeometry.circular(
-                                                  6,
+                                      Column(
+                                        children: [
+                                          SizedBox(
+                                            width: 150,
+                                            child: Card(
+                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                17,
+                                                145,
+                                                130,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
                                                 ),
-                                          ),
-                                          color: Color.fromARGB(
-                                            255,
-                                            17,
-                                            145,
-                                            130,
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              left: 12.0,
-                                              right: 12,
-                                              top: 5,
-                                              bottom: 5,
-                                            ),
-                                            child: HeadingTextW600(
-                                              text: "Rs $totalCollectedFee",
-                                              centerAlign: true,
-                                              size: 20,
-                                              color: MyColors.white,
+                                                child: HeadingTextW600(
+                                                  text:
+                                                      "Fee: Rs $totalCollectedFee",
+                                                  centerAlign: true,
+                                                  size: 15,
+                                                  color: MyColors.white,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
+                                          SizedBox(
+                                            width: 150,
+                                            child: Card(
+                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                17,
+                                                145,
+                                                130,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
+                                                ),
+                                                child: HeadingTextW600(
+                                                  text: "Sales: Rs $sales",
+                                                  centerAlign: true,
+                                                  size: 14,
+                                                  color: MyColors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: 150,
+                                            child: Card(
+                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                17,
+                                                145,
+                                                130,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
+                                                ),
+                                                child: HeadingTextW600(
+                                                  text:
+                                                      "Rs $totalCollectedIncome",
+                                                  centerAlign: true,
+                                                  size: 20,
+                                                  color: MyColors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -589,7 +664,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Card(
-                                color: Color.fromARGB(
+                                color: const Color.fromARGB(
                                   255,
                                   243,
                                   142,
@@ -600,7 +675,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
                                     children: [
-                                      HeadingTextW700(
+                                      const HeadingTextW700(
                                         text: "Sales",
                                         centerAlign: false,
                                         size: 23,
@@ -617,7 +692,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.center,
                                                 children: [
-                                                  HeadingTextW500(
+                                                  const HeadingTextW500(
                                                     text: "Sales",
                                                     centerAlign: true,
                                                     size: 20,
@@ -632,7 +707,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 ],
                                               ),
                                             ),
-                                            Center(
+                                            const Center(
                                               child: SizedBox(
                                                 width: 120,
                                                 height: 120,
@@ -671,7 +746,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                       6,
                                                     ),
                                               ),
-                                              color: Color.fromARGB(
+                                              color: const Color.fromARGB(
                                                 255,
                                                 243,
                                                 142,
@@ -703,7 +778,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                       6,
                                                     ),
                                               ),
-                                              color: Color.fromARGB(
+                                              color: const Color.fromARGB(
                                                 255,
                                                 243,
                                                 142,
@@ -738,13 +813,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Card(
-                                color: Color(0xFF3B82F6).withOpacity(0.3),
+                                color: const Color(0xFF3B82F6).withOpacity(0.3),
                                 child: Center(
                                   child: Column(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
                                     children: [
-                                      HeadingTextW700(
+                                      const HeadingTextW700(
                                         text: "Expence",
                                         centerAlign: false,
                                         size: 23,
@@ -761,7 +836,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.center,
                                                 children: [
-                                                  HeadingTextW500(
+                                                  const HeadingTextW500(
                                                     text: "Expence",
                                                     centerAlign: true,
                                                     size: 20,
@@ -787,7 +862,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   color: Colors
                                                       .white, // Progress color
                                                   valueColor:
-                                                      AlwaysStoppedAnimation<
+                                                      const AlwaysStoppedAnimation<
                                                         Color
                                                       >(Color(0xFF3B82F6)),
                                                   backgroundColor: Colors.white,
@@ -807,7 +882,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   6,
                                                 ),
                                           ),
-                                          color: Color(0xFF3B82F6),
+                                          color: const Color(0xFF3B82F6),
                                           child: Padding(
                                             padding: const EdgeInsets.only(
                                               left: 12.0,
@@ -834,13 +909,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Card(
-                                color: Color(0xFFFFCC00).withOpacity(0.4),
+                                color: const Color(0xFFFFCC00).withOpacity(0.4),
                                 child: Center(
                                   child: Column(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
                                     children: [
-                                      HeadingTextW700(
+                                      const HeadingTextW700(
                                         text: "Net Profit",
                                         centerAlign: false,
                                         size: 23,
@@ -857,7 +932,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.center,
                                                 children: [
-                                                  HeadingTextW500(
+                                                  const HeadingTextW500(
                                                     text: "Profit",
                                                     centerAlign: true,
                                                     size: 20,
@@ -882,7 +957,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   color: Colors
                                                       .white, // Progress color
                                                   valueColor:
-                                                      AlwaysStoppedAnimation<
+                                                      const AlwaysStoppedAnimation<
                                                         Color
                                                       >(Color(0xFFFFCC00)),
                                                   backgroundColor: Colors.white,
@@ -902,7 +977,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   6,
                                                 ),
                                           ),
-                                          color: Color(0xFFFFCC00),
+                                          color: const Color(0xFFFFCC00),
                                           child: Padding(
                                             padding: const EdgeInsets.only(
                                               left: 12.0,
@@ -941,7 +1016,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                         color: const Color(0xFFFFCC00),
                                       ),
                                       PieData(
-                                        percentage: expencePercentage / 100,
+                                        percentage: salesPercentage / 100,
                                         color: const Color.fromARGB(
                                           255,
                                           243,
@@ -963,22 +1038,22 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
                                       children: [
-                                        Text(
+                                        const Text(
                                           'Total Monthly \nIncome',
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
-                                            fontFamily: '',
+                                            fontFamily: 'Poppins',
                                             fontSize: 22,
                                             fontWeight: FontWeight.bold,
                                             color: Color(0xFF757575),
                                           ),
                                         ),
-                                        SizedBox(height: 8),
+                                        const SizedBox(height: 8),
                                         Text(
-                                          'Rs $totalCollectedFee',
-                                          style: TextStyle(
-                                            fontFamily: '',
+                                          'Rs $totalCollectedIncome',
+                                          style: const TextStyle(
                                             fontSize: 22,
+                                            fontFamily: 'Poppins',
                                             fontWeight: FontWeight.w900,
                                             color: Color(0xFF1C1C1E),
                                           ),
@@ -995,43 +1070,48 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                     height: 20,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
-                                      color: Color(0xFF3B82F6),
+                                      color: const Color(0xFF3B82F6),
                                     ),
                                   ),
-                                  SizedBox(width: 6),
-                                  HeadingTextW500(
+                                  const SizedBox(width: 6),
+                                  const HeadingTextW500(
                                     text: "Expence",
                                     centerAlign: false,
                                     size: 14,
                                     color: MyColors.black,
                                   ),
-                                  SizedBox(width: 12),
+                                  const SizedBox(width: 12),
                                   Container(
                                     width: 20,
                                     height: 20,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
-                                      color: Color.fromARGB(255, 243, 142, 34),
+                                      color: const Color.fromARGB(
+                                        255,
+                                        243,
+                                        142,
+                                        34,
+                                      ),
                                     ),
                                   ),
-                                  SizedBox(width: 6),
-                                  HeadingTextW500(
+                                  const SizedBox(width: 6),
+                                  const HeadingTextW500(
                                     text: "Sale",
                                     centerAlign: false,
                                     size: 14,
                                     color: MyColors.black,
                                   ),
-                                  SizedBox(width: 12),
+                                  const SizedBox(width: 12),
                                   Container(
                                     width: 20,
                                     height: 20,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
-                                      color: Color(0xFFFFCC00),
+                                      color: const Color(0xFFFFCC00),
                                     ),
                                   ),
-                                  SizedBox(width: 6),
-                                  HeadingTextW500(
+                                  const SizedBox(width: 6),
+                                  const HeadingTextW500(
                                     text: "Profit",
                                     centerAlign: false,
                                     size: 14,
@@ -1092,6 +1172,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 16.0,
+                                            fontFamily: 'Poppins',
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
@@ -1100,6 +1181,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 16.0,
+                                            fontFamily: 'Poppins',
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
@@ -1116,6 +1198,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                         child: Text(
                                           "Rs ${expence.amount!}",
                                           style: const TextStyle(
+                                            fontFamily: 'Poppins',
                                             color: Colors.white,
                                             fontSize: 22.0,
                                             fontWeight: FontWeight.w600,
@@ -1141,6 +1224,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                   "Added on: ${expence.month!} ${expence.year!}, ${expence.date!}",
                                   style: const TextStyle(
                                     color: Colors.white,
+                                    fontFamily: 'Poppins',
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -1168,14 +1252,14 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -1189,13 +1273,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -1256,14 +1340,14 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -1277,13 +1361,13 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

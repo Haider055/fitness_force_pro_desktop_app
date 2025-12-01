@@ -23,6 +23,7 @@ class MakeSubAdminController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -47,12 +48,7 @@ class MakeSubAdminController extends GetxController {
           return "Admin Already found";
         }
       } else {
-        Get.snackbar(
-          "Something went wrong",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong");
         return "Something went wrong";
       }
     } catch (e) {
@@ -88,12 +84,12 @@ class MakeSubAdminController extends GetxController {
                     height: 20,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   const Text(
                     "New Admin Created",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   const SizedBox(height: 20),
 
@@ -173,7 +169,7 @@ class MakeSubAdminController extends GetxController {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -189,10 +185,10 @@ class MakeSubAdminController extends GetxController {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     "This username already exists.",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: TextStyle(fontSize: 15, color: Colors.black87),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -209,7 +205,7 @@ class MakeSubAdminController extends GetxController {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "Ok",

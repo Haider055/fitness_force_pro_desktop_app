@@ -1,6 +1,7 @@
 import 'package:fitness_force_desktop_app/models/Admin.dart';
 import 'package:fitness_force_desktop_app/models/MonthlyFee.dart';
 import 'package:fitness_force_desktop_app/models/NotificationCount.dart';
+import 'package:fitness_force_desktop_app/models/Settings.dart';
 import 'package:fitness_force_desktop_app/models/Subscriber.dart';
 import 'package:hive_flutter/adapters.dart';
 
@@ -106,5 +107,32 @@ class Dbfunctions {
   static Future<void> clearAllData() async {
     await Hive.close();
     await Hive.deleteFromDisk();
+  }
+  // settings
+
+  static Future<Box<Settings>> _openBox() async {
+    return Hive.box<Settings>('settings');;
+  }
+
+  /// Insert or update settings at position 0 / id 0
+  static Future<void> saveSettings(Settings settings) async {
+    final box = await _openBox();
+
+    // Always set id = 0
+    settings.id = 0;
+
+    if (box.isEmpty) {
+      // Insert at 0
+      await box.put(0, settings);
+    } else {
+      // Update existing 0 position
+      await box.put(0, settings);
+    }
+  }
+
+  /// Get settings from 0 position
+  static Future<Settings?> getSettings() async {
+    final box = await _openBox();
+    return box.get(0);
   }
 }

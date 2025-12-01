@@ -51,7 +51,6 @@ class _MonthlyCollectedFeeRecordsState
 
   String yearDropDownvalue = 'Year';
   var yearDropDitems = [
-    '2024',
     '2025',
     '2026',
     '2027',
@@ -101,13 +100,17 @@ class _MonthlyCollectedFeeRecordsState
     if (query.isEmpty) {
       filteredStudents = List.from(feeList);
     } else {
-      filteredStudents = feeList
-          .where(
-            (StudentFee) => StudentFee.recievedBy!.toLowerCase().contains(
-              query.toLowerCase(),
-            ),
-          )
-          .toList();
+      if (query == "All") {
+        filteredStudents = feeList;
+      } else {
+        filteredStudents = feeList
+            .where(
+              (StudentFee) => StudentFee.recievedBy!.toLowerCase().contains(
+                query.toLowerCase(),
+              ),
+            )
+            .toList();
+      }
     }
     _getTotalFee();
     if (mounted) {
@@ -154,7 +157,7 @@ class _MonthlyCollectedFeeRecordsState
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue, // header & active date color
               onPrimary: Colors.white, // text color on header
               onSurface: Colors.black, // default text color
@@ -174,19 +177,18 @@ class _MonthlyCollectedFeeRecordsState
   Widget build(BuildContext context) {
     return Scaffold(
       body: isLoading
-          ? Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(6.0),
-                child: Card(
-                  elevation: 0,
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusGeometry.circular(10),
-                  ),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: Color(MyColors.themeBlueColor),
-                    ),
+          // FIX: Removed Expanded here. Use just Padding + Card
+          ? Padding(
+              padding: const EdgeInsets.all(6.0),
+              child: Card(
+                elevation: 0,
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    color: Color(MyColors.themeBlueColor),
                   ),
                 ),
               ),
@@ -201,7 +203,7 @@ class _MonthlyCollectedFeeRecordsState
                       elevation: 0,
                       color: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadiusGeometry.circular(10),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Column(
                         children: [
@@ -217,13 +219,13 @@ class _MonthlyCollectedFeeRecordsState
                                       children: [
                                         Column(
                                           children: [
-                                            HeadingTextW500(
+                                            const HeadingTextW500(
                                               text: "Select Month",
                                               centerAlign: false,
                                               size: 13,
                                               color: MyColors.black,
                                             ),
-                                            SizedBox(height: 5),
+                                            const SizedBox(height: 5),
                                             GestureDetector(
                                               onTap: () {
                                                 showMonthBottomSheet();
@@ -231,11 +233,11 @@ class _MonthlyCollectedFeeRecordsState
                                               child: Container(
                                                 width: 200,
                                                 decoration: BoxDecoration(
-                                                  color: Color(
+                                                  color: const Color(
                                                     MyColors.calenderGrayColor,
                                                   ),
                                                   borderRadius:
-                                                      BorderRadius.circular(10),
+                                                      BorderRadius.circular(6),
                                                 ),
                                                 height: 36,
                                                 child: Padding(
@@ -259,7 +261,7 @@ class _MonthlyCollectedFeeRecordsState
                                                         size: 14,
                                                         color: MyColors.white,
                                                       ),
-                                                      Icon(
+                                                      const Icon(
                                                         Icons.arrow_drop_down,
                                                         color: Colors.white,
                                                       ),
@@ -270,16 +272,16 @@ class _MonthlyCollectedFeeRecordsState
                                             ),
                                           ],
                                         ),
-                                        SizedBox(width: 16),
+                                        const SizedBox(width: 16),
                                         Column(
                                           children: [
-                                            HeadingTextW500(
+                                            const HeadingTextW500(
                                               text: "Select Year",
                                               centerAlign: false,
                                               size: 13,
                                               color: MyColors.black,
                                             ),
-                                            SizedBox(height: 5),
+                                            const SizedBox(height: 5),
                                             GestureDetector(
                                               onTap: () {
                                                 showYearBottomSheet();
@@ -287,11 +289,11 @@ class _MonthlyCollectedFeeRecordsState
                                               child: Container(
                                                 width: 140,
                                                 decoration: BoxDecoration(
-                                                  color: Color(
+                                                  color: const Color(
                                                     MyColors.calenderGrayColor,
                                                   ),
                                                   borderRadius:
-                                                      BorderRadius.circular(10),
+                                                      BorderRadius.circular(6),
                                                 ),
                                                 height: 36,
                                                 child: Padding(
@@ -314,7 +316,7 @@ class _MonthlyCollectedFeeRecordsState
                                                         size: 14,
                                                         color: MyColors.white,
                                                       ),
-                                                      Icon(
+                                                      const Icon(
                                                         Icons.arrow_drop_down,
                                                         color: Colors.white,
                                                       ),
@@ -327,16 +329,16 @@ class _MonthlyCollectedFeeRecordsState
                                         ),
                                       ],
                                     ),
-                                    SizedBox(width: 16),
+                                    const SizedBox(width: 16),
                                     Column(
                                       children: [
-                                        HeadingTextW500(
+                                        const HeadingTextW500(
                                           text: "Filter By Admin",
                                           centerAlign: false,
                                           size: 13,
                                           color: MyColors.black,
                                         ),
-                                        SizedBox(height: 5),
+                                        const SizedBox(height: 5),
                                         Obx(() {
                                           return GestureDetector(
                                             onTap: () {
@@ -345,11 +347,11 @@ class _MonthlyCollectedFeeRecordsState
                                             child: Container(
                                               width: 220,
                                               decoration: BoxDecoration(
-                                                color: Color(
+                                                color: const Color(
                                                   MyColors.calenderGrayColor,
                                                 ),
                                                 borderRadius:
-                                                    BorderRadius.circular(10),
+                                                    BorderRadius.circular(6),
                                               ),
                                               height: 36,
                                               child: Padding(
@@ -374,7 +376,7 @@ class _MonthlyCollectedFeeRecordsState
                                                         color: MyColors.white,
                                                       ),
                                                     ),
-                                                    Icon(
+                                                    const Icon(
                                                       Icons.arrow_drop_down,
                                                       color: Colors.white,
                                                     ),
@@ -386,49 +388,56 @@ class _MonthlyCollectedFeeRecordsState
                                         }),
                                       ],
                                     ),
-                                    SizedBox(width: 22),
-                                    TextButton(
-                                      onPressed: () {
-                                        if (yearDropDownvalue != "Year" &&
-                                            monthDropdownvalue != "Month") {
-                                          getRecords();
-                                        } else {
-                                          Get.snackbar(
-                                            "Please select month and year",
-                                            "",
-                                            colorText: Colors.white,
-                                            backgroundColor: Colors.red,
-                                          );
-                                        }
-                                      },
-                                      style: TextButton.styleFrom(
-                                        backgroundColor: const Color(
-                                          MyColors.themeColor,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
+                                    const SizedBox(width: 22),
+                                    Column(
+                                      children: [
+                                        const SizedBox(height: 20),
+                                        TextButton(
+                                          onPressed: () {
+                                            if (yearDropDownvalue != "Year" &&
+                                                monthDropdownvalue != "Month") {
+                                              getRecords();
+                                            } else {
+                                              Get.snackbar(
+                                                "Please select month and year",
+                                                "",
+                                                colorText: Colors.white,
+                                                backgroundColor: Colors.red,
+                                              );
+                                            }
+                                          },
+                                          style: TextButton.styleFrom(
+                                            backgroundColor: const Color(
+                                              MyColors.themeColor,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 20,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            "Show",
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              color: Color(MyColors.white),
+                                              fontSize: 14.0,
+                                            ),
                                           ),
                                         ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        "Search",
-                                        style: TextStyle(
-                                          color: Color(MyColors.white),
-                                          fontSize: 14.0,
-                                        ),
-                                      ),
+                                      ],
                                     ),
                                   ],
                                 ),
                               ),
                             ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16.0),
+
+                          /// HEADER
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -445,7 +454,7 @@ class _MonthlyCollectedFeeRecordsState
                                 Expanded(
                                   flex: 3,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 12.0),
+                                    padding: EdgeInsets.only(left: 12.0),
                                     child: HeadingTextW500(
                                       text: "Member",
                                       centerAlign: false,
@@ -490,6 +499,8 @@ class _MonthlyCollectedFeeRecordsState
                               ],
                             ),
                           ),
+
+                          /// LIST
                           Expanded(
                             child: filteredStudents.isEmpty
                                 ? const Center(child: Text("No Records Found!"))
@@ -514,6 +525,8 @@ class _MonthlyCollectedFeeRecordsState
                     ),
                   ),
                 ),
+
+                /// FOOTER TOTAL BAR
                 Expanded(
                   flex: 1,
                   child: Center(
@@ -522,9 +535,11 @@ class _MonthlyCollectedFeeRecordsState
                       height: 55,
                       child: Card(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(6),
+                          borderRadius: BorderRadius.circular(6),
                           side: BorderSide(
-                            color: Color(MyColors.themeColor).withOpacity(0.7),
+                            color: const Color(
+                              MyColors.themeColor,
+                            ).withOpacity(0.7),
                           ),
                         ),
                         color: Colors.white,
@@ -551,8 +566,8 @@ class _MonthlyCollectedFeeRecordsState
     // _getTotalFee();
     return Container(
       color: index % 2 == 0
-          ? Color(MyColors.appbackgroundColor)
-          : Color(MyColors.white),
+          ? const Color(MyColors.appbackgroundColor)
+          : const Color(MyColors.white),
       width: double.maxFinite,
       child: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -565,6 +580,7 @@ class _MonthlyCollectedFeeRecordsState
                   studentFee.studentId!,
                   style: const TextStyle(
                     color: Colors.black,
+                    fontFamily: 'Poppins',
                     fontSize: 16.0,
                     fontWeight: FontWeight.w500,
                   ),
@@ -595,7 +611,7 @@ class _MonthlyCollectedFeeRecordsState
                               "lib/assets/images/noProfileimage.jpg",
                             ),
                           ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,6 +620,7 @@ class _MonthlyCollectedFeeRecordsState
                           studentFee.name!,
                           style: const TextStyle(
                             color: Colors.black,
+                            fontFamily: 'Poppins',
                             fontSize: 15.0,
                             fontWeight: FontWeight.w500,
                           ),
@@ -611,6 +628,7 @@ class _MonthlyCollectedFeeRecordsState
                         Text(
                           studentFee.fatherName!,
                           style: const TextStyle(
+                            fontFamily: 'Poppins',
                             color: Color(MyColors.grayColor2),
                             fontSize: 13,
                           ),
@@ -629,6 +647,7 @@ class _MonthlyCollectedFeeRecordsState
                   style: const TextStyle(
                     color: Colors.black,
                     fontSize: 14.0,
+                    fontFamily: 'Poppins',
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -642,6 +661,7 @@ class _MonthlyCollectedFeeRecordsState
                   style: const TextStyle(
                     color: Colors.black,
                     fontSize: 14.0,
+                    fontFamily: 'Poppins',
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -657,6 +677,7 @@ class _MonthlyCollectedFeeRecordsState
                       studentFee.month!,
                       style: const TextStyle(
                         color: Colors.black,
+                        fontFamily: 'Poppins',
                         fontSize: 14.0,
                         fontWeight: FontWeight.w500,
                       ),
@@ -665,6 +686,7 @@ class _MonthlyCollectedFeeRecordsState
                     Text(
                       studentFee.year!,
                       style: const TextStyle(
+                        fontFamily: 'Poppins',
                         color: Colors.black,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -728,14 +750,14 @@ class _MonthlyCollectedFeeRecordsState
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -749,13 +771,13 @@ class _MonthlyCollectedFeeRecordsState
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -774,9 +796,9 @@ class _MonthlyCollectedFeeRecordsState
               Expanded(
                 child: ListView.builder(
                   shrinkWrap: true,
-                  itemCount: adminsList.length,
+                  itemCount: packageDropDitems.length,
                   itemBuilder: (context, index) {
-                    final admin = adminsList[index].name;
+                    final admin = packageDropDitems[index];
                     return Padding(
                       padding: const EdgeInsets.all(2.0),
                       child: ListTile(
@@ -789,6 +811,7 @@ class _MonthlyCollectedFeeRecordsState
                         onTap: () {
                           setState(() {
                             adminValue.value = admin;
+                            filterStudents(adminValue.value);
                           });
                           Navigator.pop(context); // Close bottom sheet
                         },
@@ -816,14 +839,14 @@ class _MonthlyCollectedFeeRecordsState
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -837,13 +860,13 @@ class _MonthlyCollectedFeeRecordsState
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -904,14 +927,14 @@ class _MonthlyCollectedFeeRecordsState
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -925,13 +948,13 @@ class _MonthlyCollectedFeeRecordsState
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,

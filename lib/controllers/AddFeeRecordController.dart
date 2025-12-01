@@ -10,6 +10,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+import 'package:resource_portable/resource.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 class AddFeeRecordController extends GetxController {
   final updateIdFieldController = TextEditingController().obs;
@@ -79,6 +84,7 @@ class AddFeeRecordController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -88,23 +94,16 @@ class AddFeeRecordController extends GetxController {
         // then parse the JSON.
 
         if (jsonData['message'] == "Fee Already Paid") {
-          Get.snackbar(
+          Commons.showCommonDialog(
+            context,
             "Fee Already Paid",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
+            "Fee has been Already Paid",
           );
           return "Fee Already Paid";
         } else if (jsonData['message'] == "Fee Successfully added") {
-          // Get.snackbar(
-          //   "Fee Submitted Successfully",
-          //   "",
-          //   colorText: Colors.white,
-          //   backgroundColor: Colors.green,
-          // );
-
           showFeeSubmittedDialog(
             context,
+            jsonData['fee_id'].toString(),
             id,
             name,
             fName,
@@ -114,7 +113,7 @@ class AddFeeRecordController extends GetxController {
             date,
             remaining,
           );
-          Future.delayed(Duration(milliseconds: 200), () {
+          Future.delayed(const Duration(milliseconds: 200), () {
             idFieldController.value.text = "";
             nameFieldController.value.text = "";
             fatherNameFieldController.value.text = "";
@@ -126,18 +125,21 @@ class AddFeeRecordController extends GetxController {
 
           return "Fee Submitted Successfully";
         } else {
-          Get.snackbar(
+          Commons.showCommonDialog(
+            context,
             "Error",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.red,
+            "Oops!, Something went wrong",
           );
           return "error";
         }
       } else {
         // If the server did not return a 200 CREATED response,
         // then throw an exception.
-        Get.snackbar("Failed", "Oops!, Something went wrong");
+        Commons.showCommonDialog(
+          context,
+          "Error",
+          "Oops!, Something went wrong",
+        );
         return "failed";
       }
 
@@ -148,7 +150,7 @@ class AddFeeRecordController extends GetxController {
     }
   }
 
-  Future<bool> pleseUpdateUpcomingFeeDate() async {
+  Future<bool> pleseUpdateUpcomingFeeDate(BuildContext context) async {
     try {
       String res = "";
       final response = await http.get(
@@ -159,6 +161,7 @@ class AddFeeRecordController extends GetxController {
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
+      Commons.hideProgressDialog();
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -177,23 +180,18 @@ class AddFeeRecordController extends GetxController {
           updateDateFieldController.value.text = "";
           return true;
         } else {
+          Commons.showCommonDialog(context, "Error", "Something went wrong");
           return false;
         }
       } else if (response.statusCode == 404) {
-        Get.snackbar(
+        Commons.showCommonDialog(
+          context,
           "Member not found",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
+          "Member not found with given ID",
         );
         return false;
       } else {
-        Get.snackbar(
-          "Something went wrong",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", "Something went wrong");
         return false;
       }
     } catch (e) {
@@ -203,6 +201,7 @@ class AddFeeRecordController extends GetxController {
 
   void showFeeSubmittedDialog(
     BuildContext context,
+    String recordId,
     String id,
     String name,
     String fName,
@@ -233,44 +232,80 @@ class AddFeeRecordController extends GetxController {
                     height: 20,
                     fit: BoxFit.contain,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   const Text(
                     "Fee Submitted",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   const SizedBox(height: 20),
 
                   // Form Fields (Read-Only Style)
-                  _infoCard("ID", id),
+                  _infoCard("Fee ID", recordId),
+                  _infoCard("Member ID", id),
                   _infoCard("Member Name", name),
                   _infoCard("Father Name", fName),
-                  _infoCard("Month", month),
-                  _infoCard("Year", year),
+                  _infoCard("Month", "$month $year"),
                   _infoCard("Amount", fee),
-                  _infoCard("Remaining", remaining),
-                  _infoCard("Submitted at", date),
+                  _infoCard("Pending Amount", remaining),
+                  _infoCard("Date", date),
+                  _infoCard("Admin", Commons.admin.name!),
 
                   const SizedBox(height: 10),
 
                   // OK Button
-                  SizedBox(
-                    width: 140,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purple,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "OK",
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
                         ),
                       ),
-                      child: const Text(
-                        "OK",
-                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            printFeeSlip(
+                              id,
+                              name,
+                              fName,
+                              fee,
+                              month,
+                              year,
+                              date,
+                              remaining,
+                              adminName,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "Print",
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -308,6 +343,143 @@ class AddFeeRecordController extends GetxController {
             style: const TextStyle(fontSize: 15, color: Colors.black87),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> printFeeSlip(
+    String id,
+    String name,
+    String fName,
+    String fee,
+    String month,
+    String year,
+    String date,
+    String remaining,
+    String takenBy,
+  ) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: const PdfPageFormat(74 * PdfPageFormat.mm, double.infinity),
+        margin: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              // ---- HEADER ----
+              pw.Text(
+                Commons.subscriber.gymName,
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 14,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 4),
+              pw.Text(
+                'Fee Slip',
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 10),
+
+              // ---- DETAIL ROWS ----
+              _detailRow("Member ID", id),
+              _detailRow("Member Name", name),
+              _detailRow("Father Name", fName),
+              _detailRow("Month", "$month $year"),
+              _detailRow("Fee Amount", "Rs. $fee"),
+              _detailRow("Pending", remaining),
+              _detailRow("Date", date),
+              _detailRow("Receive By", adminName),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 16),
+
+              // ---- FOOTER ----
+              pw.Text(
+                "Payment Received",
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.Text(
+                "Contact: ${Commons.subscriber.ownerPhone ?? "N/A"} ",
+                style: pw.TextStyle(
+                  fontSize: 10,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.Text(
+                "Thank you for your payment!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+              pw.Text(
+                "Reciept Printed by Fitness Force Pro!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.SizedBox(height: 20),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  // ====== Helper widgets ======
+
+  pw.Widget _detailRow(String title, String value) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(title, style: const pw.TextStyle(fontSize: 10)),
+          pw.Text(
+            value,
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _dashedLine() {
+    return pw.Container(
+      width: double.infinity,
+      child: pw.Text(
+        '----------------------------------------------',
+        textAlign: pw.TextAlign.center,
+        style: const pw.TextStyle(fontSize: 12),
       ),
     );
   }

@@ -5,8 +5,11 @@ import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
 import 'package:fitness_force_desktop_app/controllers/AllStudentsController.dart';
+import 'package:fitness_force_desktop_app/controllers/CheckFeeRecordsController.dart';
+import 'package:fitness_force_desktop_app/models/Pending.dart';
+import 'package:fitness_force_desktop_app/models/Settings.dart';
+import 'package:fitness_force_desktop_app/models/StudentFee.dart';
 import 'package:fitness_force_desktop_app/views/screens/AdminLoginScreen.dart';
-import 'package:fitness_force_desktop_app/views/screens/EditMemberData.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW700.dart';
@@ -23,8 +26,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:photo_viewer/photo_viewer.dart';
+
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+import 'package:resource_portable/resource.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 class AddNewStudent extends StatefulWidget {
   final String option;
@@ -69,13 +77,13 @@ class _AddNewStudentState extends State<AddNewStudent> {
                         child: Card(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
+                            side: const BorderSide(
                               color: Color(MyColors.grayUnFocus),
                             ),
                           ),
                           color: selectedTab.value == "0"
-                              ? Color(MyColors.themeColor)
-                              : Color(MyColors.white),
+                              ? const Color(MyColors.themeColor)
+                              : const Color(MyColors.white),
                           elevation: 0,
                           child: Container(
                             height: 50,
@@ -95,13 +103,14 @@ class _AddNewStudentState extends State<AddNewStudent> {
                                         height: 30,
                                         width: 30,
                                       ),
-                                SizedBox(width: 10),
+                                const SizedBox(width: 10),
                                 Text(
                                   "Add New Member",
                                   style: TextStyle(
                                     color: selectedTab.value == "0"
-                                        ? Color(MyColors.white)
-                                        : Color(MyColors.grayUnFocus),
+                                        ? const Color(MyColors.white)
+                                        : const Color(MyColors.grayUnFocus),
+                                    fontFamily: 'Poppins',
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -129,13 +138,13 @@ class _AddNewStudentState extends State<AddNewStudent> {
                         child: Card(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(
+                            side: const BorderSide(
                               color: Color(MyColors.grayUnFocus),
                             ),
                           ),
                           color: selectedTab.value == "1"
-                              ? Color(MyColors.themeColor)
-                              : Color(MyColors.white),
+                              ? const Color(MyColors.themeColor)
+                              : const Color(MyColors.white),
                           elevation: 0,
                           child: Container(
                             height: 50,
@@ -155,13 +164,14 @@ class _AddNewStudentState extends State<AddNewStudent> {
                                         height: 30,
                                         width: 30,
                                       ),
-                                SizedBox(width: 10),
+                                const SizedBox(width: 10),
                                 Text(
                                   "View Members",
                                   style: TextStyle(
+                                    fontFamily: 'Poppins',
                                     color: selectedTab.value == "1"
-                                        ? Color(MyColors.white)
-                                        : Color(MyColors.grayUnFocus),
+                                        ? const Color(MyColors.white)
+                                        : const Color(MyColors.grayUnFocus),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -218,6 +228,7 @@ class _AddNewMemerState extends State<AddNewMember> {
   String premiumFee = "";
   File? _selectedImage;
   RxString admissionDateValue = "".obs;
+  bool allowToChangeFee = false;
 
   @override
   void initState() {
@@ -232,7 +243,7 @@ class _AddNewMemerState extends State<AddNewMember> {
         child: Card(
           elevation: 0,
           color: const Color(MyColors.white),
-          margin: EdgeInsets.all(10),
+          margin: const EdgeInsets.all(10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),
           ),
@@ -390,7 +401,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                   ),
                                   Expanded(
                                     child: Padding(
-                                      padding: EdgeInsets.only(
+                                      padding: const EdgeInsets.only(
                                         left: 4,
                                         top: 8,
                                         right: 4,
@@ -405,7 +416,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                   ),
                                   Expanded(
                                     child: Padding(
-                                      padding: EdgeInsets.only(
+                                      padding: const EdgeInsets.only(
                                         left: 4,
                                         top: 8,
                                         right: 5,
@@ -454,11 +465,11 @@ class _AddNewMemerState extends State<AddNewMember> {
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 5),
-                              Align(
+                              const SizedBox(height: 5),
+                              const Align(
                                 alignment: Alignment.topLeft,
                                 child: Padding(
-                                  padding: const EdgeInsets.only(
+                                  padding: EdgeInsets.only(
                                     left: 4.0,
                                     top: 4,
                                     right: 4.0,
@@ -471,7 +482,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Obx(() {
                                 return GestureDetector(
                                   onTap: () {
@@ -480,12 +491,12 @@ class _AddNewMemerState extends State<AddNewMember> {
                                   child: SizedBox(
                                     height: 48,
                                     child: Card(
-                                      color: Color(MyColors.white),
+                                      color: const Color(MyColors.white),
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
                                         borderRadius:
                                             BorderRadiusGeometry.circular(8),
-                                        side: BorderSide(
+                                        side: const BorderSide(
                                           width: 1,
                                           color: Color(MyColors.grayUnFocus),
                                         ),
@@ -505,8 +516,8 @@ class _AddNewMemerState extends State<AddNewMember> {
                                               color: MyColors.black,
                                             ),
                                           ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
+                                          const Padding(
+                                            padding: EdgeInsets.only(
                                               right: 12.0,
                                             ),
                                             child: Icon(
@@ -533,10 +544,10 @@ class _AddNewMemerState extends State<AddNewMember> {
                             children: [
                               Column(
                                 children: [
-                                  Align(
+                                  const Align(
                                     alignment: Alignment.topLeft,
                                     child: Padding(
-                                      padding: const EdgeInsets.only(left: 4.0),
+                                      padding: EdgeInsets.only(left: 4.0),
                                       child: HeadingTextW500(
                                         text: "Purpose of training",
                                         centerAlign: false,
@@ -545,7 +556,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(height: 2),
+                                  const SizedBox(height: 2),
                                   Obx(() {
                                     return GestureDetector(
                                       onTap: () {
@@ -554,14 +565,14 @@ class _AddNewMemerState extends State<AddNewMember> {
                                       child: SizedBox(
                                         height: 48,
                                         child: Card(
-                                          color: Color(MyColors.white),
+                                          color: const Color(MyColors.white),
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadiusGeometry.circular(
                                                   8,
                                                 ),
-                                            side: BorderSide(
+                                            side: const BorderSide(
                                               width: 1,
                                               color: Color(
                                                 MyColors.grayUnFocus,
@@ -584,8 +595,8 @@ class _AddNewMemerState extends State<AddNewMember> {
                                                   color: MyColors.black,
                                                 ),
                                               ),
-                                              Padding(
-                                                padding: const EdgeInsets.only(
+                                              const Padding(
+                                                padding: EdgeInsets.only(
                                                   right: 12.0,
                                                 ),
                                                 child: Icon(
@@ -603,16 +614,14 @@ class _AddNewMemerState extends State<AddNewMember> {
                                   }),
                                 ],
                               ),
-                              SizedBox(height: 5),
+                              const SizedBox(height: 5),
                               Obx(() {
                                 return Column(
                                   children: [
-                                    Align(
+                                    const Align(
                                       alignment: Alignment.topLeft,
                                       child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          left: 4.0,
-                                        ),
+                                        padding: EdgeInsets.only(left: 4.0),
                                         child: HeadingTextW500(
                                           text: "Admission Date",
                                           centerAlign: false,
@@ -621,7 +630,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 2),
+                                    const SizedBox(height: 2),
                                     GestureDetector(
                                       onTap: () {
                                         _pickDate();
@@ -629,14 +638,14 @@ class _AddNewMemerState extends State<AddNewMember> {
                                       child: SizedBox(
                                         height: 48,
                                         child: Card(
-                                          color: Color(MyColors.white),
+                                          color: const Color(MyColors.white),
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadiusGeometry.circular(
                                                   8,
                                                 ),
-                                            side: BorderSide(
+                                            side: const BorderSide(
                                               width: 1,
                                               color: Color(
                                                 MyColors.grayUnFocus,
@@ -679,7 +688,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                 padding: const EdgeInsets.all(4.0),
                                 child: Column(
                                   children: [
-                                    Align(
+                                    const Align(
                                       alignment: Alignment.topLeft,
                                       child: HeadingTextW500(
                                         text: "Admision Fee",
@@ -759,7 +768,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                 padding: const EdgeInsets.all(4.0),
                                 child: Column(
                                   children: [
-                                    Align(
+                                    const Align(
                                       alignment: Alignment.topLeft,
                                       child: HeadingTextW500(
                                         text: "Monthly Fee",
@@ -778,7 +787,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                                           onChanged: (value) {
                                             manageTotal();
                                           },
-                                          readOnly: false,
+                                          readOnly: allowToChangeFee,
                                           keyboardType: TextInputType.phone,
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w500,
@@ -993,11 +1002,10 @@ class _AddNewMemerState extends State<AddNewMember> {
                                 !student.admissionFee!.isNumericOnly ||
                                 !student.total!.isNumericOnly ||
                                 !student.dueFee!.isNumericOnly) {
-                              Get.snackbar(
+                              Commons.showCommonDialog(
+                                context,
                                 "Error",
                                 "Please Input correct numeric data",
-                                backgroundColor: Colors.red,
-                                colorText: const Color(MyColors.white),
                               );
                               return;
                             }
@@ -1006,9 +1014,11 @@ class _AddNewMemerState extends State<AddNewMember> {
                                 isLoading = true;
                               });
                             }
+                            Commons.showProgressDialog(context);
                             String res = await controller.addStudentData(
                               student,
                               _selectedImage!,
+                              context,
                             );
                             if (res == "User Created Successfully") {
                               _selectedImage = null;
@@ -1028,7 +1038,8 @@ class _AddNewMemerState extends State<AddNewMember> {
                                       .value
                                       .text =
                                   "0";
-                              widget.onTabUpdate("viewMembers");
+                              showAdmissionSlip(Commons.lastAddedMemberId, "");
+                              // widget.onTabUpdate("viewMembers");
                             }
                             if (mounted) {
                               setState(() {
@@ -1036,11 +1047,10 @@ class _AddNewMemerState extends State<AddNewMember> {
                               });
                             }
                           } else {
-                            Get.snackbar(
-                              "Error",
+                            Commons.showCommonDialog(
+                              context,
+                              "Error, Fill All Data",
                               "Field cannot be empty, please fill all fields",
-                              backgroundColor: Colors.red,
-                              colorText: const Color(MyColors.white),
                             );
                           }
                         } catch (e) {
@@ -1067,6 +1077,7 @@ class _AddNewMemerState extends State<AddNewMember> {
                       child: const Text(
                         "Save",
                         style: TextStyle(
+                          fontFamily: 'Poppins',
                           fontSize: 14,
                           color: Color(MyColors.white),
                         ),
@@ -1082,6 +1093,59 @@ class _AddNewMemerState extends State<AddNewMember> {
     );
   }
 
+  void showAdmissionSlip(String id, String name) async {
+    try {
+      final CheckFeeRecordsController controller = Get.put(
+        CheckFeeRecordsController(),
+      );
+      List<StudentFee> list = await controller.fetchFeeRecords(
+        id,
+        name,
+        context,
+      );
+      print(list.length);
+      if (list.isNotEmpty) {
+        StudentFee fee = list.elementAt(0);
+        List<Pending> pendingslist = await controller.getPendingofFeeRecord(
+          fee.id!,
+          context,
+        );
+        print(pendingslist.length);
+        String pending = "0";
+        if (pendingslist.isNotEmpty) {
+          pending = pendingslist.elementAt(0).pendingAmount!;
+          showFeeSubmittedDialog(
+            context,
+            fee.id!,
+            id,
+            fee.name!,
+            fee.fatherName!,
+            fee.amount!,
+            fee.month!,
+            fee.year!,
+            fee.recieveDate!,
+            pending,
+          );
+        } else {
+          showFeeSubmittedDialog(
+            context,
+            fee.id!,
+            id,
+            fee.name!,
+            fee.fatherName!,
+            fee.amount!,
+            fee.month!,
+            fee.year!,
+            fee.recieveDate!,
+            "0",
+          );
+        }
+      }
+    } catch (e) {
+      e.printError();
+    }
+  }
+
   Future<void> _pickDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1091,7 +1155,7 @@ class _AddNewMemerState extends State<AddNewMember> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue, // header & active date color
               onPrimary: Colors.white, // text color on header
               onSurface: Colors.black, // default text color
@@ -1111,26 +1175,339 @@ class _AddNewMemerState extends State<AddNewMember> {
     }
   }
 
+  void showFeeSubmittedDialog(
+    BuildContext context,
+    String recordId,
+    String id,
+    String name,
+    String fName,
+    String fee,
+    String month,
+    String year,
+    String date,
+    String remaining,
+  ) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        child: SizedBox(
+          width: 450,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    "lib/assets/icons/main_icon.svg",
+                    width: 100,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Admission Fee Submitted",
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+
+                  const SizedBox(height: 20),
+
+                  // Form Fields (Read-Only Style)
+                  _infoCard("Fee ID", recordId),
+                  _infoCard("Member ID", id),
+                  _infoCard("Member Name", name),
+                  _infoCard("Father Name", fName),
+                  _infoCard("Month", "$month $year"),
+                  _infoCard("Amount", fee),
+                  _infoCard("Pending Amount", remaining),
+                  _infoCard("Date", date),
+                  _infoCard("Admin", Commons.admin.name!),
+
+                  const SizedBox(height: 10),
+
+                  // OK Button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "OK",
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            printFeeSlip(
+                              id,
+                              name,
+                              fName,
+                              fee,
+                              month,
+                              year,
+                              date,
+                              remaining,
+                              Commons.admin.name!,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "Print",
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _infoCard(String title, String value) {
+    return Container(
+      width: double.infinity,
+      height: 40,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 15, color: Colors.black87),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> printFeeSlip(
+    String id,
+    String name,
+    String fName,
+    String fee,
+    String month,
+    String year,
+    String date,
+    String remaining,
+    String takenBy,
+  ) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: const PdfPageFormat(74 * PdfPageFormat.mm, double.infinity),
+        margin: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              // ---- HEADER ----
+              pw.Text(
+                Commons.subscriber.gymName,
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 14,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 4),
+              pw.Text(
+                'Admission Fee Slip',
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 10),
+
+              // ---- DETAIL ROWS ----
+              _detailRow("Member ID", id),
+              _detailRow("Member Name", name),
+              _detailRow("Father Name", fName),
+              _detailRow("Month", "$month $year"),
+              _detailRow("Fee Amount", "Rs. $fee"),
+              _detailRow("Pending", remaining),
+              _detailRow("Date", date),
+              _detailRow("Receive By", takenBy),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 16),
+
+              // ---- FOOTER ----
+              pw.Text(
+                "Payment Received",
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.Text(
+                "Contact: ${Commons.subscriber.ownerPhone ?? "N/A"} ",
+                style: pw.TextStyle(
+                  fontSize: 10,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.Text(
+                "Thank you for your payment!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+              pw.Text(
+                "Reciept Printed by Fitness Force Pro!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.SizedBox(height: 20),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  // ====== Helper widgets ======
+
+  pw.Widget _detailRow(String title, String value) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(title, style: const pw.TextStyle(fontSize: 10)),
+          pw.Text(
+            value,
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _dashedLine() {
+    return pw.Container(
+      width: double.infinity,
+      child: pw.Text(
+        '----------------------------------------------',
+        textAlign: pw.TextAlign.center,
+        style: const pw.TextStyle(fontSize: 12),
+      ),
+    );
+  }
+
   void _openPackageBottomSheet() {
     showModalBottomSheet(
       context: context,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
         return Container(
-          padding: EdgeInsets.all(16),
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: HeadingTextW600(
-                  text: "Select Package",
-                  centerAlign: false,
-                  size: 18,
-                  color: MyColors.themeColor,
+              Container(
+                decoration: const BoxDecoration(
+                  color: Color(MyColors.themeColor),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(16),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(6.0),
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        color: const Color(MyColors.white),
+                      ),
+                    ),
+                    const Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          left: 14.0,
+                          top: 20,
+                          bottom: 20,
+                        ),
+                        child: HeadingTextW600(
+                          text: "Select Package",
+                          centerAlign: false,
+                          size: 21,
+                          color: MyColors.white,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+
               ListView.separated(
                 shrinkWrap: true,
                 itemCount: packageDropDitems.length,
@@ -1146,11 +1523,10 @@ class _AddNewMemerState extends State<AddNewMember> {
                       } else {
                         controller.feeFieldController.value.text = premiumFee;
                       }
-                      manageTotal();
                       Get.back();
                     },
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1189,50 +1565,70 @@ class _AddNewMemerState extends State<AddNewMember> {
   void _openPurposeBottomSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
-        return Container(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: HeadingTextW600(
-                  text: "Purpose of Training",
-                  centerAlign: false,
-                  size: 18,
-                  color: MyColors.themeColor,
+        return Column(
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                color: Color(MyColors.themeColor),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
                 ),
               ),
-              ListView.separated(
-                shrinkWrap: true,
-                itemCount: trainingPurposeDropDitems.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 0.5, color: Colors.grey.withOpacity(0.7)),
-                itemBuilder: (context, index) {
-                  final item = trainingPurposeDropDitems[index];
-                  return InkWell(
-                    onTap: () {
-                      trainingPurposeValue.value = item;
-                      Get.back();
-                    },
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(6.0),
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      color: const Color(MyColors.white),
+                    ),
+                  ),
+                  const Align(
+                    alignment: Alignment.topLeft,
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: HeadingTextW500(
-                        text: trainingPurposeDropDitems[index],
+                      padding: EdgeInsets.only(left: 14.0, top: 20, bottom: 20),
+                      child: HeadingTextW600(
+                        text: "Purpose of Training",
                         centerAlign: false,
-                        size: 16,
-                        color: MyColors.black,
+                        size: 21,
+                        color: MyColors.white,
                       ),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            ListView.separated(
+              shrinkWrap: true,
+              itemCount: trainingPurposeDropDitems.length,
+              separatorBuilder: (_, __) =>
+                  Divider(height: 0.5, color: Colors.grey.withOpacity(0.7)),
+              itemBuilder: (context, index) {
+                final item = trainingPurposeDropDitems[index];
+                return InkWell(
+                  onTap: () {
+                    trainingPurposeValue.value = item;
+                    Get.back();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: HeadingTextW500(
+                      text: trainingPurposeDropDitems[index],
+                      centerAlign: false,
+                      size: 16,
+                      color: MyColors.black,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         );
       },
     );
@@ -1250,7 +1646,12 @@ class _AddNewMemerState extends State<AddNewMember> {
   Future<void> getsSaveData() async {
     Get.delete<AddNewStudentController>();
     controller = Get.put(AddNewStudentController());
-    setState(() {});
+    Settings? settings = await Dbfunctions.getSettings();
+    if (settings != null) {
+      allowToChangeFee = settings.allowAdminToChangeFee == "1" ? true : false;
+    } else {
+      allowToChangeFee = false; // default if no settings exist
+    }
 
     premiumFee = Dbfunctions.getAllMonthlyFee().first.specialTrainingAmount!;
     admFee = Dbfunctions.getAllMonthlyFee().first.admissionFeeAmount!;
@@ -1263,6 +1664,7 @@ class _AddNewMemerState extends State<AddNewMember> {
     controller.armFieldController.value.text = "0";
     controller.chestFieldController.value.text = "0";
     controller.totalFeeFieldController.value.text = total.toString();
+    setState(() {});
   }
 
   Future<void> pickImage() async {
@@ -1383,8 +1785,8 @@ class _ShowMembersState extends State<ShowMembers> {
                           decoration: InputDecoration(
                             floatingLabelBehavior: FloatingLabelBehavior.never,
                             filled: true,
-                            fillColor: Color(MyColors.lightSilver),
-                            hoverColor: Color(MyColors.lightSilver),
+                            fillColor: const Color(MyColors.lightSilver),
+                            hoverColor: const Color(MyColors.lightSilver),
                             prefixIcon: Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: SvgPicture.asset(
@@ -1428,6 +1830,7 @@ class _ShowMembersState extends State<ShowMembers> {
                       "Records Found: $totalRecords",
                       style: const TextStyle(
                         fontSize: 13,
+                        fontFamily: 'Poppins',
                         color: Color(MyColors.midGrayColor),
                       ),
                     ),
@@ -1435,7 +1838,7 @@ class _ShowMembersState extends State<ShowMembers> {
                 ),
                 Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       flex: 1,
                       child: HeadingTextW500(
                         text: "ID",
@@ -1444,7 +1847,7 @@ class _ShowMembersState extends State<ShowMembers> {
                         color: MyColors.grayColor2,
                       ),
                     ),
-                    Expanded(
+                    const Expanded(
                       flex: 3,
                       child: HeadingTextW500(
                         text: "Member Name",
@@ -1453,7 +1856,7 @@ class _ShowMembersState extends State<ShowMembers> {
                         color: MyColors.grayColor2,
                       ),
                     ),
-                    Expanded(
+                    const Expanded(
                       flex: 2,
                       child: HeadingTextW500(
                         text: "Membership",
@@ -1462,7 +1865,7 @@ class _ShowMembersState extends State<ShowMembers> {
                         color: MyColors.grayColor2,
                       ),
                     ),
-                    Expanded(
+                    const Expanded(
                       flex: 2,
                       child: HeadingTextW500(
                         text: "Status",
@@ -1471,7 +1874,7 @@ class _ShowMembersState extends State<ShowMembers> {
                         color: MyColors.grayColor2,
                       ),
                     ),
-                    Expanded(
+                    const Expanded(
                       flex: 1,
                       child: HeadingTextW500(
                         text: "Admission",
@@ -1484,7 +1887,7 @@ class _ShowMembersState extends State<ShowMembers> {
                   ],
                 ),
                 isLoading
-                    ? Expanded(
+                    ? const Expanded(
                         child: Center(
                           child: CircularProgressIndicator(
                             color: Color(MyColors.themeColor),
@@ -1557,8 +1960,8 @@ class _ShowMembersState extends State<ShowMembers> {
         final student = students[index];
         return Container(
           color: index % 2 == 0
-              ? Color(MyColors.appbackgroundColor)
-              : Color(MyColors.white),
+              ? const Color(MyColors.appbackgroundColor)
+              : const Color(MyColors.white),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
@@ -1573,6 +1976,7 @@ class _ShowMembersState extends State<ShowMembers> {
                         child: Text(
                           "  ${student.localId!}: ",
                           style: const TextStyle(
+                            fontFamily: 'Poppins',
                             color: Color(MyColors.black),
                             fontSize: 16.0,
                             fontWeight: FontWeight.w500,
@@ -1616,6 +2020,7 @@ class _ShowMembersState extends State<ShowMembers> {
                                       student.name!,
                                       style: const TextStyle(
                                         color: Color(MyColors.black),
+                                        fontFamily: 'Poppins',
                                         fontSize: 16.0,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -1623,6 +2028,7 @@ class _ShowMembersState extends State<ShowMembers> {
                                     Text(
                                       student.fatherName!,
                                       style: const TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: Color(MyColors.grayColor2),
                                       ),
                                     ),
@@ -1706,6 +2112,7 @@ class _ShowMembersState extends State<ShowMembers> {
                                   ],
                                 ),
                               ),
+                              // if (Commons.adminType == "1")
                               const PopupMenuItem<String>(
                                 value: 'Update',
                                 child: Row(
@@ -1752,13 +2159,20 @@ class _ShowMembersState extends State<ShowMembers> {
             borderRadius: BorderRadius.circular(16),
           ),
           backgroundColor: Colors.white,
-          title: Text(
+          title: const Text(
             "Delete Member",
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: Colors.black,
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.bold,
+            ),
           ),
           content: Text(
             "Are you sure you want to delete id $id",
-            style: TextStyle(color: Colors.black54),
+            style: const TextStyle(
+              color: Colors.black54,
+              fontFamily: 'Poppins',
+            ),
           ),
           actionsPadding: const EdgeInsets.symmetric(
             horizontal: 10,
@@ -1769,7 +2183,10 @@ class _ShowMembersState extends State<ShowMembers> {
               onPressed: () => Get.back(),
               child: const Text(
                 "Cancel",
-                style: TextStyle(color: Color.fromARGB(255, 76, 73, 73)),
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Color.fromARGB(255, 76, 73, 73),
+                ),
               ),
             ),
             ElevatedButton(
@@ -1781,6 +2198,7 @@ class _ShowMembersState extends State<ShowMembers> {
               ),
               onPressed: () async {
                 Navigator.of(context).pop();
+                Commons.showProgressDialog(context);
                 bool val = await controller.deleteStudentPlease(id, image);
                 if (val) {
                   getStudentsList();
@@ -1789,7 +2207,7 @@ class _ShowMembersState extends State<ShowMembers> {
               },
               child: const Text(
                 "Delete",
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(fontFamily: 'Poppins', color: Colors.white),
               ),
             ),
           ],
@@ -1815,8 +2233,8 @@ class _ShowMembersState extends State<ShowMembers> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Profile image
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
                     child: HeadingTextW700(
                       text: "Member Details",
                       centerAlign: false,
@@ -1839,6 +2257,7 @@ class _ShowMembersState extends State<ShowMembers> {
                   Text(
                     student.name!,
                     style: const TextStyle(
+                      fontFamily: 'Poppins',
                       fontSize: 21,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1847,8 +2266,9 @@ class _ShowMembersState extends State<ShowMembers> {
                     student.isActive == "1" ? "Active" : "Non-Active",
                     style: TextStyle(
                       fontSize: 14,
+                      fontFamily: 'Poppins',
                       color: student.isActive == "1"
-                          ? Color(MyColors.midGrayColor)
+                          ? const Color(MyColors.midGrayColor)
                           : Colors.red,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1901,7 +2321,11 @@ class _ShowMembersState extends State<ShowMembers> {
                     onPressed: () => Navigator.pop(context),
                     child: const Text(
                       "Close",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 ],
@@ -1930,6 +2354,7 @@ class _ShowMembersState extends State<ShowMembers> {
               "$label:",
               style: const TextStyle(
                 fontWeight: FontWeight.w500,
+                fontFamily: 'Poppins',
                 fontSize: 14,
                 color: Colors.black,
               ),
@@ -1942,6 +2367,7 @@ class _ShowMembersState extends State<ShowMembers> {
               textAlign: TextAlign.right,
               style: const TextStyle(
                 fontSize: 14,
+                fontFamily: 'Poppins',
                 color: Colors.black,
                 fontWeight: FontWeight.w400,
               ),
@@ -1976,7 +2402,7 @@ class _ShowMembersState extends State<ShowMembers> {
           borderRadius: BorderRadiusGeometry.circular(8),
         ),
         backgroundColor: Colors.white,
-        insetPadding: const EdgeInsets.all(32),
+        insetPadding: const EdgeInsets.all(42),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(0),
           child: UpdateMember(student: student),
@@ -2015,37 +2441,21 @@ class _UpdateMemberState extends State<UpdateMember> {
   File? _selectedImage;
   RxString imageUrl = "".obs;
   RxString admissionDateValue = "".obs;
+  bool allowToChangeFee = false;
 
   @override
   void initState() {
-    student = widget.student;
-    premiumFee = Dbfunctions.getAllMonthlyFee().first.specialTrainingAmount!;
-    admFee = Dbfunctions.getAllMonthlyFee().first.admissionFeeAmount!;
-    standardFee = Dbfunctions.getAllMonthlyFee().first.standardFeeAmount!;
-
-    controller.nameFieldController.value.text = student.name ?? '';
-    controller.fatherNameFieldController.value.text = student.fatherName ?? '';
-    controller.phoneFieldController.value.text = student.phone ?? '';
-    controller.cnicFieldController.value.text = student.cnic ?? '';
-    controller.ageFieldController.value.text = student.age ?? '';
-    controller.weightFieldController.value.text = student.weight ?? '';
-    controller.chestFieldController.value.text = student.chestSize ?? '';
-    controller.bellyFieldController.value.text = student.bellySize ?? '';
-    controller.waisttFieldController.value.text = student.waistSize ?? '';
-    controller.armFieldController.value.text = student.armSize ?? '';
-    controller.packageFieldController.value.text = student.package ?? '';
-    controller.feeFieldController.value.text = student.fee ?? '';
-    controller.firstTimeFeeFieldController.value.text =
-        student.admissionFee ?? '';
-    controller.joiningdateFieldController.value.text =
-        student.joiningDate ?? '';
-    controller.totalFeeFieldController.value.text = student.total!;
-    admissionDateValue.value = student.joiningDate ?? '';
-    trainingPurposeValue.value = student.purpose!;
-    dropdownvalue.value = student.package!;
-    imageUrl.value = "${Commons.host}/Test/${student.imageUrl!}";
-
+    manageInit();
     super.initState();
+  }
+
+  void manageTotal() {
+    try {
+      int fee = int.tryParse(controller.feeFieldController.value.text) ?? 0;
+      int admFee =
+          int.tryParse(controller.firstTimeFeeFieldController.value.text) ?? 0;
+      controller.totalFeeFieldController.value.text = (fee + admFee).toString();
+    } catch (e) {}
   }
 
   @override
@@ -2054,7 +2464,7 @@ class _UpdateMemberState extends State<UpdateMember> {
       child: Card(
         elevation: 0,
         color: const Color(MyColors.white),
-        margin: EdgeInsets.all(10),
+        margin: const EdgeInsets.all(10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(10),
         ),
@@ -2122,9 +2532,9 @@ class _UpdateMemberState extends State<UpdateMember> {
                         size: 16,
                         color: MyColors.black,
                       ),
-                      SizedBox(width: 8.0),
+                      const SizedBox(width: 8.0),
                       Switch(
-                        activeColor: Color(MyColors.themeColor),
+                        activeColor: const Color(MyColors.themeColor),
                         value: student.isActive == "1" ? true : false,
                         onChanged: (newValue) {
                           if (newValue) {
@@ -2270,7 +2680,7 @@ class _UpdateMemberState extends State<UpdateMember> {
                                 ),
                               ],
                             ),
-                            SizedBox(height: 5),
+                            const SizedBox(height: 5),
                           ],
                         ),
                       ),
@@ -2280,13 +2690,13 @@ class _UpdateMemberState extends State<UpdateMember> {
                         padding: const EdgeInsets.only(left: 8.0, right: 8.0),
                         child: Column(
                           children: [
-                            SizedBox(height: 1),
+                            const SizedBox(height: 1),
                             Column(
                               children: [
-                                Align(
+                                const Align(
                                   alignment: Alignment.topLeft,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 4.0),
+                                    padding: EdgeInsets.only(left: 4.0),
                                     child: HeadingTextW500(
                                       text: "Membership Package",
                                       centerAlign: false,
@@ -2295,7 +2705,7 @@ class _UpdateMemberState extends State<UpdateMember> {
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: 2),
+                                const SizedBox(height: 2),
                                 Obx(() {
                                   return GestureDetector(
                                     onTap: () {
@@ -2304,12 +2714,12 @@ class _UpdateMemberState extends State<UpdateMember> {
                                     child: SizedBox(
                                       height: 48,
                                       child: Card(
-                                        color: Color(MyColors.white),
+                                        color: const Color(MyColors.white),
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadiusGeometry.circular(8),
-                                          side: BorderSide(
+                                          side: const BorderSide(
                                             width: 1,
                                             color: Color(MyColors.grayUnFocus),
                                           ),
@@ -2329,8 +2739,8 @@ class _UpdateMemberState extends State<UpdateMember> {
                                                 color: MyColors.black,
                                               ),
                                             ),
-                                            Padding(
-                                              padding: const EdgeInsets.only(
+                                            const Padding(
+                                              padding: EdgeInsets.only(
                                                 right: 12.0,
                                               ),
                                               child: Icon(
@@ -2346,11 +2756,11 @@ class _UpdateMemberState extends State<UpdateMember> {
                                     ),
                                   );
                                 }),
-                                SizedBox(height: 5),
-                                Align(
+                                const SizedBox(height: 5),
+                                const Align(
                                   alignment: Alignment.topLeft,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 4.0),
+                                    padding: EdgeInsets.only(left: 4.0),
                                     child: HeadingTextW500(
                                       text: "Purpose of training",
                                       centerAlign: false,
@@ -2359,7 +2769,7 @@ class _UpdateMemberState extends State<UpdateMember> {
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: 2),
+                                const SizedBox(height: 2),
                                 Obx(() {
                                   return GestureDetector(
                                     onTap: () {
@@ -2368,12 +2778,12 @@ class _UpdateMemberState extends State<UpdateMember> {
                                     child: SizedBox(
                                       height: 48,
                                       child: Card(
-                                        color: Color(MyColors.white),
+                                        color: const Color(MyColors.white),
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadiusGeometry.circular(8),
-                                          side: BorderSide(
+                                          side: const BorderSide(
                                             width: 1,
                                             color: Color(MyColors.grayUnFocus),
                                           ),
@@ -2394,8 +2804,8 @@ class _UpdateMemberState extends State<UpdateMember> {
                                                 color: MyColors.black,
                                               ),
                                             ),
-                                            Padding(
-                                              padding: const EdgeInsets.only(
+                                            const Padding(
+                                              padding: EdgeInsets.only(
                                                 right: 12.0,
                                               ),
                                               child: Icon(
@@ -2413,12 +2823,12 @@ class _UpdateMemberState extends State<UpdateMember> {
                                 }),
                               ],
                             ),
-                            SizedBox(height: 5),
+                            const SizedBox(height: 5),
                             Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Column(
                                 children: [
-                                  Align(
+                                  const Align(
                                     alignment: Alignment.topLeft,
                                     child: HeadingTextW500(
                                       text: "Admision Fee",
@@ -2434,7 +2844,9 @@ class _UpdateMemberState extends State<UpdateMember> {
                                       child: TextFormField(
                                         controller: controller
                                             .firstTimeFeeFieldController(),
-                                        onChanged: (value) {},
+                                        onChanged: (value) {
+                                          manageTotal();
+                                        },
                                         readOnly: false,
                                         keyboardType: TextInputType.phone,
                                         style: const TextStyle(
@@ -2491,13 +2903,13 @@ class _UpdateMemberState extends State<UpdateMember> {
                                 ],
                               ),
                             ),
-                            SizedBox(height: 5),
+                            const SizedBox(height: 5),
 
                             Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Column(
                                 children: [
-                                  Align(
+                                  const Align(
                                     alignment: Alignment.topLeft,
                                     child: HeadingTextW500(
                                       text: "Monthly Fee",
@@ -2513,8 +2925,10 @@ class _UpdateMemberState extends State<UpdateMember> {
                                       child: TextFormField(
                                         controller: controller
                                             .feeFieldController(),
-                                        onChanged: (value) {},
-                                        readOnly: false,
+                                        onChanged: (value) {
+                                          manageTotal();
+                                        },
+                                        readOnly: allowToChangeFee,
                                         keyboardType: TextInputType.phone,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w500,
@@ -2700,11 +3114,10 @@ class _UpdateMemberState extends State<UpdateMember> {
                               !student.fee!.isNumericOnly ||
                               !student.admissionFee!.isNumericOnly ||
                               !student.total!.isNumericOnly) {
-                            Get.snackbar(
+                            Commons.showCommonDialog(
+                              context,
                               "Error",
                               "Please Input correct numeric data",
-                              backgroundColor: Colors.red,
-                              colorText: const Color(MyColors.white),
                             );
                             return;
                           }
@@ -2715,11 +3128,10 @@ class _UpdateMemberState extends State<UpdateMember> {
                           );
                           if (res == "success") {}
                         } else {
-                          Get.snackbar(
-                            "Error",
+                          Commons.showCommonDialog(
+                            context,
+                            "Error, Fill All Data",
                             "Field cannot be empty, please fill all fields",
-                            backgroundColor: Colors.red,
-                            colorText: const Color(MyColors.white),
                           );
                         }
                       } catch (e) {
@@ -2747,6 +3159,7 @@ class _UpdateMemberState extends State<UpdateMember> {
                       "Update",
                       style: TextStyle(
                         fontSize: 14,
+                        fontFamily: 'Poppins',
                         color: Color(MyColors.white),
                       ),
                     ),
@@ -2760,15 +3173,6 @@ class _UpdateMemberState extends State<UpdateMember> {
     );
   }
 
-  void manageTotal() {
-    try {
-      int fee = int.tryParse(controller.feeFieldController.value.text) ?? 0;
-      int admFee =
-          int.tryParse(controller.firstTimeFeeFieldController.value.text) ?? 0;
-      controller.totalFeeFieldController.value.text = (fee + admFee).toString();
-    } catch (e) {}
-  }
-
   Future<void> _pickDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -2778,7 +3182,7 @@ class _UpdateMemberState extends State<UpdateMember> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue, // header & active date color
               onPrimary: Colors.white, // text color on header
               onSurface: Colors.black, // default text color
@@ -2801,72 +3205,94 @@ class _UpdateMemberState extends State<UpdateMember> {
   void _openPackageBottomSheet() {
     showModalBottomSheet(
       context: context,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
-        return Container(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: HeadingTextW600(
-                  text: "Select Package",
-                  centerAlign: false,
-                  size: 18,
-                  color: MyColors.themeColor,
+        return Column(
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                color: Color(MyColors.themeColor),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
                 ),
               ),
-              ListView.separated(
-                shrinkWrap: true,
-                itemCount: packageDropDitems.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 0.5, color: Colors.grey.withOpacity(0.7)),
-                itemBuilder: (context, index) {
-                  final item = packageDropDitems[index];
-                  return InkWell(
-                    onTap: () {
-                      dropdownvalue.value = item;
-                      if (index == 0) {
-                        controller.feeFieldController.value.text = standardFee;
-                      } else {
-                        controller.feeFieldController.value.text = premiumFee;
-                      }
-                      Get.back();
-                    },
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(6.0),
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      color: const Color(MyColors.white),
+                    ),
+                  ),
+                  const Align(
+                    alignment: Alignment.topLeft,
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          HeadingTextW500(
-                            text: packageDropDitems[index],
-                            centerAlign: false,
-                            size: 16,
-                            color: MyColors.black,
-                          ),
-                          index == 0
-                              ? HeadingTextW500(
-                                  text: "Rs $standardFee",
-                                  centerAlign: false,
-                                  size: 16,
-                                  color: MyColors.black,
-                                )
-                              : HeadingTextW500(
-                                  text: "Rs $premiumFee",
-                                  centerAlign: false,
-                                  size: 16,
-                                  color: MyColors.black,
-                                ),
-                        ],
+                      padding: EdgeInsets.only(left: 14.0, top: 20, bottom: 20),
+                      child: HeadingTextW600(
+                        text: "Select Package",
+                        centerAlign: false,
+                        size: 21,
+                        color: MyColors.white,
                       ),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+
+            ListView.separated(
+              shrinkWrap: true,
+              itemCount: packageDropDitems.length,
+              separatorBuilder: (_, __) =>
+                  Divider(height: 0.5, color: Colors.grey.withOpacity(0.7)),
+              itemBuilder: (context, index) {
+                final item = packageDropDitems[index];
+                return InkWell(
+                  onTap: () {
+                    dropdownvalue.value = item;
+                    if (index == 0) {
+                      controller.feeFieldController.value.text = standardFee;
+                    } else {
+                      controller.feeFieldController.value.text = premiumFee;
+                    }
+                    Get.back();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        HeadingTextW500(
+                          text: packageDropDitems[index],
+                          centerAlign: false,
+                          size: 16,
+                          color: MyColors.black,
+                        ),
+                        index == 0
+                            ? HeadingTextW500(
+                                text: "Rs $standardFee",
+                                centerAlign: false,
+                                size: 16,
+                                color: MyColors.black,
+                              )
+                            : HeadingTextW500(
+                                text: "Rs $premiumFee",
+                                centerAlign: false,
+                                size: 16,
+                                color: MyColors.black,
+                              ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         );
       },
     );
@@ -2875,49 +3301,70 @@ class _UpdateMemberState extends State<UpdateMember> {
   void _openPurposeBottomSheet() {
     showModalBottomSheet(
       context: context,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
-        return Container(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: HeadingTextW600(
-                  text: "Purpose of Training",
-                  centerAlign: false,
-                  size: 18,
-                  color: MyColors.themeColor,
+        return Column(
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                color: Color(MyColors.themeColor),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
                 ),
               ),
-              ListView.separated(
-                shrinkWrap: true,
-                itemCount: trainingPurposeDropDitems.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 0.5, color: Colors.grey.withOpacity(0.7)),
-                itemBuilder: (context, index) {
-                  final item = trainingPurposeDropDitems[index];
-                  return InkWell(
-                    onTap: () {
-                      trainingPurposeValue.value = item;
-                      Get.back();
-                    },
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(6.0),
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      color: const Color(MyColors.white),
+                    ),
+                  ),
+                  const Align(
+                    alignment: Alignment.topLeft,
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: HeadingTextW500(
-                        text: trainingPurposeDropDitems[index],
+                      padding: EdgeInsets.only(left: 14.0, top: 20, bottom: 20),
+                      child: HeadingTextW600(
+                        text: "Purpose of Training",
                         centerAlign: false,
-                        size: 16,
-                        color: MyColors.black,
+                        size: 21,
+                        color: MyColors.white,
                       ),
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            ListView.separated(
+              shrinkWrap: true,
+              itemCount: trainingPurposeDropDitems.length,
+              separatorBuilder: (_, __) =>
+                  Divider(height: 0.5, color: Colors.grey.withOpacity(0.7)),
+              itemBuilder: (context, index) {
+                final item = trainingPurposeDropDitems[index];
+                return InkWell(
+                  onTap: () {
+                    trainingPurposeValue.value = item;
+                    Get.back();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: HeadingTextW500(
+                      text: trainingPurposeDropDitems[index],
+                      centerAlign: false,
+                      size: 16,
+                      color: MyColors.black,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         );
       },
     );
@@ -2944,5 +3391,41 @@ class _UpdateMemberState extends State<UpdateMember> {
         });
       }
     }
+  }
+
+  void manageInit() async {
+    student = widget.student;
+    premiumFee = Dbfunctions.getAllMonthlyFee().first.specialTrainingAmount!;
+    admFee = Dbfunctions.getAllMonthlyFee().first.admissionFeeAmount!;
+    standardFee = Dbfunctions.getAllMonthlyFee().first.standardFeeAmount!;
+    Settings? settings = await Dbfunctions.getSettings();
+    if (settings != null) {
+      allowToChangeFee = settings.allowAdminToChangeFee == "1" ? true : false;
+    } else {
+      allowToChangeFee = false; // default if no settings exist
+    }
+
+    controller.nameFieldController.value.text = student.name ?? '';
+    controller.fatherNameFieldController.value.text = student.fatherName ?? '';
+    controller.phoneFieldController.value.text = student.phone ?? '';
+    controller.cnicFieldController.value.text = student.cnic ?? '';
+    controller.ageFieldController.value.text = student.age ?? '';
+    controller.weightFieldController.value.text = student.weight ?? '';
+    controller.chestFieldController.value.text = student.chestSize ?? '';
+    controller.bellyFieldController.value.text = student.bellySize ?? '';
+    controller.waisttFieldController.value.text = student.waistSize ?? '';
+    controller.armFieldController.value.text = student.armSize ?? '';
+    controller.packageFieldController.value.text = student.package ?? '';
+    controller.feeFieldController.value.text = student.fee ?? '';
+    controller.firstTimeFeeFieldController.value.text =
+        student.admissionFee ?? '';
+    controller.joiningdateFieldController.value.text =
+        student.joiningDate ?? '';
+    controller.totalFeeFieldController.value.text = student.total!;
+    admissionDateValue.value = student.joiningDate ?? '';
+    trainingPurposeValue.value = student.purpose!;
+    dropdownvalue.value = student.package!;
+    imageUrl.value = "${Commons.host}/Test/${student.imageUrl!}";
+    setState(() {});
   }
 }

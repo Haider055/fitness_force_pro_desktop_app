@@ -27,17 +27,18 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
   final ShowPendingFeeController controller = Get.put(
     ShowPendingFeeController(),
   );
-  Future<List<StudentByFeeRecord>> filteredStudents = Future(() => []);
-  Future<List<StudentByFeeRecord>> studentsFuture = Future(() => []);
   TextEditingController searchController = TextEditingController();
   // List<StudentByFeeRecord> filteredStudents = [];
   List<StudentByFeeRecord> aLLStudents = [];
   List<StudentFee> allRecords = [];
+  List<StudentByFeeRecord> filteredStudents = [];
   bool isLoading = true;
   bool isLoadingData = false;
   bool isFirstTime = true;
+  List<String> filterList = [];
+  String filtervalue = 'All';
 
-  String monthDropdownvalue = 'January';
+  String monthDropdownvalue = 'Month';
   var monthDropDitems = [
     'January',
     'Febuary',
@@ -53,7 +54,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
     'December',
   ];
 
-  String yearDropDownvalue = '2025';
+  String yearDropDownvalue = 'Year';
   var yearDropDitems = [
     '2025',
     '2026',
@@ -82,6 +83,26 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
     '2049',
     '2050',
   ];
+  void filterStudents(String query) {
+    if (query == "All") {
+      filteredStudents = List.from(aLLStudents);
+    } else {
+      if (query == "Paid") {
+        filteredStudents = aLLStudents
+            .where((StudentByFeeRecord) => StudentByFeeRecord.feeStatus == true)
+            .toList();
+      } else {
+        filteredStudents = aLLStudents
+            .where(
+              (StudentByFeeRecord) => StudentByFeeRecord.feeStatus == false,
+            )
+            .toList();
+      }
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   String paidMembers = "";
   String pendingMembers = "";
@@ -106,93 +127,128 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
               Row(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 20.0, top: 20.0),
+                    padding: const EdgeInsets.only(left: 20.0, top: 6.0),
                     child: Row(
                       children: [
-                        GestureDetector(
-                          onTap: () {
-                            showMonthBottomSheet();
-                          },
-                          child: Container(
-                            width: 200,
-                            decoration: BoxDecoration(
-                              color: Color(MyColors.calenderGrayColor),
-                              borderRadius: BorderRadius.circular(10),
+                        Column(
+                          children: [
+                            HeadingTextW500(
+                              text: "Select Month",
+                              centerAlign: true,
+                              size: 13,
+                              color: MyColors.black,
                             ),
-                            height: 36,
-                            child: Padding(
-                              padding: const EdgeInsets.all(4.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  SvgPicture.asset(
-                                    "lib/assets/icons/overview_icon.svg",
-                                    width: 22,
-                                    height: 22,
+                            SizedBox(height: 4),
+                            GestureDetector(
+                              onTap: () {
+                                showMonthBottomSheet();
+                              },
+                              child: Container(
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
                                   ),
-                                  HeadingTextW500(
-                                    text: monthDropdownvalue,
-                                    centerAlign: false,
-                                    size: 14,
-                                    color: MyColors.white,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                height: 36,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      SvgPicture.asset(
+                                        "lib/assets/icons/overview_icon.svg",
+                                        width: 22,
+                                        height: 22,
+                                      ),
+                                      HeadingTextW500(
+                                        text: monthDropdownvalue,
+                                        centerAlign: false,
+                                        size: 14,
+                                        color: MyColors.white,
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_drop_down,
+                                        color: Colors.white,
+                                      ),
+                                    ],
                                   ),
-                                  Icon(
-                                    Icons.arrow_drop_down,
-                                    color: Colors.white,
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                        SizedBox(width: 12),
-                        GestureDetector(
-                          onTap: () {
-                            showYearBottomSheet();
-                          },
-                          child: Container(
-                            width: 140,
-                            decoration: BoxDecoration(
-                              color: Color(MyColors.calenderGrayColor),
-                              borderRadius: BorderRadius.circular(10),
+                        const SizedBox(width: 12),
+                        Column(
+                          children: [
+                            HeadingTextW500(
+                              text: "Select Year",
+                              centerAlign: true,
+                              size: 13,
+                              color: MyColors.black,
                             ),
-                            height: 36,
-                            child: Padding(
-                              padding: const EdgeInsets.all(4.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  SvgPicture.asset(
-                                    "lib/assets/icons/overview_icon.svg",
-                                    width: 22,
-                                    height: 22,
+                            SizedBox(height: 4),
+                            GestureDetector(
+                              onTap: () {
+                                showYearBottomSheet();
+                              },
+                              child: Container(
+                                width: 140,
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
                                   ),
-                                  HeadingTextW500(
-                                    text: yearDropDownvalue,
-                                    centerAlign: false,
-                                    size: 14,
-                                    color: MyColors.white,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                height: 36,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      SvgPicture.asset(
+                                        "lib/assets/icons/overview_icon.svg",
+                                        width: 22,
+                                        height: 22,
+                                      ),
+                                      HeadingTextW500(
+                                        text: yearDropDownvalue,
+                                        centerAlign: false,
+                                        size: 14,
+                                        color: MyColors.white,
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_drop_down,
+                                        color: Colors.white,
+                                      ),
+                                    ],
                                   ),
-                                  Icon(
-                                    Icons.arrow_drop_down,
-                                    color: Colors.white,
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: 20),
+                  const SizedBox(width: 20),
 
                   Padding(
-                    padding: const EdgeInsets.only(top: 20.0),
+                    padding: const EdgeInsets.only(top: 28.0),
                     child: ElevatedButton(
                       onPressed: () async {
+                        if (yearDropDownvalue == "Year" ||
+                            monthDropdownvalue == "Month") {
+                          Commons.showCommonDialog(
+                            context,
+                            "Select Month and Year",
+                            "Please select month and year",
+                          );
+                          return;
+                        }
                         if (mounted) {
                           setState(() {
                             isFirstTime = false;
@@ -243,89 +299,139 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                       style: ButtonStyle(
                         shape: WidgetStatePropertyAll(
                           RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: BorderRadius.circular(6),
                           ),
                         ),
                         backgroundColor: WidgetStateProperty.all<Color>(
-                          Color(MyColors.themeColor),
+                          const Color(MyColors.themeColor),
                         ),
                       ),
                       child: const Text(
                         "Show Record",
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
               isFirstTime == true
-                  ? SizedBox()
+                  ? const SizedBox()
                   : Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          HeadingTextW500(
-                            text: "Status",
-                            centerAlign: false,
-                            size: 18,
-                            color: MyColors.black,
-                          ),
-                          SizedBox(height: 8),
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              GestureDetector(
-                                onTap: () {
-                                  showMonthBottomSheet();
-                                },
-                                child: Container(
-                                  width: 200,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFF6CC900),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  height: 42,
-                                  child: Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(4.0),
-                                      child: HeadingTextW500(
-                                        text: paidMembers,
-                                        centerAlign: false,
-                                        size: 18,
-                                        color: MyColors.white,
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () {
+                                      showMonthBottomSheet();
+                                    },
+                                    child: Container(
+                                      width: 200,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF6CC900),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      height: 42,
+                                      child: Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4.0),
+                                          child: HeadingTextW500(
+                                            text: paidMembers,
+                                            centerAlign: false,
+                                            size: 18,
+                                            color: MyColors.white,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  GestureDetector(
+                                    onTap: () {
+                                      showMonthBottomSheet();
+                                    },
+                                    child: Container(
+                                      width: 200,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFBD0205),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      height: 42,
+                                      child: Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4.0),
+                                          child: HeadingTextW500(
+                                            text: pendingMembers,
+                                            centerAlign: false,
+                                            size: 18,
+                                            color: MyColors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              SizedBox(width: 12),
-                              GestureDetector(
-                                onTap: () {
-                                  showMonthBottomSheet();
-                                },
-                                child: Container(
-                                  width: 200,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFFBD0205),
-                                    borderRadius: BorderRadius.circular(10),
+                              Column(
+                                children: [
+                                  HeadingTextW500(
+                                    text: "Filter Members",
+                                    centerAlign: true,
+                                    size: 15,
+                                    color: MyColors.black,
                                   ),
-                                  height: 42,
-                                  child: Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(4.0),
-                                      child: HeadingTextW500(
-                                        text: pendingMembers,
-                                        centerAlign: false,
-                                        size: 18,
-                                        color: MyColors.white,
+                                  SizedBox(height: 3),
+                                  GestureDetector(
+                                    onTap: () {
+                                      showFilterBottomSheet();
+                                    },
+                                    child: Container(
+                                      width: 200,
+                                      decoration: BoxDecoration(
+                                        color: const Color(
+                                          MyColors.calenderGrayColor,
+                                        ),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      height: 36,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4.0),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            SvgPicture.asset(
+                                              "lib/assets/icons/overview_icon.svg",
+                                              width: 22,
+                                              height: 22,
+                                            ),
+                                            HeadingTextW500(
+                                              text: filtervalue,
+                                              centerAlign: false,
+                                              size: 14,
+                                              color: MyColors.white,
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_drop_down,
+                                              color: Colors.white,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
                             ],
                           ),
-                          SizedBox(height: 20),
                         ],
                       ),
                     ),
@@ -345,7 +451,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                         children: [
                           const SizedBox(height: 5.0),
                           const SizedBox(height: 6.0),
-                          Expanded(child: buildPosts(aLLStudents)),
+                          Expanded(child: buildPosts(filteredStudents)),
                         ],
                       ),
                     ),
@@ -367,8 +473,8 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
               final student = students[index];
               return Container(
                 color: index % 2 == 0
-                    ? Color(MyColors.appbackgroundColor)
-                    : Color(MyColors.white),
+                    ? const Color(MyColors.appbackgroundColor)
+                    : const Color(MyColors.white),
                 width: double.maxFinite,
                 child: Padding(
                   padding: const EdgeInsets.only(
@@ -386,6 +492,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                               student.localId!,
                               style: const TextStyle(
                                 color: Colors.black,
+                                fontFamily: 'Poppins',
                                 fontSize: 16.0,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -418,7 +525,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                                       "lib/assets/images/noProfileimage.jpg",
                                     ),
                                   ),
-                            SizedBox(width: 10),
+                            const SizedBox(width: 10),
                             Column(
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,6 +535,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                                   style: const TextStyle(
                                     color: Color(MyColors.black),
                                     fontSize: 16.0,
+                                    fontFamily: 'Poppins',
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -435,6 +543,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                                   student.fatherName!,
                                   style: const TextStyle(
                                     fontSize: 13.5,
+                                    fontFamily: 'Poppins',
                                     color: Color(MyColors.grayColor2),
                                   ),
                                 ),
@@ -470,7 +579,11 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
   }
 
   void getAllStudents() async {
+    filterList.add("All");
+    filterList.add("Paid");
+    filterList.add("Pending");
     aLLStudents = await controller.getAllStudentsByFeeRecordsList();
+    filteredStudents = aLLStudents;
     if (mounted) {
       setState(() {
         isLoading = false;
@@ -490,14 +603,14 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -511,13 +624,13 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -578,14 +691,14 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -599,13 +712,13 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -639,6 +752,95 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                         onTap: () {
                           setState(() {
                             yearDropDownvalue = year;
+                          });
+                          Navigator.pop(context); // Close bottom sheet
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void showFilterBottomSheet() {
+    showModalBottomSheet(
+      enableDrag: true,
+      scrollControlDisabledMaxHeightRatio: 0.7,
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ), // Rounded top
+      ),
+      backgroundColor: Colors.white,
+      builder: (BuildContext context) {
+        return SizedBox(
+          width: 500,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: Color(MyColors.themeColor),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(6.0),
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        color: const Color(MyColors.white),
+                      ),
+                    ),
+                    const Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          left: 14.0,
+                          top: 20,
+                          bottom: 20,
+                        ),
+                        child: HeadingTextW600(
+                          text: "Select Filter",
+                          centerAlign: false,
+                          size: 21,
+                          color: MyColors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: filterList.length,
+                  itemBuilder: (context, index) {
+                    final admin = filterList[index];
+                    return Padding(
+                      padding: const EdgeInsets.all(2.0),
+                      child: ListTile(
+                        title: HeadingTextW500(
+                          text: admin,
+                          centerAlign: false,
+                          size: 18,
+                          color: MyColors.black,
+                        ),
+                        onTap: () {
+                          setState(() {
+                            filtervalue = admin;
+                            filterStudents(admin);
                           });
                           Navigator.pop(context); // Close bottom sheet
                         },

@@ -5,21 +5,12 @@ import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
-import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
-import 'package:fitness_force_desktop_app/controllers/ExpensesController.dart';
-import 'package:fitness_force_desktop_app/controllers/ShowPendingFeeController.dart';
-import 'package:fitness_force_desktop_app/models/Expence.dart';
-import 'package:fitness_force_desktop_app/models/Student.dart';
-import 'package:fitness_force_desktop_app/models/StudentByFeeRecord.dart';
-import 'package:fitness_force_desktop_app/models/StudentFee.dart';
-import 'package:fitness_force_desktop_app/views/screens/AllStudents.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:intl/intl.dart';
-
-import 'package:photo_viewer/photo_viewer.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 class ViewSalesByMonth extends StatefulWidget {
   const ViewSalesByMonth({super.key});
@@ -52,7 +43,6 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
 
   String yearDropDownvalue = 'Year';
   var yearDropDitems = [
-    '2024',
     '2025',
     '2026',
     '2027',
@@ -94,11 +84,11 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
     }
     int total = 0;
     for (int i = 0; i < records.length; i++) {
-      total += int.parse(records.elementAt(i).productPrice!);
+      total += int.parse(records.elementAt(i).sellingPrice);
     }
     int totalProf = 0;
     for (int i = 0; i < records.length; i++) {
-      totalProf += int.parse(records.elementAt(i).productProfit!);
+      totalProf += int.parse(records.elementAt(i).profit);
     }
     String res = NumberFormat(
       '#,##0',
@@ -113,7 +103,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Column(
         children: [
           Expanded(
@@ -137,13 +127,13 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                 children: [
                                   Column(
                                     children: [
-                                      HeadingTextW500(
+                                      const HeadingTextW500(
                                         text: "Select Month",
                                         centerAlign: false,
                                         size: 13,
                                         color: MyColors.black,
                                       ),
-                                      SizedBox(height: 5),
+                                      const SizedBox(height: 5),
                                       GestureDetector(
                                         onTap: () {
                                           showMonthBottomSheet();
@@ -151,11 +141,11 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                         child: Container(
                                           width: 200,
                                           decoration: BoxDecoration(
-                                            color: Color(
+                                            color: const Color(
                                               MyColors.calenderGrayColor,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              6,
                                             ),
                                           ),
                                           height: 36,
@@ -176,7 +166,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                                   size: 14,
                                                   color: MyColors.white,
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_drop_down,
                                                   color: Colors.white,
                                                 ),
@@ -187,16 +177,16 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(width: 16),
+                                  const SizedBox(width: 16),
                                   Column(
                                     children: [
-                                      HeadingTextW500(
+                                      const HeadingTextW500(
                                         text: "Select Year",
                                         centerAlign: false,
                                         size: 13,
                                         color: MyColors.black,
                                       ),
-                                      SizedBox(height: 5),
+                                      const SizedBox(height: 5),
                                       GestureDetector(
                                         onTap: () {
                                           showYearBottomSheet();
@@ -204,11 +194,11 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                         child: Container(
                                           width: 140,
                                           decoration: BoxDecoration(
-                                            color: Color(
+                                            color: const Color(
                                               MyColors.calenderGrayColor,
                                             ),
                                             borderRadius: BorderRadius.circular(
-                                              10,
+                                              6,
                                             ),
                                           ),
                                           height: 36,
@@ -229,7 +219,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                                   size: 14,
                                                   color: MyColors.white,
                                                 ),
-                                                Icon(
+                                                const Icon(
                                                   Icons.arrow_drop_down,
                                                   color: Colors.white,
                                                 ),
@@ -242,10 +232,10 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                   ),
                                 ],
                               ),
-                              SizedBox(width: 22),
+                              const SizedBox(width: 22),
                               Column(
                                 children: [
-                                  HeadingTextW500(
+                                  const HeadingTextW500(
                                     text: "",
                                     centerAlign: false,
                                     size: 14,
@@ -257,11 +247,10 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                           monthDropdownvalue != "Month") {
                                         getRecords();
                                       } else {
-                                        Get.snackbar(
+                                        Commons.showCommonDialog(
+                                          context,
+                                          "Select month and year",
                                           "Please select month and year",
-                                          "",
-                                          colorText: Colors.white,
-                                          backgroundColor: Colors.red,
                                         );
                                       }
                                     },
@@ -270,7 +259,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                         MyColors.themeColor,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(6),
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 20,
@@ -279,6 +268,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                     child: const Text(
                                       "Show",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: Color(MyColors.white),
                                         fontSize: 14.0,
                                       ),
@@ -291,8 +281,8 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                         ),
                       ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16.0),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 16.0),
                       child: Row(
                         children: [
                           Expanded(
@@ -321,7 +311,18 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                             flex: 2,
                             child: Center(
                               child: HeadingTextW500(
-                                text: "Sale Price",
+                                text: "Selling Price",
+                                centerAlign: true,
+                                size: 14,
+                                color: MyColors.grayColor2,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Center(
+                              child: HeadingTextW500(
+                                text: "Total Price",
                                 centerAlign: true,
                                 size: 14,
                                 color: MyColors.grayColor2,
@@ -333,6 +334,17 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                             child: Center(
                               child: HeadingTextW500(
                                 text: "Profit",
+                                centerAlign: true,
+                                size: 14,
+                                color: MyColors.grayColor2,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Center(
+                              child: HeadingTextW500(
+                                text: "Quantity",
                                 centerAlign: true,
                                 size: 14,
                                 color: MyColors.grayColor2,
@@ -366,7 +378,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                     ),
                     Obx(() {
                       return isLoading.value
-                          ? Expanded(
+                          ? const Expanded(
                               child: Center(
                                 child: CircularProgressIndicator(
                                   color: Color(MyColors.themeColor),
@@ -399,7 +411,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadiusGeometry.circular(6),
                     side: BorderSide(
-                      color: Color(MyColors.themeColor).withOpacity(0.7),
+                      color: const Color(MyColors.themeColor).withOpacity(0.7),
                     ),
                   ),
                   color: Colors.white,
@@ -443,8 +455,8 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
         final expence = results[index];
         return Container(
           color: index % 2 == 0
-              ? Color(MyColors.appbackgroundColor)
-              : Color(MyColors.white),
+              ? const Color(MyColors.appbackgroundColor)
+              : const Color(MyColors.white),
           child: Padding(
             padding: const EdgeInsets.all(10.0),
             child: Row(
@@ -456,7 +468,8 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                       "${index + 1}",
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 16.0,
+                        fontFamily: 'Poppins',
+                        fontSize: 15.0,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -466,10 +479,12 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                   flex: 3,
                   child: Center(
                     child: Text(
-                      "${expence.productName!}",
+                      maxLines: 3,
+                      expence.name,
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 16.0,
+                        fontFamily: 'Poppins',
+                        fontSize: 15.0,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -479,10 +494,36 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                   flex: 2,
                   child: Center(
                     child: Text(
-                      "${expence.productPrice!}",
+                      "Rs ${expence.sellingPrice}",
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 16.0,
+                        fontFamily: 'Poppins',
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Center(
+                    child: HeadingTextW500(
+                      text: "Rs. ${expence.totalBill}",
+                      centerAlign: true,
+                      size: 15,
+                      color: MyColors.black,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Center(
+                    child: Text(
+                      "Rs ${expence.profit}",
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        color: Colors.black,
+                        fontSize: 15.0,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -492,10 +533,11 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                   flex: 2,
                   child: Center(
                     child: Text(
-                      "${expence.productProfit!}",
+                      expence.quantity,
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 16.0,
+                        fontSize: 15.0,
+                        fontFamily: 'Poppins',
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -505,10 +547,11 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                   flex: 2,
                   child: Center(
                     child: Text(
-                      "${expence.date!}",
+                      expence.date,
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 16.0,
+                        fontFamily: 'Poppins',
+                        fontSize: 15.0,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -519,7 +562,20 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                   child: PopupMenuButton<String>(
                     icon: const Icon(Icons.more_vert, color: Colors.black),
                     onSelected: (value) async {
-                      showDeleteDialog(context, expence);
+                      if (value == "view_slip") {
+                        showSlipDialog(
+                          context,
+                          expence.id,
+                          expence.name,
+                          expence.sellingPrice,
+                          expence.totalBill,
+                          expence.quantity,
+                          expence.date,
+                          expence.adminName,
+                        );
+                      } else {
+                        showDeleteDialog(context, expence);
+                      }
                     },
                     itemBuilder: (BuildContext context) =>
                         <PopupMenuEntry<String>>[
@@ -533,6 +589,19 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                                 ),
                                 SizedBox(width: 8),
                                 Text("Delete"),
+                              ],
+                            ),
+                          ),
+                          const PopupMenuItem<String>(
+                            value: 'view_slip',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.print,
+                                  color: Color(MyColors.themeColor),
+                                ),
+                                SizedBox(width: 8),
+                                Text("View Slip"),
                               ],
                             ),
                           ),
@@ -557,7 +626,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -565,18 +634,23 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    "Delete Expence Record?",
+                    "Delete Sale Record?",
                     style: TextStyle(
                       fontSize: 20,
+                      fontFamily: 'Poppins',
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
                     ),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "Are you sure you want to delete this Record of Sale ${sale.productName}?",
+                    "Are you sure you want to delete this Record of Sale ${sale.name}?",
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black87),
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -599,6 +673,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                             "Cancel",
                             style: TextStyle(
                               color: Colors.black87,
+                              fontFamily: 'Poppins',
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -615,9 +690,10 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                             int index = records.indexWhere(
                               (Expence) => Expence.id == sale.id,
                             );
+                            Commons.showProgressDialog(context);
                             var res = await controller.deleteSale(
                               context,
-                              sale.id!,
+                              sale.id,
                             );
                             if (res == "done") {
                               records.removeAt(index);
@@ -652,6 +728,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                           child: const Text(
                             "Delete",
                             style: TextStyle(
+                              fontFamily: 'Poppins',
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -681,14 +758,14 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -702,13 +779,13 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -769,14 +846,14 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
       ),
       backgroundColor: Colors.white,
       builder: (BuildContext context) {
-        return Container(
+        return SizedBox(
           width: 500,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(MyColors.themeColor),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(20),
@@ -790,13 +867,13 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        color: Color(MyColors.white),
+                        color: const Color(MyColors.white),
                       ),
                     ),
-                    Align(
+                    const Align(
                       alignment: Alignment.topLeft,
                       child: Padding(
-                        padding: const EdgeInsets.only(
+                        padding: EdgeInsets.only(
                           left: 14.0,
                           top: 20,
                           bottom: 20,
@@ -851,6 +928,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
       records = await controller.fetchSaleRecords(
         monthDropdownvalue,
         yearDropDownvalue,
+        context,
       );
       _getTotalExpence();
       isLoading.value = false;
@@ -858,5 +936,326 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
     } catch (e) {
       throw Exception(e);
     }
+  }
+
+  //------------
+
+  void showSlipDialog(
+    BuildContext context,
+    String orderId,
+    String name,
+    String sellingAmount,
+    String totalAmount,
+    String quantity,
+    String date,
+    String admin,
+  ) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        child: SizedBox(
+          width: 450,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    "lib/assets/icons/main_icon.svg",
+                    width: 100,
+                    height: 20,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 10),
+
+                  const Text(
+                    "Product Sale Added",
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  _infoCard("Order Id", orderId),
+                  _infoCard("Product Name", name),
+                  _infoCard("Item Price", "Rs $sellingAmount"),
+                  _infoCard("Quantity", quantity),
+                  _infoCard("Date", date),
+                  _infoCard("Admin", admin),
+                  _infoCard("Total Price", "Rs $totalAmount"),
+
+                  const SizedBox(height: 20),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(MyColors.themeColor),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "OK",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 140,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            printSaleSlip(
+                              orderId,
+                              name,
+                              sellingAmount,
+                              totalAmount,
+                              quantity,
+                              date,
+                              admin,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: const Text(
+                            "Print",
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> printSaleSlip(
+    String id,
+    String name,
+    String sellingAmount,
+    String totalAmount,
+    String quantity,
+    String date,
+    String admin,
+  ) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: const PdfPageFormat(74 * PdfPageFormat.mm, double.infinity),
+        margin: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              // ---- HEADER ----
+              pw.Text(
+                Commons.subscriber.gymName,
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 14,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 4),
+              pw.Text(
+                'Sales Slip',
+                maxLines: 2,
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 10),
+
+              _dashedLine(),
+
+              pw.SizedBox(height: 10),
+
+              // ---- DETAIL ROWS ----
+              _detailRow("Order ID", id),
+              _detailRow("Product Name", name),
+              _detailRow("Product Price", "Rs. $sellingAmount"),
+              _detailRow("Quantity", quantity),
+              _detailRow("Date", date),
+              _detailRow("Admin", admin),
+
+              pw.SizedBox(height: 6),
+
+              _dashedLine(),
+              pw.SizedBox(height: 2),
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(vertical: 4),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text("Total", style: const pw.TextStyle(fontSize: 14)),
+                    pw.Text(
+                      "Rs. $totalAmount",
+                      style: pw.TextStyle(
+                        fontSize: 14,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 2),
+              _dashedLine(),
+              pw.SizedBox(height: 16),
+
+              // ---- FOOTER ----
+              pw.Text(
+                "Payment Received",
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.Text(
+                "Contact: ${Commons.subscriber.ownerPhone ?? "N/A"} ",
+                style: pw.TextStyle(
+                  fontSize: 10,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.Text(
+                "Thank you for your payment!",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+              pw.Text(
+                "Reciept Printed by Fitness Force PRO",
+                style: const pw.TextStyle(fontSize: 8),
+                textAlign: pw.TextAlign.center,
+              ),
+
+              pw.SizedBox(height: 5),
+
+              pw.SizedBox(height: 20),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  // ====== Helper widgets ======
+
+  pw.Widget _detailRow(String title, String value) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(title, style: const pw.TextStyle(fontSize: 10)),
+          pw.Padding(
+            padding: pw.EdgeInsets.only(left: 3, right: 3),
+            child: pw.Container(
+              child: pw.Text(
+                value,
+                softWrap: true,
+                maxLines: 3,
+                overflow: pw.TextOverflow.visible,
+                style: pw.TextStyle(
+                  fontSize: 10,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _dashedLine() {
+    return pw.Container(
+      width: double.infinity,
+      child: pw.Text(
+        '----------------------------------------------',
+        textAlign: pw.TextAlign.center,
+        style: const pw.TextStyle(fontSize: 12),
+      ),
+    );
+  }
+
+  Widget _infoCard(String title, String value) {
+    return Container(
+      width: double.infinity,
+      height: 40,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              color: Colors.black,
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 15,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

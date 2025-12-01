@@ -26,8 +26,8 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _loadSavedValue() async {
-    if (Dbfunctions.getAllSubscribers().length > 0) {
-      if (Dbfunctions.getAllAdmins().length > 0) {
+    if (Dbfunctions.getAllSubscribers().isNotEmpty) {
+      if (Dbfunctions.getAllAdmins().isNotEmpty) {
         Commons.admin = Dbfunctions.getAllAdmins().first;
         Commons.subscriber = Dbfunctions.getAllSubscribers().first;
         Commons.monthlyFee = Dbfunctions.getAllMonthlyFee().first;

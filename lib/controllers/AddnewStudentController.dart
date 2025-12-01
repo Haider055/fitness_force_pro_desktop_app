@@ -5,7 +5,6 @@ import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AddNewStudentController extends GetxController {
   final nameFieldController = TextEditingController().obs;
@@ -28,7 +27,11 @@ class AddNewStudentController extends GetxController {
     text: Commons.getCurrentDate(),
   ).obs;
 
-  Future<String> addStudentData(Student student, File imageFile) async {
+  Future<String> addStudentData(
+    Student student,
+    File imageFile,
+    BuildContext context,
+  ) async {
     try {
       DateTime now = DateTime.now();
       String pass = now.millisecondsSinceEpoch.toString();
@@ -73,8 +76,11 @@ class AddNewStudentController extends GetxController {
       final response = await request.send();
       final responseBody = await response.stream.bytesToString();
       final jsonData = jsonDecode(responseBody);
+      print(responseBody);
+      Commons.hideProgressDialog();
 
       if (response.statusCode == 200) {
+        Commons.lastAddedMemberId = jsonData['id'].toString();
         Get.snackbar(
           "New Member has added Successfully",
           "",
@@ -98,12 +104,7 @@ class AddNewStudentController extends GetxController {
         // });
         return "User Created Successfully";
       } else {
-        Get.snackbar(
-          jsonData['message'],
-          "Oops!, Something went wrong",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
+        Commons.showCommonDialog(context, "Error", jsonData['message']);
         return "failed";
       }
     } catch (e) {

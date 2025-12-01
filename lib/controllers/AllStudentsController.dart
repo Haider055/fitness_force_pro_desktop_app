@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AllStudentsController extends GetxController {
   final idFieldController = TextEditingController().obs;
@@ -62,6 +60,7 @@ class AllStudentsController extends GetxController {
         ),
         headers: {"Content-Type": "application/json"},
       );
+      Commons.hideProgressDialog();
       if (data.statusCode == 200) {
         Get.snackbar(
           "Member Deleted Successfully",

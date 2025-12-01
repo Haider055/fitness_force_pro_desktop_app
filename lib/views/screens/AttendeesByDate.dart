@@ -25,6 +25,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
     AllStudentsController(),
   );
   bool isLoading = true;
+  bool isLoadingData = false;
 
   AttendanceRecordController controller = Get.put(AttendanceRecordController());
   List<Student> allStudentslist = [];
@@ -40,7 +41,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue, // header & active date color
               onPrimary: Colors.white, // text color on header
               onSurface: Colors.black, // default text color
@@ -65,10 +66,10 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: isLoading
-          ? Expanded(
-              child: const Center(
+          ? const Expanded(
+              child: Center(
                 child: Padding(
                   padding: EdgeInsets.all(16.0),
                   child: CircularProgressIndicator(
@@ -91,13 +92,13 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                       padding: const EdgeInsets.all(8.0),
                       child: Row(
                         children: [
-                          HeadingTextW500(
+                          const HeadingTextW500(
                             text: "Pick Date",
                             centerAlign: false,
                             size: 15,
                             color: MyColors.grayColor1,
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Obx(() {
                             return GestureDetector(
                               onTap: () {
@@ -106,8 +107,10 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                               child: Container(
                                 width: 200,
                                 decoration: BoxDecoration(
-                                  color: Color(MyColors.calenderGrayColor),
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: const Color(
+                                    MyColors.calenderGrayColor,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                                 height: 36,
                                 child: Padding(
@@ -127,7 +130,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                                         size: 14,
                                         color: MyColors.white,
                                       ),
-                                      Icon(
+                                      const Icon(
                                         Icons.arrow_drop_down,
                                         color: Colors.white,
                                       ),
@@ -140,12 +143,18 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                           const Spacer(),
                           TextButton(
                             onPressed: () {
-                              if (dateValue.isNotEmpty) getAttendanceList();
+                              if (dateValue.isNotEmpty) {
+                                setState(() {
+                                  isLoadingData = true;
+                                });
+                                getAttendanceList();
+                              }
+                              ;
                             },
                             style: TextButton.styleFrom(
                               backgroundColor: const Color(MyColors.themeColor),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
@@ -154,6 +163,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                             child: const Text(
                               "Show",
                               style: TextStyle(
+                                fontFamily: 'Poppins',
                                 color: Color(MyColors.white),
                                 fontSize: 14.0,
                               ),
@@ -175,8 +185,8 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                       ),
                       child: Column(
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16.0),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -193,7 +203,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                                 Expanded(
                                   flex: 3,
                                   child: Padding(
-                                    padding: const EdgeInsets.only(left: 12.0),
+                                    padding: EdgeInsets.only(left: 12.0),
                                     child: HeadingTextW500(
                                       text: "Member",
                                       centerAlign: false,
@@ -227,9 +237,17 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                               ],
                             ),
                           ),
-                          attendanceList.isEmpty
+                          isLoadingData
                               ? Expanded(
-                                  child: const Center(
+                                  child: isLoadingData
+                                      ? Center(
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : buildPostsAttendance(attendanceList),
+                                )
+                              : attendanceList.isEmpty
+                              ? const Expanded(
+                                  child: Center(
                                     child: Text("No Records Found"),
                                   ),
                                 )
@@ -258,7 +276,11 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
   void getAttendanceList() async {
     try {
       attendanceList.clear();
-      attendanceList = await controller.getAttendanceByDate(dateValue.value);
+      attendanceList = await controller.getAttendanceByDate(
+        context,
+        dateValue.value,
+      );
+      isLoadingData = false;
       if (mounted) {
         setState(() {});
       }
@@ -326,7 +348,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                               "lib/assets/images/noProfileimage.jpg",
                             ),
                           ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,6 +357,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                           student.name!,
                           style: const TextStyle(
                             color: Color(MyColors.black),
+                            fontFamily: 'Poppins',
                             fontSize: 15.0,
                             fontWeight: FontWeight.w500,
                           ),
@@ -342,6 +365,7 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                         Text(
                           student.fatherName!,
                           style: const TextStyle(
+                            fontFamily: 'Poppins',
                             fontSize: 13.5,
                             color: Color(MyColors.grayColor2),
                           ),

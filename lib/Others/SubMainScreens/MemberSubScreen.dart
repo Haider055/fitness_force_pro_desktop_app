@@ -29,7 +29,7 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Color(MyColors.appbackgroundColor),
+        backgroundColor: const Color(MyColors.appbackgroundColor),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(4.0),
@@ -63,13 +63,13 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
                             return Card(
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
-                                side: BorderSide(
+                                side: const BorderSide(
                                   color: Color(MyColors.grayUnFocus),
                                 ),
                               ),
                               color: onAddNewMember.value
-                                  ? Color(MyColors.themeColor)
-                                  : Color(MyColors.white),
+                                  ? const Color(MyColors.themeColor)
+                                  : const Color(MyColors.white),
                               elevation: 0,
                               child: Container(
                                 height: MediaQuery.of(context).size.height / 3,
@@ -88,13 +88,14 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
                                             height: 50,
                                             width: 50,
                                           ),
-                                    SizedBox(height: 12),
+                                    const SizedBox(height: 12),
                                     Text(
                                       "Add New Member",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: onAddNewMember.value
-                                            ? Color(MyColors.white)
-                                            : Color(MyColors.grayUnFocus),
+                                            ? const Color(MyColors.white)
+                                            : const Color(MyColors.grayUnFocus),
                                         fontSize: 20,
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -127,13 +128,13 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
                             return Card(
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
-                                side: BorderSide(
+                                side: const BorderSide(
                                   color: Color(MyColors.grayUnFocus),
                                 ),
                               ),
                               color: onViewMember.value
-                                  ? Color(MyColors.themeColor)
-                                  : Color(MyColors.white),
+                                  ? const Color(MyColors.themeColor)
+                                  : const Color(MyColors.white),
                               elevation: 0,
                               child: Container(
                                 height: MediaQuery.of(context).size.height / 3,
@@ -152,13 +153,14 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
                                             height: 50,
                                             width: 50,
                                           ),
-                                    SizedBox(height: 12),
+                                    const SizedBox(height: 12),
                                     Text(
                                       "View Members",
                                       style: TextStyle(
+                                        fontFamily: 'Poppins',
                                         color: onViewMember.value
-                                            ? Color(MyColors.white)
-                                            : Color(MyColors.grayUnFocus),
+                                            ? const Color(MyColors.white)
+                                            : const Color(MyColors.grayUnFocus),
                                         fontSize: 20,
                                         fontWeight: FontWeight.w500,
                                       ),

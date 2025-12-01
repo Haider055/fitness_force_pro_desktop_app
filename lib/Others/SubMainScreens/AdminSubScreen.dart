@@ -29,7 +29,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(4.0),
@@ -67,19 +67,19 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                               widget.onScreenChange(const MakeSubAdmin());
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 height: 100,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "1"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -96,9 +96,12 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                           child: Text(
                                             "Add New Admin",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "1"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -118,7 +121,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "1"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "1"
                                                 ? Padding(
                                                     padding:
@@ -126,7 +129,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                                           10.0,
                                                         ),
                                                     child: SvgPicture.asset(
-                                                      "lib/assets/icons/alladminsred.svg",
+                                                      "lib/assets/icons/addadmingray.svg",
                                                       height: 29,
                                                       width: 29,
                                                     ),
@@ -137,7 +140,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                                           10.0,
                                                         ),
                                                     child: SvgPicture.asset(
-                                                      "lib/assets/icons/alladminsred.svg",
+                                                      "lib/assets/icons/addadmingray.svg",
                                                       height: 29,
                                                       width: 29,
                                                     ),
@@ -175,19 +178,19 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                               widget.onScreenChange(const AllAdmins());
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 height: 100,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "2"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -204,9 +207,12 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                           child: Text(
                                             "All Admins",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "2"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -226,7 +232,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "2"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "2"
                                                 ? Padding(
                                                     padding:
@@ -234,7 +240,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                                           10.0,
                                                         ),
                                                     child: SvgPicture.asset(
-                                                      "lib/assets/icons/addadmingray.svg",
+                                                      "lib/assets/icons/alladminsred.svg",
                                                       height: 29,
                                                       width: 29,
                                                     ),
@@ -244,10 +250,10 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                                         const EdgeInsets.all(
                                                           10.0,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addadmingray.svg",
-                                                      height: 29,
-                                                      width: 29,
+                                                    child: Image.asset(
+                                                      "lib/assets/icons/allAdminsGray.png",
+                                                      width: 30,
+                                                      height: 30,
                                                     ),
                                                   ),
                                           ),
@@ -285,18 +291,18 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                               );
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "3"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -313,9 +319,12 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                           child: Text(
                                             "Update Super Admin\nPassword",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "3"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -335,7 +344,7 @@ class _AdminSubScreenState extends State<AdminSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "3"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "3"
                                                 ? Padding(
                                                     padding:

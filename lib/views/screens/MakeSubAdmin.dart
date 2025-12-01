@@ -1,3 +1,4 @@
+import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
@@ -19,7 +20,7 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
@@ -62,11 +63,10 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
                 ElevatedButton(
                   onPressed: () {
                     if (controller.nameFieldController.value.text.isEmpty) {
-                      Get.snackbar(
-                        "Name",
+                      Commons.showCommonDialog(
+                        context,
+                        "Name is Empty",
                         "Name cannot be empty!",
-                        colorText: Colors.white,
-                        backgroundColor: Colors.red,
                       );
                     } else if (controller
                             .nameFieldController
@@ -74,22 +74,20 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
                             .text
                             .length <
                         4) {
-                      Get.snackbar(
-                        "Name",
+                      Commons.showCommonDialog(
+                        context,
+                        "Name is short",
                         "Name must be atleast 4 character long!",
-                        colorText: Colors.white,
-                        backgroundColor: Colors.red,
                       );
                     } else if (controller
                         .usernameFieldController
                         .value
                         .text
                         .isEmpty) {
-                      Get.snackbar(
-                        "Username",
+                      Commons.showCommonDialog(
+                        context,
+                        "Username is Empty",
                         "Username cannot be empty!",
-                        colorText: Colors.white,
-                        backgroundColor: Colors.red,
                       );
                     } else if (controller
                             .usernameFieldController
@@ -97,22 +95,20 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
                             .text
                             .length <
                         4) {
-                      Get.snackbar(
-                        "Username",
+                      Commons.showCommonDialog(
+                        context,
+                        "Username is short",
                         "Username must be atleast 4 character long!",
-                        colorText: Colors.white,
-                        backgroundColor: Colors.red,
                       );
                     } else if (controller
                         .passwordFieldController
                         .value
                         .text
                         .isEmpty) {
-                      Get.snackbar(
-                        "Password",
+                      Commons.showCommonDialog(
+                        context,
+                        "Password is empty",
                         "password cannot be empty!",
-                        colorText: Colors.white,
-                        backgroundColor: Colors.red,
                       );
                     } else if (controller
                             .passwordFieldController
@@ -120,13 +116,13 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
                             .text
                             .length <
                         4) {
-                      Get.snackbar(
-                        "Password",
+                      Commons.showCommonDialog(
+                        context,
+                        "Password is short",
                         "Password must be atleast 4 character long!",
-                        colorText: Colors.white,
-                        backgroundColor: Colors.red,
                       );
                     } else {
+                      Commons.showProgressDialog(context);
                       controller.pleaseMakeSubAdmin(context);
                     }
                   },
@@ -142,7 +138,10 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
                   ),
                   child: const Text(
                     "Add Admin",
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],

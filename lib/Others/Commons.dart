@@ -9,13 +9,29 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 class Commons {
-  static String host = "https://grey-spoonbill-449720.hostingersite.com";
+  // static String host = "https://grey-spoonbill-449720.hostingersite.com";
+  static String host = "https://fitnessforcepro.com";
   static String adminType = "";
+  static String expiryDate = "";
+  static String lastAddedMemberId = "";
   static late Admin admin;
   static late MonthlyFee monthlyFee;
   static late Subscriber subscriber;
   static RxString headingText = "".obs;
   static RxBool showNotificationIcon = false.obs;
+
+  static String getCurrentDateSimple() {
+    String date = "";
+    try {
+      DateTime dateToday = DateTime.now();
+      date = dateToday.toString().substring(0, 10);
+      date = DateFormat("dd-mm-yyyy").format(dateToday);
+      date ??= "";
+    } catch (e) {
+      e.toString();
+    }
+    return date;
+  }
 
   static String getCurrentDate() {
     String date = "";
@@ -98,7 +114,7 @@ class Commons {
             borderRadius: BorderRadius.circular(16.0),
           ),
           backgroundColor: Colors.white,
-          child: Container(
+          child: SizedBox(
             width: 400,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
@@ -107,7 +123,7 @@ class Commons {
                 children: [
                   Text(
                     heading,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: Colors.black,
@@ -134,7 +150,7 @@ class Commons {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor: Color(MyColors.themeColor),
+                            backgroundColor: const Color(MyColors.themeColor),
                           ),
                           child: const Text(
                             "Ok",

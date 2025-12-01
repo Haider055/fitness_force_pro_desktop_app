@@ -23,13 +23,9 @@ class MainScreenController extends GetxController {
       if (response.statusCode == 200) {
         // If the server did return a 200 CREATED response,
         // then parse the JSON.
-        if (jsonData != null) {
-          dashboardData = DashboardData.fromJson(jsonData);
-          return dashboardData;
-        } else {
-          return dashboardData;
-        }
-      } else {
+        dashboardData = DashboardData.fromJson(jsonData);
+        return dashboardData;
+            } else {
         return dashboardData;
       }
     } catch (e) {

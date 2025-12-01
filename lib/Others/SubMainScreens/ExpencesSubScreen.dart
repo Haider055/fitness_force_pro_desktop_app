@@ -30,7 +30,7 @@ class _ExpencesSubScreenState extends State<ExpencesSubScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(MyColors.appbackgroundColor),
+      backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(4.0),
@@ -66,22 +66,21 @@ class _ExpencesSubScreenState extends State<ExpencesSubScreen> {
                             onTap: () {
                               Commons.headingText.value = "Add Product Sale";
                               widget.onScreenChange(const AddProductSale());
-                              // widget.onScreenChange(const AddProductSale());
                             },
                             child: Obx(() {
-                              return Container(
+                              return SizedBox(
                                 width: MediaQuery.of(context).size.width / 3,
                                 height: 100,
                                 child: Card(
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
+                                    side: const BorderSide(
                                       color: Color(MyColors.grayColor1),
                                     ),
                                   ),
                                   color: focusNum.value == "1"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
+                                      ? const Color(MyColors.themeColor)
+                                      : const Color(MyColors.white),
                                   elevation: 0,
                                   child: Container(
                                     height:
@@ -98,9 +97,12 @@ class _ExpencesSubScreenState extends State<ExpencesSubScreen> {
                                           child: Text(
                                             "Add Product Sale",
                                             style: TextStyle(
+                                              fontFamily: 'Poppins',
                                               color: focusNum.value == "1"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
+                                                  ? const Color(MyColors.white)
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -120,28 +122,28 @@ class _ExpencesSubScreenState extends State<ExpencesSubScreen> {
                                             elevation: 0,
                                             color: focusNum.value == "1"
                                                 ? Colors.white
-                                                : Color(0xFFE9E9E9),
+                                                : const Color(0xFFE9E9E9),
                                             child: focusNum.value == "1"
                                                 ? Padding(
                                                     padding:
                                                         const EdgeInsets.all(
-                                                          10.0,
+                                                          4.0,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addexpencered.svg",
-                                                      height: 29,
-                                                      width: 29,
+                                                    child: Image.asset(
+                                                      "lib/assets/icons/addproductsalered.png",
+                                                      width: 36,
+                                                      height: 36,
                                                     ),
                                                   )
                                                 : Padding(
                                                     padding:
                                                         const EdgeInsets.all(
-                                                          10.0,
+                                                          4.0,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addexpencegray.svg",
-                                                      height: 29,
-                                                      width: 29,
+                                                    child: Image.asset(
+                                                      "lib/assets/icons/addproductsale.png",
+                                                      width: 36,
+                                                      height: 36,
                                                     ),
                                                   ),
                                           ),
@@ -156,434 +158,508 @@ class _ExpencesSubScreenState extends State<ExpencesSubScreen> {
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 8.0,
-                          right: 8.0,
-                          top: 10,
-                        ),
-                        child: MouseRegion(
-                          onEnter: (event) {
-                            focusNum.value = "2";
-                          },
-                          onExit: (event) {
-                            focusNum.value = "0";
-                          },
-                          child: GestureDetector(
-                            onTap: () {
-                              Commons.headingText.value = "View Sales";
-                              widget.onScreenChange(const ViewSalesByMonth());
-                            },
-                            child: Obx(() {
-                              return Container(
-                                width: MediaQuery.of(context).size.width / 3,
-                                height: 100,
-                                child: Card(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
-                                      color: Color(MyColors.grayColor1),
-                                    ),
-                                  ),
-                                  color: focusNum.value == "2"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
-                                  elevation: 0,
-                                  child: Container(
-                                    height:
-                                        MediaQuery.of(context).size.height / 3,
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 32.0,
+                    Commons.admin.type == "1"
+                        ? Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8.0,
+                                right: 8.0,
+                                top: 10,
+                              ),
+                              child: MouseRegion(
+                                onEnter: (event) {
+                                  focusNum.value = "2";
+                                },
+                                onExit: (event) {
+                                  focusNum.value = "0";
+                                },
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Commons.headingText.value = "View Sales";
+                                    widget.onScreenChange(
+                                      const ViewSalesByMonth(),
+                                    );
+                                  },
+                                  child: Obx(() {
+                                    return SizedBox(
+                                      width:
+                                          MediaQuery.of(context).size.width / 3,
+                                      height: 100,
+                                      child: Card(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
                                           ),
-                                          child: Text(
-                                            "View Sales",
-                                            style: TextStyle(
-                                              color: focusNum.value == "2"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                          side: const BorderSide(
+                                            color: Color(MyColors.grayColor1),
                                           ),
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 16.0,
-                                          ),
-                                          child: Card(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadiusGeometry.circular(
-                                                    55,
+                                        color: focusNum.value == "2"
+                                            ? const Color(MyColors.themeColor)
+                                            : const Color(MyColors.white),
+                                        elevation: 0,
+                                        child: Container(
+                                          height:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height /
+                                              3,
+                                          padding: const EdgeInsets.all(16),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 32.0,
+                                                ),
+                                                child: Text(
+                                                  "View Sales",
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                    color: focusNum.value == "2"
+                                                        ? const Color(
+                                                            MyColors.white,
+                                                          )
+                                                        : const Color(
+                                                            MyColors.grayColor1,
+                                                          ),
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.w500,
                                                   ),
-                                            ),
-                                            elevation: 0,
-                                            color: focusNum.value == "2"
-                                                ? Colors.white
-                                                : Color(0xFFE9E9E9),
-                                            child: focusNum.value == "2"
-                                                ? Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 16.0,
+                                                ),
+                                                child: Card(
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadiusGeometry.circular(
+                                                          55,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addexpencered.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
-                                                  )
-                                                : Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
-                                                        ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addexpencegray.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
                                                   ),
+                                                  elevation: 0,
+                                                  color: focusNum.value == "2"
+                                                      ? Colors.white
+                                                      : const Color(0xFFE9E9E9),
+                                                  child: focusNum.value == "2"
+                                                      ? Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                4.0,
+                                                              ),
+                                                          child: Image.asset(
+                                                            "lib/assets/icons/viewproductsalered.png",
+                                                            width: 42,
+                                                            height: 42,
+                                                          ),
+                                                        )
+                                                      : Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                4.0,
+                                                              ),
+                                                          child: Image.asset(
+                                                            "lib/assets/icons/viewproductsale.png",
+                                                            width: 42,
+                                                            height: 42,
+                                                          ),
+                                                        ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                    );
+                                  }),
                                 ),
-                              );
-                            }),
+                              ),
+                            ),
+                          )
+                        : Expanded(
+                            child: Container(
+                              height: MediaQuery.of(context).size.height / 3,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 8.0,
-                          right: 8.0,
-                          top: 10,
-                        ),
-                        child: MouseRegion(
-                          onEnter: (event) {
-                            focusNum.value = "3";
-                          },
-                          onExit: (event) {
-                            focusNum.value = "0";
-                          },
-                          child: GestureDetector(
-                            onTap: () {
-                              Commons.headingText.value = "Add Expence";
-                              widget.onScreenChange(const AddExpenceScreen());
-                            },
-                            child: Obx(() {
-                              return Container(
-                                width: MediaQuery.of(context).size.width / 3,
-                                height: 100,
-                                child: Card(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
-                                      color: Color(MyColors.grayColor1),
-                                    ),
-                                  ),
-                                  color: focusNum.value == "3"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
-                                  elevation: 0,
-                                  child: Container(
-                                    height:
-                                        MediaQuery.of(context).size.height / 3,
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 32.0,
+                    Commons.admin.type == "1"
+                        ? Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8.0,
+                                right: 8.0,
+                                top: 10,
+                              ),
+                              child: MouseRegion(
+                                onEnter: (event) {
+                                  focusNum.value = "3";
+                                },
+                                onExit: (event) {
+                                  focusNum.value = "0";
+                                },
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Commons.headingText.value = "Add Expence";
+                                    widget.onScreenChange(
+                                      const AddExpenceScreen(),
+                                    );
+                                  },
+                                  child: Obx(() {
+                                    return SizedBox(
+                                      width:
+                                          MediaQuery.of(context).size.width / 3,
+                                      height: 100,
+                                      child: Card(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
                                           ),
-                                          child: Text(
-                                            "Add Expence",
-                                            style: TextStyle(
-                                              color: focusNum.value == "3"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                          side: const BorderSide(
+                                            color: Color(MyColors.grayColor1),
                                           ),
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 16.0,
-                                          ),
-                                          child: Card(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadiusGeometry.circular(
-                                                    55,
+                                        color: focusNum.value == "3"
+                                            ? const Color(MyColors.themeColor)
+                                            : const Color(MyColors.white),
+                                        elevation: 0,
+                                        child: Container(
+                                          height:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height /
+                                              3,
+                                          padding: const EdgeInsets.all(16),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 32.0,
+                                                ),
+                                                child: Text(
+                                                  "Add Expence",
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                    color: focusNum.value == "3"
+                                                        ? const Color(
+                                                            MyColors.white,
+                                                          )
+                                                        : const Color(
+                                                            MyColors.grayColor1,
+                                                          ),
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.w500,
                                                   ),
-                                            ),
-                                            elevation: 0,
-                                            color: focusNum.value == "3"
-                                                ? Colors.white
-                                                : Color(0xFFE9E9E9),
-                                            child: focusNum.value == "3"
-                                                ? Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 16.0,
+                                                ),
+                                                child: Card(
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadiusGeometry.circular(
+                                                          55,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addexpencered.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
-                                                  )
-                                                : Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
-                                                        ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/addexpencegray.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
                                                   ),
+                                                  elevation: 0,
+                                                  color: focusNum.value == "3"
+                                                      ? Colors.white
+                                                      : const Color(0xFFE9E9E9),
+                                                  child: focusNum.value == "3"
+                                                      ? Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                10.0,
+                                                              ),
+                                                          child: SvgPicture.asset(
+                                                            "lib/assets/icons/addexpencered.svg",
+                                                            height: 29,
+                                                            width: 29,
+                                                          ),
+                                                        )
+                                                      : Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                10.0,
+                                                              ),
+                                                          child: SvgPicture.asset(
+                                                            "lib/assets/icons/addexpencegray.svg",
+                                                            height: 29,
+                                                            width: 29,
+                                                          ),
+                                                        ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                    );
+                                  }),
                                 ),
-                              );
-                            }),
+                              ),
+                            ),
+                          )
+                        : Expanded(
+                            child: Container(
+                              height: MediaQuery.of(context).size.height / 3,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 8.0,
-                          right: 8.0,
-                          top: 10,
-                        ),
-                        child: MouseRegion(
-                          onEnter: (event) {
-                            focusNum.value = "4";
-                          },
-                          onExit: (event) {
-                            focusNum.value = "0";
-                          },
-                          child: GestureDetector(
-                            onTap: () {
-                              Commons.headingText.value = "View Expences";
-                              widget.onScreenChange(const ViewExpences());
-                            },
-                            child: Obx(() {
-                              return Container(
-                                width: MediaQuery.of(context).size.width / 3,
-                                height: 100,
-                                child: Card(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
-                                      color: Color(MyColors.grayColor1),
-                                    ),
-                                  ),
-                                  color: focusNum.value == "4"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
-                                  elevation: 0,
-                                  child: Container(
-                                    height:
-                                        MediaQuery.of(context).size.height / 3,
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 32.0,
+                    Commons.admin.type == "1"
+                        ? Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8.0,
+                                right: 8.0,
+                                top: 10,
+                              ),
+                              child: MouseRegion(
+                                onEnter: (event) {
+                                  focusNum.value = "4";
+                                },
+                                onExit: (event) {
+                                  focusNum.value = "0";
+                                },
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Commons.headingText.value = "View Expences";
+                                    widget.onScreenChange(const ViewExpences());
+                                  },
+                                  child: Obx(() {
+                                    return SizedBox(
+                                      width:
+                                          MediaQuery.of(context).size.width / 3,
+                                      height: 100,
+                                      child: Card(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
                                           ),
-                                          child: Text(
-                                            "View Expences",
-                                            style: TextStyle(
-                                              color: focusNum.value == "4"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                          side: const BorderSide(
+                                            color: Color(MyColors.grayColor1),
                                           ),
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 16.0,
-                                          ),
-                                          child: Card(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadiusGeometry.circular(
-                                                    55,
+                                        color: focusNum.value == "4"
+                                            ? const Color(MyColors.themeColor)
+                                            : const Color(MyColors.white),
+                                        elevation: 0,
+                                        child: Container(
+                                          height:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height /
+                                              3,
+                                          padding: const EdgeInsets.all(16),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 32.0,
+                                                ),
+                                                child: Text(
+                                                  "View Expences",
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                    color: focusNum.value == "4"
+                                                        ? const Color(
+                                                            MyColors.white,
+                                                          )
+                                                        : const Color(
+                                                            MyColors.grayColor1,
+                                                          ),
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.w500,
                                                   ),
-                                            ),
-                                            elevation: 0,
-                                            color: focusNum.value == "4"
-                                                ? Colors.white
-                                                : Color(0xFFE9E9E9),
-                                            child: focusNum.value == "4"
-                                                ? Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 16.0,
+                                                ),
+                                                child: Card(
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadiusGeometry.circular(
+                                                          55,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/viewexpencered.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
-                                                  )
-                                                : Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
-                                                        ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/viewexpencegray.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
                                                   ),
+                                                  elevation: 0,
+                                                  color: focusNum.value == "4"
+                                                      ? Colors.white
+                                                      : const Color(0xFFE9E9E9),
+                                                  child: focusNum.value == "4"
+                                                      ? Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                10.0,
+                                                              ),
+                                                          child: SvgPicture.asset(
+                                                            "lib/assets/icons/viewexpencered.svg",
+                                                            height: 29,
+                                                            width: 29,
+                                                          ),
+                                                        )
+                                                      : Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                10.0,
+                                                              ),
+                                                          child: SvgPicture.asset(
+                                                            "lib/assets/icons/viewexpencegray.svg",
+                                                            height: 29,
+                                                            width: 29,
+                                                          ),
+                                                        ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                    );
+                                  }),
                                 ),
-                              );
-                            }),
+                              ),
+                            ),
+                          )
+                        : Expanded(
+                            child: Container(
+                              height: MediaQuery.of(context).size.height / 3,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 8.0,
-                          right: 8.0,
-                          top: 10,
-                        ),
-                        child: MouseRegion(
-                          onEnter: (event) {
-                            focusNum.value = "5";
-                          },
-                          onExit: (event) {
-                            focusNum.value = "0";
-                          },
-                          child: GestureDetector(
-                            onTap: () {
-                              Commons.headingText.value = "Monthly Statistics";
-                              widget.onScreenChange(const ProfitLossScreen());
-                            },
-                            child: Obx(() {
-                              return Container(
-                                width: MediaQuery.of(context).size.width / 3,
-                                child: Card(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                    side: BorderSide(
-                                      color: Color(MyColors.grayColor1),
-                                    ),
-                                  ),
-                                  color: focusNum.value == "5"
-                                      ? Color(MyColors.themeColor)
-                                      : Color(MyColors.white),
-                                  elevation: 0,
-                                  child: Container(
-                                    height:
-                                        MediaQuery.of(context).size.height / 3,
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 32.0,
+                    Commons.admin.type == "1"
+                        ? Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8.0,
+                                right: 8.0,
+                                top: 10,
+                              ),
+                              child: MouseRegion(
+                                onEnter: (event) {
+                                  focusNum.value = "5";
+                                },
+                                onExit: (event) {
+                                  focusNum.value = "0";
+                                },
+                                child: GestureDetector(
+                                  onTap: () {
+                                    Commons.headingText.value =
+                                        "Monthly Statistics";
+                                    widget.onScreenChange(
+                                      const ProfitLossScreen(),
+                                    );
+                                  },
+                                  child: Obx(() {
+                                    return SizedBox(
+                                      width:
+                                          MediaQuery.of(context).size.width / 3,
+                                      child: Card(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
                                           ),
-                                          child: Text(
-                                            "Monthly Statistics",
-                                            style: TextStyle(
-                                              color: focusNum.value == "5"
-                                                  ? Color(MyColors.white)
-                                                  : Color(MyColors.grayColor1),
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                          side: const BorderSide(
+                                            color: Color(MyColors.grayColor1),
                                           ),
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 16.0,
-                                          ),
-                                          child: Card(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadiusGeometry.circular(
-                                                    55,
+                                        color: focusNum.value == "5"
+                                            ? const Color(MyColors.themeColor)
+                                            : const Color(MyColors.white),
+                                        elevation: 0,
+                                        child: Container(
+                                          height:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height /
+                                              3,
+                                          padding: const EdgeInsets.all(16),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 32.0,
+                                                ),
+                                                child: Text(
+                                                  "Monthly Statistics",
+                                                  style: TextStyle(
+                                                    fontFamily: 'Poppins',
+                                                    color: focusNum.value == "5"
+                                                        ? const Color(
+                                                            MyColors.white,
+                                                          )
+                                                        : const Color(
+                                                            MyColors.grayColor1,
+                                                          ),
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.w500,
                                                   ),
-                                            ),
-                                            elevation: 0,
-                                            color: focusNum.value == "5"
-                                                ? Colors.white
-                                                : Color(0xFFE9E9E9),
-                                            child: focusNum.value == "5"
-                                                ? Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 16.0,
+                                                ),
+                                                child: Card(
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadiusGeometry.circular(
+                                                          55,
                                                         ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/viewprofilechartred.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
-                                                  )
-                                                : Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          10.0,
-                                                        ),
-                                                    child: SvgPicture.asset(
-                                                      "lib/assets/icons/viewprofilechartgray.svg",
-                                                      height: 29,
-                                                      width: 29,
-                                                    ),
                                                   ),
+                                                  elevation: 0,
+                                                  color: focusNum.value == "5"
+                                                      ? Colors.white
+                                                      : const Color(0xFFE9E9E9),
+                                                  child: focusNum.value == "5"
+                                                      ? Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                10.0,
+                                                              ),
+                                                          child: SvgPicture.asset(
+                                                            "lib/assets/icons/viewprofilechartred.svg",
+                                                            height: 29,
+                                                            width: 29,
+                                                          ),
+                                                        )
+                                                      : Padding(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                10.0,
+                                                              ),
+                                                          child: SvgPicture.asset(
+                                                            "lib/assets/icons/viewprofilechartgray.svg",
+                                                            height: 29,
+                                                            width: 29,
+                                                          ),
+                                                        ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                    );
+                                  }),
                                 ),
-                              );
-                            }),
+                              ),
+                            ),
+                          )
+                        : Expanded(
+                            child: Container(
+                              height: MediaQuery.of(context).size.height / 3,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),

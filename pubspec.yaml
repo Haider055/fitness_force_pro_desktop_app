@@ -12,8 +12,6 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.2.2
   get: ^4.6.6
-  shared_preferences: ^2.2.2
-  shared_preferences_windows: ^2.2.0   # 👈 force desktop plugin inclusion
   calendar_date_picker2: ^1.1.9
   file_picker: ^6.1.1
   google_fonts: ^6.2.0
@@ -28,6 +26,11 @@ dependencies:
   qr_flutter: ^4.1.0
   hive_flutter: ^1.1.0
   audioplayers: ^6.5.1
+  esc_pos_printer_plus: ^0.1.1
+  esc_pos_dart: ^1.2.0
+  printing: ^5.12.0
+  pdf: ^3.10.4
+
   
 flutter_icons:
   android: true
@@ -64,13 +67,29 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: lib/assets/fonts/Poppins-Black.ttf
+        - asset: lib/assets/fonts/Poppins-BlackItalic.ttf
+        - asset: lib/assets/fonts/Poppins-Bold.ttf
+        - asset: lib/assets/fonts/Poppins-BoldItalic.ttf
+        - asset: lib/assets/fonts/Poppins-ExtraBold.ttf        
+        - asset: lib/assets/fonts/Poppins-ExtraBoldItalic.ttf        
+        - asset: lib/assets/fonts/Poppins-ExtraLight.ttf
+        - asset: lib/assets/fonts/Poppins-ExtraLightItalic.ttf
+        - asset: lib/assets/fonts/Poppins-Italic.ttf
+        - asset: lib/assets/fonts/Poppins-Light.ttf
+        - asset: lib/assets/fonts/Poppins-LightItalic.ttf
+        - asset: lib/assets/fonts/Poppins-Medium.ttf
+        - asset: lib/assets/fonts/Poppins-MediumItalic.ttf
+        - asset: lib/assets/fonts/Poppins-Regular.ttf
+        - asset: lib/assets/fonts/Poppins-SemiBold.ttf
+        - asset: lib/assets/fonts/Poppins-SemiBoldItalic.ttf
+        - asset: lib/assets/fonts/Poppins-Thin.ttf
+        - asset: lib/assets/fonts/Poppins-ThinItalic.ttf
 
-  # To add assets to your application, add an assets section, like this:
   assets:
     - lib/assets/images/
     - lib/assets/icons/
