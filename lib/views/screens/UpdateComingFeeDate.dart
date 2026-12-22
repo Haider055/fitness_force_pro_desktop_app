@@ -65,7 +65,6 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),
@@ -107,7 +106,6 @@ class _UpdateComingFeeDateState extends State<UpdateComingFeeDate> {
                           height: 44,
                           child: Card(
                             color: const Color(MyColors.white),
-                            elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadiusGeometry.circular(8),
                               side: const BorderSide(

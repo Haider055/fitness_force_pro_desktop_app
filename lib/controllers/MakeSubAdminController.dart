@@ -11,13 +11,14 @@ class MakeSubAdminController extends GetxController {
   final nameFieldController = TextEditingController().obs;
   final usernameFieldController = TextEditingController().obs;
   final passwordFieldController = TextEditingController().obs;
+  RxString gender = 'Male'.obs;
 
   Future<String> pleaseMakeSubAdmin(BuildContext context) async {
     try {
       String gymId = Commons.subscriber.id;
       final response = await http.get(
         Uri.parse(
-          '${Commons.host}/Test/addAdmin.php?name=${nameFieldController.value.text}&type=0&username=${usernameFieldController.value.text}&password=${passwordFieldController.value.text}&gymId=$gymId',
+          '${Commons.host}/Test/addAdmin.php?name=${nameFieldController.value.text}&type=0&username=${usernameFieldController.value.text}&password=${passwordFieldController.value.text}&gymId=$gymId&gender=${gender.value}',
         ),
         headers: <String, String>{
           'Content-Type': 'application/json; charset=UTF-8',

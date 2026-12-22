@@ -52,6 +52,7 @@ class MarkAttendanceController extends GetxController {
         if (jsonData['message'] == "Your Fee is not PAID") {
           idFieldController.value.text = "";
           showLateFeeDialog(context);
+          return "not paid";
         } else if (jsonData['message'] == "Attendance Already Marked") {
           showAlreadyFeeDialog(context);
           return "Attendance is Already Marked";
@@ -93,7 +94,7 @@ class MarkAttendanceController extends GetxController {
       String gymId = Commons.subscriber.id;
       final response = await http.get(
         Uri.parse(
-          'https://grey-spoonbill-449720.hostingersite.com/Test/getUpComingFeeDate.php?id=$id&gymId=$gymId',
+          '${Commons.host}/Test/getUpComingFeeDate.php?id=$id&gymId=$gymId',
         ),
         headers: <String, String>{
           'Content-Type': 'application/json; charset=UTF-8',

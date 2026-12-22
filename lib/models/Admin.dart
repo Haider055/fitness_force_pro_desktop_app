@@ -15,6 +15,8 @@ class Admin extends HiveObject {
   String? username;
   @HiveField(5)
   String? password;
+  @HiveField(6)
+  String? gender;
 
   Admin();
 
@@ -25,5 +27,6 @@ class Admin extends HiveObject {
     type = json['type'] ?? "";
     username = json['username'] ?? "";
     password = json['password'] ?? "";
+    gender = json['gender'] ?? "";
   }
 }

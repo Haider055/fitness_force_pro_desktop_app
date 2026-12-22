@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
+import 'package:fitness_force_desktop_app/Others/AppTheme.dart';
 
 class TextFormFieldWhiteText extends StatelessWidget {
   final String labelText;
@@ -24,21 +25,27 @@ class TextFormFieldWhiteText extends StatelessWidget {
       ),
       cursorColor: const Color(MyColors.themeBlueColor),
       decoration: InputDecoration(
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.08),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         labelText: labelText,
         labelStyle: const TextStyle(color: Color(MyColors.hintBlueColor)),
         enabledBorder: OutlineInputBorder(
           borderSide: const BorderSide(
             color: Color(MyColors.themeBlueColor),
-            width: 1.5,
+            width: 1.2,
           ),
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: const BorderSide(
             color: Color(MyColors.themeBlueColor),
-            width: 1.5,
+            width: 1.8,
           ),
-          borderRadius: BorderRadius.circular(8.0),
+          borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
         ),
       ),
       validator: (value) {

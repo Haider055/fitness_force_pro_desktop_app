@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:fitness_force_desktop_app/Others/AppTheme.dart';
 import 'package:fitness_force_desktop_app/models/Admin.dart';
 import 'package:fitness_force_desktop_app/models/MonthlyFee.dart';
 import 'package:fitness_force_desktop_app/models/NotificationCount.dart';
@@ -10,6 +13,7 @@ import 'package:hive_flutter/adapters.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  HttpOverrides.global = MyHttpOverrides();
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return Center(
       child: Text(
@@ -40,9 +44,18 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Flutter Input Example',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      title: 'Fitness Force',
+      theme: AppTheme.themeData,
       home: const SplashScreen(),
     );
+  }
+}
+
+class MyHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
   }
 }

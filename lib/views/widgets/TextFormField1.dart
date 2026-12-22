@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:fitness_force_desktop_app/Others/AppTheme.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
@@ -43,7 +44,12 @@ class Textformfield1 extends StatelessWidget {
               ),
               cursorColor: const Color(MyColors.grayUnFocus),
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                filled: true,
+                fillColor: const Color(MyColors.appbackgroundColor),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 floatingLabelBehavior: FloatingLabelBehavior.never,
                 labelStyle: const TextStyle(
                   color: Color.fromARGB(255, 202, 201, 201),
@@ -51,17 +57,17 @@ class Textformfield1 extends StatelessWidget {
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderSide: const BorderSide(
-                    color: Color(MyColors.grayUnFocus),
+                    color: Color(MyColors.borderColor),
                     width: 1,
                   ),
-                  borderRadius: BorderRadius.circular(8.0),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderSide: const BorderSide(
                     color: Color(MyColors.themeColor),
-                    width: 1,
+                    width: 1.4,
                   ),
-                  borderRadius: BorderRadius.circular(8.0),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                 ),
               ),
               validator: (value) {

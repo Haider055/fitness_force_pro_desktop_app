@@ -8,7 +8,9 @@ import 'package:fitness_force_desktop_app/models/Pending.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:fitness_force_desktop_app/models/StudentFee.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
+import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:fitness_force_desktop_app/views/widgets/MyButton.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_viewer/photo_viewer.dart';
@@ -23,6 +25,8 @@ class PendingDueFeeRecords extends StatefulWidget {
 class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
   Future<List<Student>> studentsFuture = Future(() => []);
   List<Pending> studentFeeList = [];
+  List<Pending> filteredList = [];
+  TextEditingController searchController = TextEditingController();
   String selectedMemberId = "";
   String selectedMemberName = "";
   String selectedMemberRecords = "";
@@ -37,6 +41,17 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
 
   bool isLoading = true;
   bool isLoadingItems = false;
+  void filterByName(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        filteredList = List.from(studentFeeList);
+      } else {
+        filteredList = studentFeeList
+            .where((r) => r.name!.toLowerCase().contains(query.toLowerCase()))
+            .toList();
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -52,7 +67,6 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -71,12 +85,78 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // ✅ Add this Row before the header row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Spacer(),
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  right: 22.0,
+                                  top: 8,
+                                ),
+                                child: SizedBox(
+                                  height: 45,
+                                  width: 440,
+                                  child: TextField(
+                                    controller: searchController,
+                                    cursorColor: const Color(MyColors.black),
+                                    style: const TextStyle(
+                                      color: Color(MyColors.black),
+                                      fontSize: 15.0,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    decoration: InputDecoration(
+                                      floatingLabelBehavior:
+                                          FloatingLabelBehavior.never,
+                                      filled: true,
+                                      fillColor: const Color(
+                                        MyColors.lightSilver,
+                                      ),
+                                      hoverColor: const Color(
+                                        MyColors.lightSilver,
+                                      ),
+                                      prefixIcon: Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: SvgPicture.asset(
+                                          "lib/assets/icons/searchIcongray.svg",
+                                          fit: BoxFit.contain,
+                                        ),
+                                      ),
+                                      labelText: "Search by Member Name",
+                                      labelStyle: const TextStyle(
+                                        color: Color(MyColors.midGrayColor),
+                                        fontSize: 15.0,
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: const BorderSide(
+                                          color: Color(MyColors.grayUnFocus),
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          8.0,
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: const BorderSide(
+                                          color: Color(MyColors.grayUnFocus),
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          8.0,
+                                        ),
+                                      ),
+                                    ),
+                                    onChanged: (value) => filterByName(value),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                           Align(
                             alignment: Alignment.topRight,
                             child: Padding(
                               padding: const EdgeInsets.only(right: 18.0),
                               child: Text(
-                                "Records: ${studentFeeList.length}",
+                                "Total Records: ${studentFeeList.length}",
                                 style: const TextStyle(
                                   fontFamily: 'Poppins',
                                   color: Color(MyColors.midGrayColor),
@@ -180,7 +260,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                                         ),
                                       ),
                                     )
-                                  : buildPostsStudentFee(studentFeeList),
+                                  : buildPostsStudentFee(filteredList),
                             ),
                           ),
                         ],
@@ -204,9 +284,9 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
             ),
           )
         : ListView.builder(
-            itemCount: studentFeeList.length,
+            itemCount: list.length,
             itemBuilder: (context, index) {
-              final record = studentFeeList[index];
+              final record = list[index];
               return Container(
                 color: index % 2 == 0
                     ? const Color(MyColors.appbackgroundColor)
@@ -236,21 +316,19 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                               ? SizedBox(
                                   height: 40,
                                   width: 40,
-                                  child: ClipOval(
-                                    child: PhotoViewerImage(
-                                      fit: BoxFit.cover,
-                                      errorWidget: (p0, p1, p2) {
-                                        return const CircleAvatar(
-                                          radius: 16,
-                                          backgroundImage: AssetImage(
-                                            "lib/assets/images/noProfileimage.jpg",
-                                          ),
-                                        );
-                                      },
-                                      borderRadius: 16,
-                                      imageUrl:
-                                          "${Commons.host}/Test/${record.image}",
-                                    ),
+                                  child: PhotoViewerImage(
+                                    fit: BoxFit.cover,
+                                    errorWidget: (p0, p1, p2) {
+                                      return const CircleAvatar(
+                                        radius: 16,
+                                        backgroundImage: AssetImage(
+                                          "lib/assets/images/noProfileimage.jpg",
+                                        ),
+                                      );
+                                    },
+                                    borderRadius: 16,
+                                    imageUrl:
+                                        "${Commons.host}/Test/${record.image}",
                                   ),
                                 )
                               : const CircleAvatar(
@@ -455,6 +533,8 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                               record.regarding!,
                               record.amount!,
                               record.name!,
+                              record.fatherName!,
+                              record.image!,
                               Commons.admin.name!,
                             );
                             getPendingDuesList();
@@ -466,7 +546,6 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            elevation: 0,
                           ),
                           child: const Text(
                             "Delete",
@@ -566,8 +645,10 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                               record.id!,
                               record.studentId!,
                               record.regarding!,
-                              record.amount!,
+                              record.pendingAmount!,
                               record.name!,
+                              record.fatherName!,
+                              record.image!,
                               Commons.admin.name!,
                             );
                             getPendingDuesList();
@@ -579,7 +660,6 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            elevation: 0,
                           ),
                           child: const Text(
                             "Yes",
@@ -606,6 +686,7 @@ class _PendingDueFeeRecordsState extends State<PendingDueFeeRecords> {
     try {
       studentFeeList = await controller.fetchPendingDuesFeeRecords(context);
       studentFeeList = studentFeeList.reversed.toList();
+      filteredList.addAll(studentFeeList);
       if (mounted) {
         setState(() {
           isLoading = false;

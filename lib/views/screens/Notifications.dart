@@ -60,7 +60,6 @@ class _NotificationsState extends State<Notifications> {
               flex: 9,
               child: Card(
                 color: Colors.white,
-                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -108,7 +107,6 @@ class _NotificationsState extends State<Notifications> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      elevation: 0,
                     ),
                     child: const Text(
                       "Clear All",
@@ -189,7 +187,8 @@ class _NotificationsState extends State<Notifications> {
                             "Cancel",
                             style: TextStyle(
                               color: Colors.white,
-fontFamily: 'Poppins',                              fontWeight: FontWeight.w500,
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -229,7 +228,8 @@ fontFamily: 'Poppins',                              fontWeight: FontWeight.w500,
                           child: const Text(
                             "Yes",
                             style: TextStyle(
-fontFamily: 'Poppins',                              color: Colors.white,
+                              fontFamily: 'Poppins',
+                              color: Colors.white,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -273,42 +273,119 @@ fontFamily: 'Poppins',                              color: Colors.white,
               children: [
                 Expanded(
                   flex: 10,
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(width: 10),
-                      SvgPicture.asset(
-                        "lib/assets/icons/bellIconpurple.svg",
-                        width: 40,
-                        height: 40,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              notification.tite!,
-                              textAlign: TextAlign.start,
-                              style: const TextStyle(
-                                color: Color(MyColors.themeColor),
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Poppins',
-                              ),
-                            ),
-                            Text(
-                              notification.message!,
-                              textAlign: TextAlign.start,
-                              maxLines: 2,
-                              style: const TextStyle(
-                                color: Color(MyColors.black),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                fontFamily: 'Poppins',
-                              ),
-                            ),
-                          ],
+                      Padding(
+                        padding: const EdgeInsets.all(5.0),
+                        child: Text(
+                          notification.tite!,
+                          textAlign: TextAlign.start,
+                          style: const TextStyle(
+                            color: Color(MyColors.themeColor),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Poppins',
+                          ),
                         ),
+                      ),
+
+                      Row(
+                        children: [
+                          const SizedBox(width: 10),
+                          SvgPicture.asset(
+                            "lib/assets/icons/bellIconpurple.svg",
+                            width: 40,
+                            height: 40,
+                          ),
+                          const SizedBox(width: 12),
+                          notification.image != null &&
+                                  notification.studentName != null &&
+                                  notification.fatherName != null &&
+                                  notification.image!.isNotEmpty &&
+                                  notification.studentName!.isNotEmpty &&
+                                  notification.fatherName!.isNotEmpty
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    notification.image != null
+                                        ? SizedBox(
+                                            height: 55,
+                                            width: 55,
+                                            child: ClipOval(
+                                              child: PhotoViewerImage(
+                                                fit: BoxFit.cover,
+                                                errorWidget: (p0, p1, p2) {
+                                                  return const CircleAvatar(
+                                                    radius: 16,
+                                                    backgroundImage: AssetImage(
+                                                      "lib/assets/images/noProfileimage.jpg",
+                                                    ),
+                                                  );
+                                                },
+                                                borderRadius: 16,
+                                                imageUrl:
+                                                    "${Commons.host}/Test/${notification.image}",
+                                              ),
+                                            ),
+                                          )
+                                        : const CircleAvatar(
+                                            radius: 24,
+                                            backgroundImage: AssetImage(
+                                              "lib/assets/images/noProfileimage.jpg",
+                                            ),
+                                          ),
+                                    const SizedBox(width: 10),
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          notification.studentName!,
+                                          style: const TextStyle(
+                                            color: Color(MyColors.black),
+                                            fontFamily: 'Poppins',
+                                            fontSize: 15.0,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        Text(
+                                          notification.fatherName!,
+                                          style: const TextStyle(
+                                            fontFamily: 'Poppins',
+                                            fontSize: 13.5,
+                                            color: Color(MyColors.grayColor2),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(width: 12),
+                                  ],
+                                )
+                              : const SizedBox(),
+
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  notification.message!,
+                                  textAlign: TextAlign.start,
+                                  maxLines: 2,
+                                  style: const TextStyle(
+                                    color: Color(MyColors.black),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    fontFamily: 'Poppins',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

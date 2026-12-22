@@ -25,7 +25,6 @@ class _MarkStudentAttendanceState extends State<MarkStudentAttendance> {
       backgroundColor: const Color(MyColors.appbackgroundColor),
       body: Card(
         color: Colors.white,
-        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(10),
         ),

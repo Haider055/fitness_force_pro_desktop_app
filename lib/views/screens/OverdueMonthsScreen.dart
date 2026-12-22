@@ -50,7 +50,6 @@ class _OverdueMonthsScreenState extends State<OverdueMonthsScreen> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),
@@ -295,36 +294,33 @@ class _OverdueMonthsScreenState extends State<OverdueMonthsScreen> {
                       ),
                       Expanded(
                         child: Center(
-                          child: Expanded(
-                            flex: 1,
-                            child: PopupMenuButton<String>(
-                              icon: const Icon(
-                                Icons.more_vert,
-                                color: Colors.black,
-                              ),
-                              onSelected: (value) async {
-                                showDeleteDialog(
-                                  student.localId!,
-                                  student.imageUrl!,
-                                );
-                              },
-                              itemBuilder: (BuildContext context) =>
-                                  <PopupMenuEntry<String>>[
-                                    const PopupMenuItem<String>(
-                                      value: 'delete',
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.delete,
-                                            color: Color(MyColors.themeColor),
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text("Delete"),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                          child: PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black,
                             ),
+                            onSelected: (value) async {
+                              showDeleteDialog(
+                                student.localId!,
+                                student.imageUrl!,
+                              );
+                            },
+                            itemBuilder: (BuildContext context) =>
+                                <PopupMenuEntry<String>>[
+                                  const PopupMenuItem<String>(
+                                    value: 'delete',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.delete,
+                                          color: Color(MyColors.themeColor),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text("Delete"),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                           ),
                         ),
                       ),
@@ -344,10 +340,13 @@ class _OverdueMonthsScreenState extends State<OverdueMonthsScreen> {
       months.clear();
       for (var i = 0; i < studentList.length; i++) {
         if (studentList.elementAt(i).lastFeeDate != null) {
-          int val = await calculateLateMonths(
-            studentList.elementAt(i).lastFeeDate!,
-          );
-          months.add(val);
+          if (studentList[i].lastFeeDate != null &&
+              studentList[i].lastFeeDate!.isNotEmpty) {
+            int val = await calculateLateMonths(
+              studentList.elementAt(i).lastFeeDate!,
+            );
+            months.add(val);
+          }
         }
       }
       if (mounted) {

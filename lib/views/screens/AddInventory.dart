@@ -34,7 +34,6 @@ class _AddInventoryState extends State<AddInventory> {
         child: SizedBox.expand(
           // ⭐ FIX: Replace Expanded with this
           child: Card(
-            elevation: 0,
             color: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadiusGeometry.circular(10),

@@ -1,11 +1,17 @@
 import 'dart:async';
 import 'dart:ffi';
 
+import 'package:fitness_force_desktop_app/Others/AppTheme.dart';
 import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
+import 'package:fitness_force_desktop_app/views/widgets/AppCard.dart';
+import 'package:fitness_force_desktop_app/views/widgets/StatCard.dart';
+import 'package:fitness_force_desktop_app/Others/SubMainScreens/ExtraServicesSubScreen.dart';
 import 'package:fitness_force_desktop_app/Others/SubMainScreens/InventorySubScreen.dart';
 import 'package:fitness_force_desktop_app/Others/SubMainScreens/MemberSubScreen.dart';
 import 'package:fitness_force_desktop_app/models/DashBoardData.dart';
 import 'package:fitness_force_desktop_app/models/NotificationCount.dart';
+import 'package:fitness_force_desktop_app/models/Notify.dart';
+import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:fitness_force_desktop_app/views/screens/ContactUsScreen.dart';
 import 'package:fitness_force_desktop_app/views/screens/SettingsScreen.dart';
 import 'package:fitness_force_desktop_app/views/screens/SubscriptionExpiredScreen.dart';
@@ -33,6 +39,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:photo_viewer/photo_viewer.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class MainScreen extends StatefulWidget {
@@ -112,38 +119,172 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             Expanded(
               flex: 3,
-              child: Card(
-                color: Colors.white,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadiusGeometry.only(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: const BorderRadius.only(
                     topRight: Radius.circular(9),
                     bottomRight: Radius.circular(11),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 14,
+                      offset: const Offset(3, 0),
+                    ),
+                  ],
                 ),
-                child: Stack(
+                child: Column(
                   children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 12.0),
-                        child: SvgPicture.asset(
-                          "lib/assets/icons/main_icon.svg",
-                          fit: BoxFit.contain,
-                          height: 40,
+                    const SizedBox(height: 14),
+                    SvgPicture.asset(
+                      "lib/assets/icons/main_icon.svg",
+                      fit: BoxFit.contain,
+                      height: 40,
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            _navItem(
+                              index: 0,
+                              label: "Overview",
+                              iconBuilder: (selected) => SvgPicture.asset(
+                                selected
+                                    ? "lib/assets/icons/overview_icon.svg"
+                                    : "lib/assets/icons/overiewGray.svg",
+                              ),
+                            ),
+                            _navItem(
+                              index: 1,
+                              label: "Members",
+                              iconBuilder: (selected) => SvgPicture.asset(
+                                selected
+                                    ? "lib/assets/icons/membersWhite.svg"
+                                    : "lib/assets/icons/members_icon.svg",
+                              ),
+                            ),
+                            _navItem(
+                              index: 2,
+                              label: "Fee",
+                              iconBuilder: (selected) => SvgPicture.asset(
+                                selected
+                                    ? "lib/assets/icons/feeIconWhite.svg"
+                                    : "lib/assets/icons/fee_icon.svg",
+                              ),
+                            ),
+                            _navItem(
+                              index: 3,
+                              label: "Attendance",
+                              iconBuilder: (selected) => SvgPicture.asset(
+                                selected
+                                    ? "lib/assets/icons/attendanceIconWhite.svg"
+                                    : "lib/assets/icons/attendance_icon.svg",
+                              ),
+                            ),
+                            if (Commons.admin.type == "1")
+                              _navItem(
+                                index: 4,
+                                label: "Admin & Trainer",
+                                iconBuilder: (selected) => Icon(
+                                  Icons.admin_panel_settings_outlined,
+                                  color: selected
+                                      ? Colors.white
+                                      : Colors.blueGrey,
+                                  size: 22,
+                                ),
+                              ),
+                            _navItem(
+                              index: 5,
+                              label: "Sale and Expence",
+                              iconBuilder: (selected) => selected
+                                  ? Image.asset(
+                                      "lib/assets/icons/expanceIcon.png",
+                                      width: 24,
+                                      height: 24,
+                                    )
+                                  : SvgPicture.asset(
+                                      "lib/assets/icons/expences_icon.svg",
+                                    ),
+                            ),
+                            if (Commons.admin.type == "1")
+                              _navItem(
+                                index: 6,
+                                label: "Inventory",
+                                iconBuilder: (selected) => SvgPicture.asset(
+                                  selected
+                                      ? "lib/assets/icons/inventoryIconwhite.svg"
+                                      : "lib/assets/icons/inventoryIcon.svg",
+                                  width: 26,
+                                  height: 26,
+                                ),
+                              ),
+                            _navItem(
+                              index: 7,
+                              label: "Extra Services",
+                              iconBuilder: (selected) => selected
+                                  ? Image.asset(
+                                      "lib/assets/icons/NotificationWhiteicon.png",
+                                      width: 24,
+                                      height: 24,
+                                    )
+                                  : SvgPicture.asset(
+                                      "lib/assets/icons/bell_icon.svg",
+                                    ),
+                            ),
+                            if (Commons.admin.type == "1")
+                              _navItem(
+                                index: 8,
+                                label: "Notification",
+                                iconBuilder: (selected) => selected
+                                    ? Image.asset(
+                                        "lib/assets/icons/NotificationWhiteicon.png",
+                                        width: 24,
+                                        height: 24,
+                                      )
+                                    : SvgPicture.asset(
+                                        "lib/assets/icons/bell_icon.svg",
+                                      ),
+                              ),
+                            _navItem(
+                              index: 9,
+                              label: "Contact us",
+                              iconBuilder: (selected) => SvgPicture.asset(
+                                "lib/assets/icons/contactus_support.svg",
+                                colorFilter: selected
+                                    ? const ColorFilter.mode(
+                                        Colors.white,
+                                        BlendMode.srcIn,
+                                      )
+                                    : null,
+                              ),
+                            ),
+                            if (Commons.admin.type == "1")
+                              _navItem(
+                                index: 10,
+                                label: "Settings",
+                                iconBuilder: (selected) => Icon(
+                                  Icons.settings,
+                                  size: 22,
+                                  color: selected ? Colors.white : Colors.grey,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 8.0,
-                          right: 8.0,
-                          top: 4.0,
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: 10.0,
+                        right: 10.0,
+                        top: 4.0,
+                        bottom: 14.0,
+                      ),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
                         child: GestureDetector(
                           onTap: () {
                             try {
@@ -153,642 +294,40 @@ class _MainScreenState extends State<MainScreen> {
                               }
                               Get.to(
                                 const AdminLoginScreen(),
-                                transition: Transition
-                                    .rightToLeft, // Left-to-right animation
-                                duration: const Duration(
-                                  milliseconds: 500,
-                                ), // Optional: animation duration
+                                transition: Transition.rightToLeft,
+                                duration: const Duration(milliseconds: 500),
                               );
                             } catch (e) {
                               throw Exception(e);
                             }
                           },
-                          child: Card(
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadiusGeometry.circular(7),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 11,
+                              horizontal: 14,
                             ),
-                            color: const Color(MyColors.white),
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                left: 32,
-                                right: 8.0,
-                                top: 8.0,
-                                bottom: 8.0,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      SvgPicture.asset(
-                                        "lib/assets/icons/logoutIcon.svg",
-                                      ),
-                                      const SizedBox(width: 10),
-                                      const Headingdescription(
-                                        text: "Logout",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: MyColors.themeColor,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                            decoration: BoxDecoration(
+                              color: const Color(MyColors.appbackgroundColor),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                SvgPicture.asset(
+                                  "lib/assets/icons/logoutIcon.svg",
+                                ),
+                                const SizedBox(width: 12),
+                                const Headingdescription(
+                                  text: "Logout",
+                                  centerAlign: false,
+                                  size: 16,
+                                  color: MyColors.themeColor,
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(0);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 0
-                                    ? const Color(MyColors.themeColor)
-                                    : const Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          selectedOption.value == 0
-                                              ? SvgPicture.asset(
-                                                  "lib/assets/icons/overview_icon.svg",
-                                                )
-                                              : SvgPicture.asset(
-                                                  "lib/assets/icons/overiewGray.svg",
-                                                ),
-                                          const SizedBox(width: 10),
-                                          Headingdescription(
-                                            text: "Overview",
-                                            centerAlign: false,
-                                            size: 16,
-                                            color: selectedOption.value == 0
-                                                ? MyColors.white
-                                                : MyColors.black,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(1);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 1
-                                    ? const Color(MyColors.themeColor)
-                                    : const Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      selectedOption.value == 1
-                                          ? SvgPicture.asset(
-                                              "lib/assets/icons/membersWhite.svg",
-                                            )
-                                          : SvgPicture.asset(
-                                              "lib/assets/icons/members_icon.svg",
-                                            ),
-                                      const SizedBox(width: 10),
-                                      Headingdescription(
-                                        text: "Members",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: selectedOption.value == 1
-                                            ? MyColors.white
-                                            : MyColors.black,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(2);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 2
-                                    ? const Color(MyColors.themeColor)
-                                    : const Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      selectedOption.value == 2
-                                          ? SvgPicture.asset(
-                                              "lib/assets/icons/feeIconWhite.svg",
-                                            )
-                                          : SvgPicture.asset(
-                                              "lib/assets/icons/fee_icon.svg",
-                                            ),
-                                      const SizedBox(width: 10),
-                                      Headingdescription(
-                                        text: "Fee",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: selectedOption.value == 2
-                                            ? MyColors.white
-                                            : MyColors.black,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(3);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 3
-                                    ? const Color(MyColors.themeColor)
-                                    : const Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      selectedOption.value == 3
-                                          ? SvgPicture.asset(
-                                              "lib/assets/icons/attendanceIconWhite.svg",
-                                            )
-                                          : SvgPicture.asset(
-                                              "lib/assets/icons/attendance_icon.svg",
-                                            ),
-                                      const SizedBox(width: 10),
-                                      Headingdescription(
-                                        text: "Attendance",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: selectedOption.value == 3
-                                            ? MyColors.white
-                                            : MyColors.black,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Commons.admin.type == "1"
-                            ? Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8.0,
-                                  right: 8.0,
-                                  top: 4.0,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    onOptionClick(4);
-                                  },
-                                  child: Obx(() {
-                                    return Card(
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(7),
-                                      ),
-                                      color: selectedOption.value == 4
-                                          ? const Color(MyColors.themeColor)
-                                          : const Color(
-                                              MyColors.appbackgroundColor,
-                                            ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          left: 32,
-                                          right: 8.0,
-                                          top: 8.0,
-                                          bottom: 8.0,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            selectedOption.value == 4
-                                                ? Icon(
-                                                    Icons
-                                                        .admin_panel_settings_outlined,
-                                                    color: Colors.white,
-                                                    size: 22,
-                                                  )
-                                                : Icon(
-                                                    Icons
-                                                        .admin_panel_settings_outlined,
-                                                    color: Colors.blueGrey,
-                                                    size: 22,
-                                                  ),
-                                            const SizedBox(width: 10),
-                                            Headingdescription(
-                                              text: "Admin",
-                                              centerAlign: false,
-                                              size: 16,
-                                              color: selectedOption.value == 4
-                                                  ? MyColors.white
-                                                  : MyColors.black,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              )
-                            : SizedBox(),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(5);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 5
-                                    ? const Color(MyColors.themeColor)
-                                    : const Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      selectedOption.value == 5
-                                          ? Image.asset(
-                                              "lib/assets/icons/expanceIcon.png",
-                                              width: 24,
-                                              height: 24,
-                                            )
-                                          : SvgPicture.asset(
-                                              "lib/assets/icons/expences_icon.svg",
-                                            ),
-                                      const SizedBox(width: 10),
-                                      Headingdescription(
-                                        text: "Sale and Expence",
-                                        centerAlign: false,
-                                        size: 16,
-                                        color: selectedOption.value == 5
-                                            ? MyColors.white
-                                            : MyColors.black,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Commons.admin.type == "1"
-                            ? Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8.0,
-                                  right: 8.0,
-                                  top: 4.0,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    onOptionClick(6);
-                                  },
-                                  child: Obx(() {
-                                    return Card(
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(7),
-                                      ),
-                                      color: selectedOption.value == 6
-                                          ? const Color(MyColors.themeColor)
-                                          : const Color(
-                                              MyColors.appbackgroundColor,
-                                            ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          left: 32,
-                                          right: 8.0,
-                                          top: 8.0,
-                                          bottom: 8.0,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            selectedOption.value == 6
-                                                ? SvgPicture.asset(
-                                                    "lib/assets/icons/inventoryIconwhite.svg",
-                                                    width: 26,
-                                                    height: 26,
-                                                  )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/inventoryIcon.svg",
-                                                    width: 26,
-                                                    height: 26,
-                                                  ),
-                                            const SizedBox(width: 10),
-                                            Headingdescription(
-                                              text: "Inventory",
-                                              centerAlign: false,
-                                              size: 16,
-                                              color: selectedOption.value == 6
-                                                  ? MyColors.white
-                                                  : MyColors.black,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              )
-                            : SizedBox(),
-                        Commons.admin.type == "1"
-                            ? Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8.0,
-                                  right: 8.0,
-                                  top: 4.0,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    onOptionClick(7);
-                                  },
-                                  child: Obx(() {
-                                    return Card(
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(7),
-                                      ),
-                                      color: selectedOption.value == 7
-                                          ? const Color(MyColors.themeColor)
-                                          : const Color(
-                                              MyColors.appbackgroundColor,
-                                            ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          left: 32,
-                                          right: 8.0,
-                                          top: 8.0,
-                                          bottom: 8.0,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            selectedOption.value == 7
-                                                ? Image.asset(
-                                                    "lib/assets/icons/NotificationWhiteicon.png",
-                                                    width: 24,
-                                                    height: 24,
-                                                  )
-                                                : SvgPicture.asset(
-                                                    "lib/assets/icons/bell_icon.svg",
-                                                  ),
-                                            const SizedBox(width: 10),
-                                            Headingdescription(
-                                              text: "Notification",
-                                              centerAlign: false,
-                                              size: 16,
-                                              color: selectedOption.value == 7
-                                                  ? MyColors.white
-                                                  : MyColors.black,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              )
-                            : SizedBox(),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 8.0,
-                            right: 8.0,
-                            top: 4.0,
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              onOptionClick(8);
-                            },
-                            child: Obx(() {
-                              return Card(
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    7,
-                                  ),
-                                ),
-                                color: selectedOption.value == 8
-                                    ? const Color(MyColors.themeColor)
-                                    : const Color(MyColors.appbackgroundColor),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 32,
-                                    right: 8.0,
-                                    top: 8.0,
-                                    bottom: 8.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          selectedOption.value == 8
-                                              ? SvgPicture.asset(
-                                                  "lib/assets/icons/contactus_support.svg",
-                                                  color: Colors.white,
-                                                )
-                                              : SvgPicture.asset(
-                                                  "lib/assets/icons/contactus_support.svg",
-                                                ),
-                                          const SizedBox(width: 10),
-                                          Headingdescription(
-                                            text: "Contact us",
-                                            centerAlign: false,
-                                            size: 16,
-                                            color: selectedOption.value == 8
-                                                ? MyColors.white
-                                                : MyColors.black,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Commons.admin.type == "1"
-                            ? Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8.0,
-                                  right: 8.0,
-                                  top: 4.0,
-                                ),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    onOptionClick(9);
-                                  },
-                                  child: Obx(() {
-                                    return Card(
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(7),
-                                      ),
-                                      color: selectedOption.value == 9
-                                          ? const Color(MyColors.themeColor)
-                                          : const Color(
-                                              MyColors.appbackgroundColor,
-                                            ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          left: 32,
-                                          right: 8.0,
-                                          top: 8.0,
-                                          bottom: 8.0,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            selectedOption.value == 9
-                                                ? Icon(
-                                                    Icons.settings,
-                                                    size: 22,
-                                                    color: Colors.white,
-                                                  )
-                                                : Icon(
-                                                    Icons.settings,
-                                                    size: 22,
-                                                    color: Colors.grey,
-                                                  ),
-                                            const SizedBox(width: 10),
-                                            Headingdescription(
-                                              text: "Settings",
-                                              centerAlign: false,
-                                              size: 16,
-                                              color: selectedOption.value == 9
-                                                  ? MyColors.white
-                                                  : MyColors.black,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              )
-                            : SizedBox(),
-                      ],
                     ),
                   ],
                 ),
@@ -884,51 +423,47 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                         ],
                       ),
-                      Card(
-                        color: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(12),
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            children: [
-                              NotificatnIconWithBadget(
-                                itemCount: 3,
-                                onPressed: () {
-                                  try {} catch (e) {
-                                    throw Exception(e);
-                                  }
-                                },
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                height: 30,
-                                color: const Color(MyColors.grayColor2),
-                                width: 0.5,
-                              ),
-                              const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 0,
-                                children: [
-                                  HeadingTextW500(
-                                    text: Commons.admin.name ?? "N/A",
-                                    centerAlign: false,
-                                    size: 14,
-                                    color: MyColors.themeColor,
-                                  ),
-                                  Headingdescription(
-                                    text: Commons.admin.username ?? "N/A",
-                                    centerAlign: false,
-                                    size: 12,
-                                    color: MyColors.black,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                        child: Row(
+                          children: [
+                            NotificatnIconWithBadget(
+                              itemCount: 3,
+                              onPressed: () {
+                                try {} catch (e) {
+                                  throw Exception(e);
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              height: 30,
+                              color: const Color(MyColors.grayColor2),
+                              width: 0.5,
+                            ),
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 0,
+                              children: [
+                                HeadingTextW500(
+                                  text: Commons.admin.name ?? "N/A",
+                                  centerAlign: false,
+                                  size: 14,
+                                  color: MyColors.themeColor,
+                                ),
+                                Headingdescription(
+                                  text: Commons.admin.username ?? "N/A",
+                                  centerAlign: false,
+                                  size: 12,
+                                  color: MyColors.black,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -939,60 +474,56 @@ class _MainScreenState extends State<MainScreen> {
           ),
           Expanded(
             flex: 2,
-            child: Card(
-              color: Colors.white,
-              elevation: 0,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(currentWeek.length, (index) {
-                    bool val = false;
-                    if (currentWeek.elementAt(index).day == todayDate) {
-                      val = true;
-                    }
-                    return Padding(
-                      padding: const EdgeInsets.all(2.0),
-                      child: Container(
-                        width: MediaQuery.of(context).size.width / 10.5,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: val
-                              ? const Color(MyColors.themeColor)
-                              : const Color(MyColors.appbackgroundColor),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            HeadingTextW600(
-                              text: getCurrentMonthName(
-                                currentWeek.elementAt(index).month,
-                              ),
-                              centerAlign: true,
-                              size: 22,
-                              color: val ? MyColors.white : MyColors.themeColor,
-                            ),
-                            HeadingTextW700(
-                              text: "${currentWeek.elementAt(index).day}",
-                              centerAlign: true,
-                              size: 28,
-                              color: val ? MyColors.white : MyColors.black,
-                            ),
-                            HeadingTextW600(
-                              text: getCurrentWeekDayName(
-                                currentWeek.elementAt(index).weekday,
-                              ),
-                              centerAlign: true,
-                              size: 20,
-                              color: val ? MyColors.white : MyColors.grayColor2,
-                            ),
-                          ],
-                        ),
+            child: AppCard(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(currentWeek.length, (index) {
+                  bool val = false;
+                  if (currentWeek.elementAt(index).day == todayDate) {
+                    val = true;
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.all(2.0),
+                    child: Container(
+                      width: MediaQuery.of(context).size.width / 10.5,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: val
+                            ? const Color(MyColors.themeColor)
+                            : const Color(MyColors.appbackgroundColor),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                    );
-                  }),
-                ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          HeadingTextW600(
+                            text: getCurrentMonthName(
+                              currentWeek.elementAt(index).month,
+                            ),
+                            centerAlign: true,
+                            size: 22,
+                            color: val ? MyColors.white : MyColors.themeColor,
+                          ),
+                          HeadingTextW700(
+                            text: "${currentWeek.elementAt(index).day}",
+                            centerAlign: true,
+                            size: 28,
+                            color: val ? MyColors.white : MyColors.black,
+                          ),
+                          HeadingTextW600(
+                            text: getCurrentWeekDayName(
+                              currentWeek.elementAt(index).weekday,
+                            ),
+                            centerAlign: true,
+                            size: 20,
+                            color: val ? MyColors.white : MyColors.grayColor2,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
@@ -1002,253 +533,56 @@ class _MainScreenState extends State<MainScreen> {
               padding: const EdgeInsets.all(4.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(4, (index) {
-                  return Expanded(
-                    child: index == 0
-                        ? Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Card(
-                              elevation: 0,
-                              color: Colors.white,
-                              child: Stack(
-                                children: [
-                                  Stack(
-                                    children: [
-                                      Positioned(
-                                        top: 0,
-                                        left: 0,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Row(
-                                            children: [
-                                              SvgPicture.asset(
-                                                "lib/assets/icons/totalPresentIcon.svg",
-                                                height: 30,
-                                                width: 30,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              const HeadingTextW700(
-                                                text: "Today Present",
-                                                centerAlign: false,
-                                                size: 18,
-                                                color: MyColors.black,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Center(
-                                        child: HeadingTextW700(
-                                          text: todayPresent.value,
-                                          centerAlign: false,
-                                          size: 34,
-                                          color: MyColors.black,
-                                        ),
-                                      ),
-                                      const Positioned(
-                                        bottom: 16,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(
-                                          child: HeadingTextW500(
-                                            text: "Marked Attendance",
-                                            centerAlign: false,
-                                            size: 13.5,
-                                            color: MyColors.grayColor2,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        : index == 1
-                        ? Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Card(
-                              elevation: 0,
-                              color: Colors.white,
-                              child: Stack(
-                                children: [
-                                  Stack(
-                                    children: [
-                                      Positioned(
-                                        top: 0,
-                                        left: 0,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Row(
-                                            children: [
-                                              SvgPicture.asset(
-                                                "lib/assets/icons/totalTrainersIcon.svg",
-                                                height: 30,
-                                                width: 30,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              const HeadingTextW700(
-                                                text: "Total Members",
-                                                centerAlign: false,
-                                                size: 18,
-                                                color: MyColors.black,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Center(
-                                        child: HeadingTextW700(
-                                          text: totalMembers.value,
-                                          centerAlign: false,
-                                          size: 34,
-                                          color: MyColors.black,
-                                        ),
-                                      ),
-                                      const Positioned(
-                                        bottom: 16,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(
-                                          child: HeadingTextW500(
-                                            text: "Active Members",
-                                            centerAlign: false,
-                                            size: 13.5,
-                                            color: MyColors.grayColor2,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        : index == 2
-                        ? Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Card(
-                              elevation: 0,
-                              color: Colors.white,
-                              child: Stack(
-                                children: [
-                                  Stack(
-                                    children: [
-                                      Positioned(
-                                        top: 0,
-                                        left: 0,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Row(
-                                            children: [
-                                              SvgPicture.asset(
-                                                "lib/assets/icons/totalTrainersIcon.svg",
-                                                height: 30,
-                                                width: 30,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              const HeadingTextW700(
-                                                text: "New Members",
-                                                centerAlign: false,
-                                                size: 18,
-                                                color: MyColors.black,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Center(
-                                        child: HeadingTextW700(
-                                          text: addedThisMonth.value,
-                                          centerAlign: false,
-                                          size: 34,
-                                          color: MyColors.black,
-                                        ),
-                                      ),
-                                      const Positioned(
-                                        bottom: 16,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(
-                                          child: HeadingTextW500(
-                                            text: " Members Added this Month",
-                                            centerAlign: false,
-                                            size: 13.5,
-                                            color: MyColors.grayColor2,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Card(
-                              elevation: 0,
-                              color: Colors.white,
-                              child: Stack(
-                                children: [
-                                  Stack(
-                                    children: [
-                                      Positioned(
-                                        top: 0,
-                                        left: 0,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Row(
-                                            children: [
-                                              SvgPicture.asset(
-                                                "lib/assets/icons/totalMembersIcon.svg",
-                                                height: 30,
-                                                width: 30,
-                                                fit: BoxFit.contain,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              const HeadingTextW700(
-                                                text: "Total Admins",
-                                                centerAlign: false,
-                                                size: 18,
-                                                color: MyColors.black,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Center(
-                                        child: HeadingTextW700(
-                                          text: totalTrainers.value,
-                                          centerAlign: false,
-                                          size: 34,
-                                          color: MyColors.black,
-                                        ),
-                                      ),
-                                      const Positioned(
-                                        bottom: 16,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(
-                                          child: HeadingTextW500(
-                                            text: "Admins",
-                                            centerAlign: false,
-                                            size: 13.5,
-                                            color: MyColors.grayColor2,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                  );
-                }),
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: StatCard(
+                        iconAsset: "lib/assets/icons/totalPresentIcon.svg",
+                        title: "Today Present",
+                        value: todayPresent.value,
+                        subtitle: "Marked Attendance",
+                        accentColor: MyColors.themeBlueColor,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: StatCard(
+                        iconAsset: "lib/assets/icons/totalTrainersIcon.svg",
+                        title: "Total Members",
+                        value: totalMembers.value,
+                        subtitle: "Active Members",
+                        accentColor: MyColors.themeColor,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: StatCard(
+                        iconAsset: "lib/assets/icons/totalTrainersIcon.svg",
+                        title: "New Members",
+                        value: addedThisMonth.value,
+                        subtitle: "Members Added this Month",
+                        accentColor: MyColors.successColor,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: StatCard(
+                        iconAsset: "lib/assets/icons/totalMembersIcon.svg",
+                        title: "Total Admins",
+                        value: totalTrainers.value,
+                        subtitle: "Admins",
+                        accentColor: MyColors.themeBlueColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1259,9 +593,8 @@ class _MainScreenState extends State<MainScreen> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 4.0, left: 4.0),
-                    child: Card(
-                      elevation: 0,
-                      color: Colors.white,
+                    child: AppCard(
+                      padding: EdgeInsets.zero,
                       child: Stack(
                         children: [
                           Positioned(
@@ -1330,9 +663,8 @@ class _MainScreenState extends State<MainScreen> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 4.0, right: 4.0),
-                    child: Card(
-                      elevation: 0,
-                      color: Colors.white,
+                    child: AppCard(
+                      padding: EdgeInsets.zero,
                       child: Stack(
                         children: [
                           Positioned(
@@ -1493,51 +825,44 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ],
           ),
-          Card(
-            color: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadiusGeometry.circular(12),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                children: [
-                  NotificatnIconWithBadget(
-                    itemCount: 0,
-                    onPressed: () {
-                      try {} catch (e) {
-                        throw Exception(e);
-                      }
-                    },
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    height: 30,
-                    color: const Color(MyColors.grayColor2),
-                    width: 0.5,
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 0,
-                    children: [
-                      HeadingTextW500(
-                        text: Commons.admin.name ?? "N/A",
-                        centerAlign: false,
-                        size: 14,
-                        color: MyColors.themeColor,
-                      ),
-                      Headingdescription(
-                        text: Commons.admin.username ?? "N/A",
-                        centerAlign: false,
-                        size: 12,
-                        color: MyColors.black,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                NotificatnIconWithBadget(
+                  itemCount: 0,
+                  onPressed: () {
+                    try {} catch (e) {
+                      throw Exception(e);
+                    }
+                  },
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  height: 30,
+                  color: const Color(MyColors.grayColor2),
+                  width: 0.5,
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 0,
+                  children: [
+                    HeadingTextW500(
+                      text: Commons.admin.name ?? "N/A",
+                      centerAlign: false,
+                      size: 14,
+                      color: MyColors.themeColor,
+                    ),
+                    Headingdescription(
+                      text: Commons.admin.username ?? "N/A",
+                      centerAlign: false,
+                      size: 12,
+                      color: MyColors.black,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
@@ -1588,6 +913,53 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  Widget _navItem({
+    required int index,
+    required String label,
+    required Widget Function(bool selected) iconBuilder,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => onOptionClick(index),
+          child: Obx(() {
+            final bool selected = selectedOption.value == index;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
+              decoration: BoxDecoration(
+                color: selected
+                    ? const Color(MyColors.themeColor)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: Center(child: iconBuilder(selected)),
+                  ),
+                  const SizedBox(width: 12),
+                  Headingdescription(
+                    text: label,
+                    centerAlign: false,
+                    size: 16,
+                    color: selected ? MyColors.white : MyColors.black,
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
   void onOptionClick(int pos) {
     try {
       if (!isActive.value) {
@@ -1616,12 +988,17 @@ class _MainScreenState extends State<MainScreen> {
           onScreenChange: updateRightSideView,
         );
       } else if (pos == 7) {
+        Commons.headingText.value = "Extra Services";
+        _rightSideView = ExtraServicesSubScreen(
+          onScreenChange: updateRightSideView,
+        );
+      } else if (pos == 8) {
         Commons.headingText.value = "Notification";
         _rightSideView = const Notifications();
-      } else if (pos == 8) {
+      } else if (pos == 9) {
         Commons.headingText.value = "Contact Us";
         _rightSideView = const ContactUsScreen();
-      } else if (pos == 9) {
+      } else if (pos == 10) {
         Commons.headingText.value = "Settings";
         _rightSideView = const SettingsScreen();
       }
@@ -1711,7 +1088,171 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
-  void showNewNotificationDialog(BuildContext context) {
+  void showNewNotificationDialog(BuildContext context) async {
+    Notify? lastNotification = await controller.getLastNotification();
+    if (lastNotification != null) {
+      String id = lastNotification.studentId ?? "0";
+      if (id != null && id != "0") {
+        Student? student = await controller.getStudentById(id);
+        if (student != null) {
+          showNewNotificationDialogWithStudentInfo(
+            context,
+            student,
+            lastNotification,
+          );
+        } else {
+          showNewNotificationDialogSimple(context);
+        }
+      } else {
+        showNewNotificationDialogSimple(context);
+      }
+    } else {
+      showNewNotificationDialogSimple(context);
+    }
+  }
+
+  void showNewNotificationDialogWithStudentInfo(
+    BuildContext context,
+    Student student,
+    Notify notify,
+  ) {
+    print("successs");
+
+    Commons.playBuzzer();
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          backgroundColor: Colors.white,
+          child: SizedBox(
+            width: 400,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    "New Notification",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
+                    ),
+                  ),
+                  Text(
+                    notify.tite!,
+                    style: TextStyle(
+                      fontSize: 18.5,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  student.imageUrl != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: SizedBox(
+                            height: 120,
+                            width: 120,
+                            child: ClipOval(
+                              child: Image.network(
+                                "${Commons.host}/Test/${student.imageUrl!}",
+                                fit: BoxFit.cover,
+                                loadingBuilder:
+                                    (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return const CircleAvatar(
+                                        radius: 16,
+                                        backgroundImage: AssetImage(
+                                          "lib/assets/images/noProfileimage.jpg",
+                                        ),
+                                      );
+                                    },
+                                errorBuilder: (context, error, stackTrace) {
+                                  return const CircleAvatar(
+                                    radius: 16,
+                                    backgroundImage: AssetImage(
+                                      "lib/assets/images/noProfileimage.jpg",
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        )
+                      : const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircleAvatar(
+                            radius: 16,
+                            backgroundImage: AssetImage(
+                              "lib/assets/images/noProfileimage.jpg",
+                            ),
+                          ),
+                        ),
+                  Text(
+                    "ID: ${student.localId!}",
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w500,
+                      fontSize: 18.0,
+                    ),
+                  ),
+                  Text(
+                    student.name!,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w500,
+                      fontSize: 17.0,
+                    ),
+                  ),
+                  Text(
+                    "${student.fatherName!}",
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 14.0,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    "${notify.message}",
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 17.0,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 110,
+                        height: 42,
+                        child: MyButton(
+                          text: "OK",
+                          color: MyColors.themeColor,
+                          textColor: MyColors.white,
+                          onPressed: () => Get.back(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void showNewNotificationDialogSimple(BuildContext context) {
     Commons.playBuzzer();
     showDialog(
       context: context,
@@ -1754,26 +1295,12 @@ class _MainScreenState extends State<MainScreen> {
                     children: [
                       SizedBox(
                         width: 110,
-                        height: 40,
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            Get.back();
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFFE0E0E0)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            backgroundColor: const Color(MyColors.themeColor),
-                          ),
-                          child: const Text(
-                            "OK",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
+                        height: 42,
+                        child: MyButton(
+                          text: "OK",
+                          color: MyColors.themeColor,
+                          textColor: MyColors.white,
+                          onPressed: () => Get.back(),
                         ),
                       ),
                     ],
@@ -1813,14 +1340,24 @@ class _MainScreenState extends State<MainScreen> {
                       color: MyColors.black,
                     ),
                   ),
-                  SizedBox(
-                    height: 300,
-                    width: 300,
-                    child: QrImageView(
-                      data:
-                          "${Commons.host}/Test/markStudentAttendance.php", // your text, URL, or ID
-                      version: QrVersions.auto,
-                      backgroundColor: Colors.white,
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                      border: Border.all(
+                        color: const Color(MyColors.borderColor),
+                      ),
+                    ),
+                    child: SizedBox(
+                      height: 260,
+                      width: 260,
+                      child: QrImageView(
+                        data:
+                            "${Commons.host}/Test/markStudentAttendance.php", // your text, URL, or ID
+                        version: QrVersions.auto,
+                        backgroundColor: Colors.white,
+                      ),
                     ),
                   ),
                 ],

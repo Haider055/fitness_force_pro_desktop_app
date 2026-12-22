@@ -28,7 +28,7 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
   String monthDropdownvalue = 'Month';
   var monthDropDitems = [
     'January',
-    'Febuary',
+    'February',
     'March',
     'April',
     'May',
@@ -111,7 +111,6 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
             child: Padding(
               padding: const EdgeInsets.all(6.0),
               child: Card(
-                elevation: 0,
                 color: Colors.white,
                 child: Column(
                   children: [
@@ -415,7 +414,6 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                     ),
                   ),
                   color: Colors.white,
-                  elevation: 0,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -723,7 +721,6 @@ class _ViewSalesByMonthState extends State<ViewSalesByMonth> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            elevation: 0,
                           ),
                           child: const Text(
                             "Delete",

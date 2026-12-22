@@ -73,18 +73,23 @@ class AddFeeRecordController extends GetxController {
     String date,
     String image,
     String remaining,
+    String trainerId,
+    String trainerName,
+    String trainerFee,
   ) async {
     try {
+      print("trainerId: $trainerId");
       String gymId = Commons.subscriber.id;
       final response = await http.get(
         Uri.parse(
-          '${Commons.host}/Test/addFee.php?id=$id&name=$name&fathername=$fName&month=$month&year=$year&amount=$fee&date=$date&image=$image&remaining=$remaining&takenBy=${takenByFieldController.value.text}&gymId=$gymId',
+          '${Commons.host}/Test/addFee.php?id=$id&name=$name&fathername=$fName&month=$month&year=$year&amount=$fee&date=$date&image=$image&remaining=$remaining&takenBy=${takenByFieldController.value.text}&gymId=$gymId&trainer_id=$trainerId&trainer_name=$trainerName&trainer_fee=$trainerFee',
         ),
         headers: <String, String>{
           'Content-Type': 'application/json; charset=UTF-8',
         },
       );
       Commons.hideProgressDialog();
+      print("📦 Response: ${response.body}");
 
       Map<String, dynamic> jsonData = json.decode(response.body);
 
@@ -103,6 +108,7 @@ class AddFeeRecordController extends GetxController {
         } else if (jsonData['message'] == "Fee Successfully added") {
           showFeeSubmittedDialog(
             context,
+            "Monthly",
             jsonData['fee_id'].toString(),
             id,
             name,
@@ -113,15 +119,15 @@ class AddFeeRecordController extends GetxController {
             date,
             remaining,
           );
-          Future.delayed(const Duration(milliseconds: 200), () {
-            idFieldController.value.text = "";
-            nameFieldController.value.text = "";
-            fatherNameFieldController.value.text = "";
-            feeFieldController.value.text = "";
-            remainingFieldController.value.text = "";
-            monhtFieldController.value.text = "";
-            yearFieldController.value.text = "";
-          });
+          // Future.delayed(const Duration(milliseconds: 200), () {
+          //   idFieldController.value.text = "";
+          //   nameFieldController.value.text = "";
+          //   fatherNameFieldController.value.text = "";
+          //   feeFieldController.value.text = "";
+          //   remainingFieldController.value.text = "";
+          //   monhtFieldController.value.text = "";
+          //   yearFieldController.value.text = "";
+          // });
 
           return "Fee Submitted Successfully";
         } else {
@@ -150,12 +156,118 @@ class AddFeeRecordController extends GetxController {
     }
   }
 
+  Future<String> addServiceFee(
+    BuildContext context,
+    String serviceName, // ✅ added missing comma
+    String studentId, // ✅ renamed from id to studentId for clarity
+    String name,
+    String fName,
+    String fee,
+    String month,
+    String year,
+    String date,
+    String image,
+    String remaining,
+  ) async {
+    try {
+      String gymId = Commons.subscriber.id;
+
+      final uri = Uri.parse('${Commons.host}/Test/addExtraServiceFee.php')
+          .replace(
+            queryParameters: {
+              'gymId': gymId,
+              'student_id': studentId,
+              'name': name,
+              'father_name': fName,
+              'amount': fee,
+              'service_name': serviceName,
+              'recieve_date': date,
+              'month': month,
+              'year': year,
+              'image_url': image,
+              'remaining': remaining,
+              'takenBy': Commons.admin.name ?? '',
+            },
+          );
+
+      final response = await http.get(
+        uri,
+        headers: {'Content-Type': 'application/json; charset=UTF-8'},
+      );
+      Commons.hideProgressDialog();
+
+      print("📦 Response: ${response.body}");
+
+      if (response.body.isEmpty) {
+        Commons.showCommonDialog(
+          context,
+          "Error",
+          "Server returned empty response",
+        );
+        return "failed";
+      }
+
+      Map<String, dynamic> jsonData = json.decode(response.body);
+
+      if (response.statusCode == 200) {
+        if (jsonData['message'] == "Already Paid") {
+          Commons.showCommonDialog(
+            context,
+            "Already Paid",
+            "$serviceName fee has already been paid for $month $year",
+          );
+          return "already_paid";
+        } else if (jsonData['message'] == "Fee Successfully added") {
+          showFeeSubmittedDialog(
+            context,
+            serviceName,
+            jsonData['fee_id'].toString(),
+            studentId,
+            name,
+            fName,
+            fee,
+            month,
+            year,
+            date,
+            remaining,
+          );
+          // Future.delayed(const Duration(milliseconds: 200), () {
+          //   idFieldController.value.text = "";
+          //   nameFieldController.value.text = "";
+          //   fatherNameFieldController.value.text = "";
+          //   feeFieldController.value.text = "";
+          //   remainingFieldController.value.text = "";
+          //   monhtFieldController.value.text = "";
+          //   yearFieldController.value.text = "";
+          // });
+
+          return "Fee Submitted Successfully";
+        } else {
+          Commons.showCommonDialog(
+            context,
+            "Error",
+            jsonData['message'] ?? "Something went wrong",
+          );
+          return "error";
+        }
+      } else {
+        Commons.showCommonDialog(context, "Error", "Server error");
+        return "failed";
+      }
+    } catch (e) {
+      Commons.hideProgressDialog();
+      Commons.showCommonDialog(context, "Error", e.toString());
+      return "failed";
+    }
+  }
+
   Future<bool> pleseUpdateUpcomingFeeDate(BuildContext context) async {
     try {
       String res = "";
+      String gymId = Commons.subscriber.id;
       final response = await http.get(
         Uri.parse(
-          'https://grey-spoonbill-449720.hostingersite.com/Test/updateUpComingFeeDate.php?id=${updateIdFieldController.value.text}&date=${updateDateFieldController.value.text}',
+          '${Commons.host}/Test/updateUpComingFeeDate.php?gymId=$gymId&id=${updateIdFieldController.value.text}&date=${updateDateFieldController.value.text}',
         ),
         headers: <String, String>{
           'Content-Type': 'application/json; charset=UTF-8',
@@ -170,11 +282,10 @@ class AddFeeRecordController extends GetxController {
         // then parse the JSON.
 
         if (jsonData['message'] == "Data Updated successfully") {
-          Get.snackbar(
-            "Date Updated successfully",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.green,
+          Commons.showCommonDialog(
+            context,
+            "Updated",
+            "Coming Fee Date Updated successfully",
           );
           updateIdFieldController.value.text = "";
           updateDateFieldController.value.text = "";
@@ -201,6 +312,7 @@ class AddFeeRecordController extends GetxController {
 
   void showFeeSubmittedDialog(
     BuildContext context,
+    String service,
     String recordId,
     String id,
     String name,
@@ -233,8 +345,8 @@ class AddFeeRecordController extends GetxController {
                     fit: BoxFit.contain,
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    "Fee Submitted",
+                  Text(
+                    "$service Fee Submitted",
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),

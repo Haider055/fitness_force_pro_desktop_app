@@ -43,7 +43,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
         child: Padding(
           padding: const EdgeInsets.all(4.0),
           child: Card(
-            elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadiusGeometry.circular(10),
             ),
@@ -90,7 +89,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                       color: focusNum.value == "1"
                                           ? const Color(MyColors.themeColor)
                                           : const Color(MyColors.white),
-                                      elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
@@ -177,7 +175,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                       color: focusNum.value == "2"
                                           ? const Color(MyColors.themeColor)
                                           : const Color(MyColors.white),
-                                      elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
@@ -262,7 +259,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                       color: focusNum.value == "3"
                                           ? const Color(MyColors.themeColor)
                                           : const Color(MyColors.white),
-                                      elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
@@ -355,7 +351,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                                     MyColors.themeColor,
                                                   )
                                                 : const Color(MyColors.white),
-                                            elevation: 0,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
@@ -454,7 +449,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                                     MyColors.themeColor,
                                                   )
                                                 : const Color(MyColors.white),
-                                            elevation: 0,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
@@ -553,7 +547,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                                     MyColors.themeColor,
                                                   )
                                                 : const Color(MyColors.white),
-                                            elevation: 0,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
@@ -653,7 +646,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                       color: focusNum.value == "6"
                                           ? const Color(MyColors.themeColor)
                                           : const Color(MyColors.white),
-                                      elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceEvenly,
@@ -740,7 +732,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                       color: focusNum.value == "7"
                                           ? const Color(MyColors.themeColor)
                                           : const Color(MyColors.white),
-                                      elevation: 0,
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceEvenly,
@@ -833,7 +824,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                                     MyColors.themeColor,
                                                   )
                                                 : const Color(MyColors.white),
-                                            elevation: 0,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.spaceEvenly,
@@ -932,7 +922,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                                     MyColors.themeColor,
                                                   )
                                                 : const Color(MyColors.white),
-                                            elevation: 0,
                                             child: Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.spaceEvenly,
@@ -1031,7 +1020,6 @@ class _FeeSubScreenState extends State<FeeSubScreen> {
                                                     MyColors.themeColor,
                                                   )
                                                 : const Color(MyColors.white),
-                                            elevation: 0,
                                             child: Row(
                                               children: [
                                                 Expanded(

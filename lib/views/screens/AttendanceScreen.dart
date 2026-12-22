@@ -91,7 +91,6 @@ class _AttendanceState extends State<AttendanceScreen> {
           Padding(
             padding: const EdgeInsets.all(6.0),
             child: Card(
-              elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(10),
               ),
@@ -275,7 +274,6 @@ class _AttendanceState extends State<AttendanceScreen> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              elevation: 0,
                             ),
                             child: const Text(
                               " Show ",
@@ -301,7 +299,6 @@ class _AttendanceState extends State<AttendanceScreen> {
                 height: 40,
                 width: 210,
                 child: Card(
-                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadiusGeometry.circular(6),
                   ),
@@ -321,7 +318,6 @@ class _AttendanceState extends State<AttendanceScreen> {
                 height: 40,
                 width: 210,
                 child: Card(
-                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadiusGeometry.circular(6),
                   ),
@@ -356,7 +352,6 @@ class _AttendanceState extends State<AttendanceScreen> {
                             )
                           : Card(
                               color: const Color(MyColors.white),
-                              elevation: 0.0,
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 12.0),
                                 child: Column(
@@ -475,7 +470,6 @@ class _AttendanceState extends State<AttendanceScreen> {
                                               daysList[index].substring(0, 12),
                                             );
                                             return Card(
-                                              elevation: 0,
                                               color: isPresent
                                                   ? const Color(0xff4DDA4B)
                                                   : const Color(0xFFFF9797),

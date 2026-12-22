@@ -20,12 +20,15 @@ class AddNewStudentController extends GetxController {
   final packageFieldController = TextEditingController().obs;
   final purposeFieldController = TextEditingController().obs;
   final feeFieldController = TextEditingController().obs;
+  final trainerFieldController = TextEditingController(text: "").obs;
+  final trainerFeeFieldController = TextEditingController(text: "0").obs;
   final remainingAmountFieldController = TextEditingController(text: "0").obs;
   final firstTimeFeeFieldController = TextEditingController().obs;
   final totalFeeFieldController = TextEditingController().obs;
   final joiningdateFieldController = TextEditingController(
     text: Commons.getCurrentDate(),
   ).obs;
+  RxString gender = 'Male'.obs;
 
   Future<String> addStudentData(
     Student student,
@@ -66,6 +69,11 @@ class AddNewStudentController extends GetxController {
         'remainingAmount': student.dueFee!,
         'password': pass.substring(7),
         'admin': admin,
+        'trainer_id': student.trainerId!,
+        'trainer_name': student.trainerName!,
+        'trainer_fee': student.trainerFee!,
+        'gender': gender.value,
+        'fingerprint_template': student.fingerprintTemplate ?? '',
       });
 
       // Add image
@@ -99,6 +107,7 @@ class AddNewStudentController extends GetxController {
         waisttFieldController.value.text = "";
         armFieldController.value.text = "";
         packageFieldController.value.text = "";
+        trainerFeeFieldController.value.text = "";
 
         // Future.delayed(const Duration(seconds: 2), () {
         // });
@@ -108,6 +117,8 @@ class AddNewStudentController extends GetxController {
         return "failed";
       }
     } catch (e) {
+      Commons.hideProgressDialog();
+      Commons.showCommonDialog(context, "Error", e.toString());
       throw Exception(e);
     }
   }
@@ -121,50 +132,56 @@ class AddNewStudentController extends GetxController {
 
       String gymId = Commons.subscriber.id;
 
-      // Add text fields
       request.fields.addAll({
-        'id': student.localId!,
+        'id': student.localId ?? '',
         'gymId': gymId,
-        'name': student.name!,
-        'fathername': student.fatherName!,
-        'phone': student.phone!,
-        'cnic': student.cnic!,
-        'weight': student.weight!,
-        'chest': student.chestSize!,
-        'belly': student.bellySize!,
-        'waist': student.waistSize!,
-        'arm': student.armSize!,
-        'age': student.age!,
-        'package': student.package!,
-        'fee': student.fee!,
-        'feeFirstTime': student.admissionFee!,
-        'total': student.total!,
-        'date': student.joiningDate!,
-        'isActive': student.isActive!,
+        'name': student.name ?? '',
+        'fathername': student.fatherName ?? '',
+        'phone': student.phone ?? '',
+        'cnic': student.cnic ?? '',
+        'weight': student.weight ?? '',
+        'chest': student.chestSize ?? '',
+        'belly': student.bellySize ?? '',
+        'waist': student.waistSize ?? '',
+        'arm': student.armSize ?? '',
+        'age': student.age ?? '',
+        'package': student.package ?? '',
+        'fee': student.fee ?? '',
+        'feeFirstTime': student.admissionFee ?? '',
+        'total': student.total ?? '',
+        'date': student.joiningDate ?? '',
+        'isActive': student.isActive ?? '1',
+        'trainer_id': student.trainerId ?? '', // ✅
+        'trainer_name': student.trainerName ?? '', // ✅
+        'trainer_fee': student.trainerFee ?? '0', // ✅
+        'gender': student.gender ?? 'Male', // ✅
+        'fingerprint_template': student.fingerprintTemplate ?? '',
       });
 
-      // Add image file if selected
       if (imageFile != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(
-            'image', // must match $_FILES['image'] in PHP
-            imageFile.path,
-          ),
+          await http.MultipartFile.fromPath('image', imageFile.path),
         );
       }
-      print("noted");
 
-      // Send request
       final response = await request.send();
-      print(response.statusCode);
-
-      // Read and decode response
       Commons.hideProgressDialog();
-      final responseBody = await response.stream.bytesToString();
-      final decoded = jsonDecode(responseBody);
-      print(decoded.toString());
 
-      // Handle server response
+      final responseBody = await response.stream.bytesToString();
+
+      if (responseBody.isEmpty) {
+        Get.snackbar(
+          "Error",
+          "Server returned empty response",
+          colorText: Colors.white,
+          backgroundColor: Colors.red,
+        );
+        return "failed";
+      }
+
+      final decoded = jsonDecode(responseBody);
+      print("📦 Response: $decoded");
+
       if (decoded['status'] == 200) {
         Get.back(result: "update");
         Get.snackbar(
@@ -184,6 +201,7 @@ class AddNewStudentController extends GetxController {
         return "failed";
       }
     } catch (e) {
+      Commons.hideProgressDialog();
       print("❌ Error: $e");
       Get.snackbar(
         "Error",
@@ -191,7 +209,7 @@ class AddNewStudentController extends GetxController {
         colorText: Colors.white,
         backgroundColor: Colors.red,
       );
-      throw Exception(e);
+      return "failed"; // ✅ return instead of throw
     }
   }
 }

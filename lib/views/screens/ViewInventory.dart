@@ -54,7 +54,6 @@ class _ViewInventoryState extends State<ViewInventory> {
             child: Padding(
               padding: const EdgeInsets.all(6.0),
               child: Card(
-                elevation: 0,
                 color: Colors.white,
                 child: Column(
                   children: [
@@ -335,7 +334,6 @@ class _ViewInventoryState extends State<ViewInventory> {
   void showUpdateInventoryDialog(BuildContext context, Inventory item) async {
     var res = await Get.dialog(
       Dialog(
-        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(8),
         ),
@@ -440,7 +438,6 @@ class _ViewInventoryState extends State<ViewInventory> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            elevation: 0,
                           ),
                           child: const Text(
                             "Delete",
@@ -501,7 +498,6 @@ class _UpdateInventoryState extends State<UpdateInventory> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadiusGeometry.circular(12),

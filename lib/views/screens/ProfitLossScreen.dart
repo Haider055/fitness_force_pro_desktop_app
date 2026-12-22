@@ -1,37 +1,21 @@
-import 'dart:ffi';
-
+import 'package:fitness_force_desktop_app/controllers/ExtarServicesController.dart';
 import 'package:fitness_force_desktop_app/controllers/ProductSaleController.dart';
+import 'package:fitness_force_desktop_app/models/AssignedServiceFee.dart';
 import 'package:fitness_force_desktop_app/models/SaleRecord.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW700.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
-import 'package:fitness_force_desktop_app/Others/Commons.dart';
-import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
-import 'package:fitness_force_desktop_app/controllers/CheckFeeRecordsController.dart';
 import 'package:fitness_force_desktop_app/controllers/ExpensesController.dart';
 import 'package:fitness_force_desktop_app/controllers/MonthlyCollectedFeeController.dart';
-import 'package:fitness_force_desktop_app/controllers/ShowPendingFeeController.dart';
 import 'package:fitness_force_desktop_app/models/Expence.dart';
-import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:fitness_force_desktop_app/models/StudentByFeeRecord.dart';
 import 'package:fitness_force_desktop_app/models/StudentFee.dart';
-import 'package:fitness_force_desktop_app/views/screens/AllStudents.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:outline_pie_chart/outline_pie_chart.dart';
-import 'package:pdf/pdf.dart';
-import 'dart:convert';
-import 'package:pie_chart_3d/pie_chart_3d.dart';
-import 'package:photo_viewer/photo_viewer.dart';
 import 'package:intl/intl.dart';
-import 'dart:typed_data';
-import 'package:esc_pos_dart/esc_pos_dart.dart';
-import 'package:resource_portable/resource.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
 class ProfitLossScreen extends StatefulWidget {
   const ProfitLossScreen({super.key});
@@ -48,6 +32,9 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
   final ProductSaleController salesController = Get.put(
     ProductSaleController(),
   );
+  final ExtraServicesController extraServiceController = Get.put(
+    ExtraServicesController(),
+  );
   Future<List<StudentByFeeRecord>> filteredStudents = Future(() => []);
   Future<List<StudentByFeeRecord>> studentsFuture = Future(() => []);
   TextEditingController searchController = TextEditingController();
@@ -55,25 +42,35 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
   List<Expence> expenceRecords = [];
   List<StudentFee> feeRecords = [];
   List<SaleRecord> saleRecords = [];
+  List<AssignedServiceFee> extraServiceFeeRecords = [];
   bool isLoading = false;
   bool isLoadingData = false;
   bool isFirstTime = true;
   String totalExpences = "0";
+  String otherExpences = "0";
+  String commissionExpences = "0";
   String totalCollectedFee = "0";
   String totalCollectedIncome = "0";
+  String totalCollectedExtraFee = "0";
   String profit = "0";
   String sales = "0";
   String salesProfit = "0";
+  int totalCollectedIncomeInt = 0;
   double expencePercentage = 0.0;
+  double extraServicePercentage = 0.0;
   double feePercentage = 0.0;
+  double monthlyFeePercentage = 0.0;
   double profitPercentage = 0.0;
+  double salesProfitPercentage = 0.0;
   double salesPercentage = 0.0;
+  double otherExpencePercentage = 0.0;
+  double trainerCommissionPercentage = 0.0;
   String reportText = "";
 
   String monthDropdownvalue = 'Month';
   var monthDropDitems = [
     'January',
-    'Febuary',
+    'February',
     'March',
     'April',
     'May',
@@ -128,7 +125,6 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),
           ),
@@ -267,6 +263,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       );
                                       return;
                                     }
+
                                     if (mounted) {
                                       setState(() {
                                         totalExpences = "0";
@@ -276,8 +273,11 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                         isLoadingData = true;
                                       });
                                     }
+
                                     reportText =
                                         "Report: $monthDropdownvalue $yearDropDownvalue";
+
+                                    // ── 1. Fetch all data ──
                                     expenceRecords = await controller
                                         .fetchExpenceRecords(
                                           monthDropdownvalue,
@@ -294,7 +294,17 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           yearDropDownvalue,
                                           context,
                                         );
-                                    int totalExpenceInt = 0;
+                                    extraServiceFeeRecords =
+                                        await extraServiceController
+                                            .getExtraServicesFeeByMonth(
+                                              monthDropdownvalue,
+                                              yearDropDownvalue,
+                                            );
+
+                                    // ── 2. Calculate expenses ──
+                                    int otherExpenceInt = 0;
+                                    int comissionExpenceInt = 0;
+
                                     for (
                                       var i = 0;
                                       i < expenceRecords.length;
@@ -302,36 +312,48 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                     ) {
                                       if (expenceRecords.elementAt(i).amount !=
                                           null) {
-                                        totalExpenceInt =
-                                            int.parse(
-                                              expenceRecords
-                                                  .elementAt(i)
-                                                  .amount!,
-                                            ) +
-                                            totalExpenceInt;
+                                        otherExpenceInt += int.parse(
+                                          expenceRecords.elementAt(i).amount!,
+                                        );
                                       }
                                     }
+
+                                    for (
+                                      var i = 0;
+                                      i < feeRecords.length;
+                                      i++
+                                    ) {
+                                      if (feeRecords.elementAt(i).trainerFee !=
+                                          null) {
+                                        comissionExpenceInt += int.parse(
+                                          feeRecords.elementAt(i).trainerFee!,
+                                        );
+                                      }
+                                    }
+
+                                    int totalExpenceInt =
+                                        otherExpenceInt + comissionExpenceInt;
+
+                                    // ── 3. Calculate sales ──
                                     int totalSalesInt = 0;
                                     int totalSalesProfitInt = 0;
+
                                     for (
                                       var i = 0;
                                       i < saleRecords.length;
                                       i++
                                     ) {
-                                      totalSalesInt =
-                                          int.parse(
-                                            saleRecords
-                                                .elementAt(i)
-                                                .sellingPrice!,
-                                          ) +
-                                          totalSalesInt;
-                                      totalSalesProfitInt =
-                                          int.parse(
-                                            saleRecords.elementAt(i).profit!,
-                                          ) +
-                                          totalSalesProfitInt;
+                                      totalSalesInt += int.parse(
+                                        saleRecords.elementAt(i).sellingPrice!,
+                                      );
+                                      totalSalesProfitInt += int.parse(
+                                        saleRecords.elementAt(i).profit!,
+                                      );
                                     }
+
+                                    // ── 4. Calculate monthly fee ──
                                     int totalCollectedFeeInt = 0;
+
                                     for (
                                       var i = 0;
                                       i < feeRecords.length;
@@ -339,85 +361,108 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                     ) {
                                       if (feeRecords.elementAt(i).amount !=
                                           null) {
-                                        totalCollectedFeeInt =
-                                            int.parse(
-                                              feeRecords.elementAt(i).amount!,
-                                            ) +
-                                            totalCollectedFeeInt;
+                                        totalCollectedFeeInt += int.parse(
+                                          feeRecords.elementAt(i).amount!,
+                                        );
                                       }
                                     }
-                                    // add the fee and sales
 
-                                    int profitInt = 0;
-                                    profitInt =
+                                    // ── 5. Calculate extra service fee ──
+                                    int totalCollectedExtraServiceFeeInt = 0;
+
+                                    for (
+                                      var i = 0;
+                                      i < extraServiceFeeRecords.length;
+                                      i++
+                                    ) {
+                                      if (extraServiceFeeRecords
+                                              .elementAt(i)
+                                              .amount !=
+                                          null) {
+                                        totalCollectedExtraServiceFeeInt +=
+                                            int.parse(
+                                              extraServiceFeeRecords
+                                                  .elementAt(i)
+                                                  .amount!,
+                                            );
+                                      }
+                                    }
+
+                                    // ── 6. Calculate totals (ORDER MATTERS) ──
+                                    totalCollectedIncomeInt =
                                         totalCollectedFeeInt +
-                                        totalSalesProfitInt -
-                                        totalExpenceInt;
-                                    totalCollectedFee = totalCollectedFeeInt
-                                        .toString();
-                                    totalCollectedFeeInt =
-                                        totalCollectedFeeInt + totalSalesInt;
-                                    profit = NumberFormat('#,##0').format(
-                                      int.tryParse(
-                                            profitInt.toString() ?? '0',
-                                          ) ??
-                                          "0",
-                                    );
-                                    totalCollectedIncome = NumberFormat('#,##0')
-                                        .format(
-                                          int.tryParse(
-                                                totalCollectedFeeInt
-                                                        .toString() ??
-                                                    '0',
-                                              ) ??
-                                              "0",
-                                        );
-                                    totalExpences = NumberFormat('#,##0')
-                                        .format(
-                                          int.tryParse(
-                                                totalExpenceInt.toString() ??
-                                                    '0',
-                                              ) ??
-                                              "0",
-                                        );
-                                    sales = NumberFormat('#,##0').format(
-                                      int.tryParse(
-                                            totalSalesInt.toString() ?? '0',
-                                          ) ??
-                                          "0",
-                                    );
-                                    salesProfit = NumberFormat('#,##0').format(
-                                      int.tryParse(
-                                            totalSalesProfitInt.toString() ??
-                                                '0',
-                                          ) ??
-                                          "0",
-                                    );
+                                        totalSalesInt +
+                                        totalCollectedExtraServiceFeeInt;
 
+                                    int profitInt =
+                                        (totalCollectedFeeInt +
+                                            totalCollectedExtraServiceFeeInt +
+                                            totalSalesProfitInt) -
+                                        totalExpenceInt;
+
+                                    // ── 7. Calculate all percentages safely ──
+                                    trainerCommissionPercentage = safeDivide(
+                                      comissionExpenceInt,
+                                      totalExpenceInt,
+                                    );
+                                    otherExpencePercentage = safeDivide(
+                                      otherExpenceInt,
+                                      totalExpenceInt,
+                                    );
+                                    salesProfitPercentage = safeDivide(
+                                      totalSalesProfitInt,
+                                      totalSalesInt,
+                                    );
+                                    monthlyFeePercentage = safeDivide(
+                                      totalCollectedFeeInt,
+                                      totalCollectedIncomeInt,
+                                    );
+                                    extraServicePercentage = safeDivide(
+                                      totalCollectedExtraServiceFeeInt,
+                                      totalCollectedIncomeInt,
+                                    );
+                                    profitPercentage = safeDivide(
+                                      profitInt,
+                                      totalCollectedIncomeInt,
+                                    );
+                                    salesPercentage = safeDivide(
+                                      totalSalesInt,
+                                      totalCollectedIncomeInt,
+                                    );
+                                    expencePercentage = safeDivide(
+                                      totalExpenceInt,
+                                      totalCollectedIncomeInt,
+                                    );
                                     feePercentage = 100.0;
-                                    feePercentage = feePercentage
-                                        .round()
-                                        .toDouble();
-                                    profitPercentage =
-                                        (profitInt / (totalCollectedFeeInt)) *
-                                        100;
-                                    profitPercentage = profitPercentage
-                                        .round()
-                                        .toDouble();
-                                    salesPercentage =
-                                        (totalSalesInt /
-                                            (totalCollectedFeeInt)) *
-                                        100;
-                                    salesPercentage = salesPercentage
-                                        .round()
-                                        .toDouble();
-                                    expencePercentage =
-                                        (totalExpenceInt /
-                                            (totalCollectedFeeInt)) *
-                                        100;
-                                    expencePercentage = expencePercentage
-                                        .round()
-                                        .toDouble();
+
+                                    // ── 8. Format all strings last ──
+                                    totalCollectedFee = NumberFormat(
+                                      '#,##0',
+                                    ).format(totalCollectedFeeInt);
+                                    totalCollectedExtraFee = NumberFormat(
+                                      '#,##0',
+                                    ).format(totalCollectedExtraServiceFeeInt);
+                                    totalCollectedIncome = NumberFormat(
+                                      '#,##0',
+                                    ).format(totalCollectedIncomeInt);
+                                    totalExpences = NumberFormat(
+                                      '#,##0',
+                                    ).format(totalExpenceInt);
+                                    otherExpences = NumberFormat(
+                                      '#,##0',
+                                    ).format(otherExpenceInt);
+                                    commissionExpences = NumberFormat(
+                                      '#,##0',
+                                    ).format(comissionExpenceInt);
+                                    sales = NumberFormat(
+                                      '#,##0',
+                                    ).format(totalSalesInt);
+                                    salesProfit = NumberFormat(
+                                      '#,##0',
+                                    ).format(totalSalesProfitInt);
+                                    profit = NumberFormat(
+                                      '#,##0',
+                                    ).format(profitInt);
 
                                     if (mounted) {
                                       setState(() {
@@ -479,7 +524,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                     )
                   : SizedBox(
                       width: MediaQuery.of(context).size.width,
-                      height: MediaQuery.of(context).size.height / 1.6,
+                      height: MediaQuery.of(context).size.height / 1.5,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -555,9 +600,8 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       Column(
                                         children: [
                                           SizedBox(
-                                            width: 150,
+                                            width: 170,
                                             child: Card(
-                                              elevation: 0,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadiusGeometry.circular(
@@ -579,7 +623,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 ),
                                                 child: HeadingTextW600(
                                                   text:
-                                                      "Fee: Rs $totalCollectedFee",
+                                                      "Fee: Rs $totalCollectedFee ($monthlyFeePercentage%)",
                                                   centerAlign: true,
                                                   size: 15,
                                                   color: MyColors.white,
@@ -588,9 +632,50 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                             ),
                                           ),
                                           SizedBox(
-                                            width: 150,
+                                            width: 170,
                                             child: Card(
-                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                17,
+                                                145,
+                                                130,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
+                                                ),
+                                                child: Column(
+                                                  children: [
+                                                    const HeadingTextW600(
+                                                      text: "Extra Fee",
+                                                      centerAlign: true,
+                                                      size: 14,
+                                                      color: MyColors.white,
+                                                    ),
+                                                    HeadingTextW600(
+                                                      text:
+                                                          "Rs $totalCollectedExtraFee ($extraServicePercentage%)",
+                                                      centerAlign: true,
+                                                      size: 15,
+                                                      color: MyColors.white,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: 170,
+                                            child: Card(
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadiusGeometry.circular(
@@ -611,7 +696,8 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   bottom: 5,
                                                 ),
                                                 child: HeadingTextW600(
-                                                  text: "Sales: Rs $sales",
+                                                  text:
+                                                      "Sales: Rs $sales ($salesPercentage%)",
                                                   centerAlign: true,
                                                   size: 14,
                                                   color: MyColors.white,
@@ -620,9 +706,8 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                             ),
                                           ),
                                           SizedBox(
-                                            width: 150,
+                                            width: 170,
                                             child: Card(
-                                              elevation: 0,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadiusGeometry.circular(
@@ -646,8 +731,8 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   text:
                                                       "Rs $totalCollectedIncome",
                                                   centerAlign: true,
-                                                  size: 20,
-                                                  color: MyColors.white,
+                                                  size: 22,
+                                                  color: MyColors.black,
                                                 ),
                                               ),
                                             ),
@@ -660,6 +745,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                               ),
                             ),
                           ),
+
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
@@ -669,7 +755,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                   243,
                                   142,
                                   34,
-                                ).withOpacity(0.3),
+                                ).withOpacity(0.5),
                                 child: Center(
                                   child: Column(
                                     mainAxisAlignment:
@@ -707,12 +793,12 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 ],
                                               ),
                                             ),
-                                            const Center(
+                                            Center(
                                               child: SizedBox(
                                                 width: 120,
                                                 height: 120,
                                                 child: CircularProgressIndicator(
-                                                  value: 1.0,
+                                                  value: salesPercentage / 100,
                                                   strokeWidth: 10,
                                                   color: Colors
                                                       .white, // Progress color
@@ -739,7 +825,6 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           SizedBox(
                                             width: 150,
                                             child: Card(
-                                              elevation: 0,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadiusGeometry.circular(
@@ -760,7 +845,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   bottom: 5,
                                                 ),
                                                 child: HeadingTextW600(
-                                                  text: "Total: Rs $sales",
+                                                  text: "Total \nRs $sales",
                                                   centerAlign: true,
                                                   size: 15,
                                                   color: MyColors.white,
@@ -771,7 +856,6 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           SizedBox(
                                             width: 150,
                                             child: Card(
-                                              elevation: 0,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadiusGeometry.circular(
@@ -793,7 +877,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                 ),
                                                 child: HeadingTextW600(
                                                   text:
-                                                      "Profit: Rs $salesProfit",
+                                                      "Profit: Rs $salesProfit (${salesProfitPercentage.round().toDouble()}%)",
                                                   centerAlign: true,
                                                   size: 15,
                                                   color: MyColors.white,
@@ -813,7 +897,12 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Card(
-                                color: const Color(0xFF3B82F6).withOpacity(0.3),
+                                color: const Color.fromARGB(
+                                  255,
+                                  222,
+                                  63,
+                                  27,
+                                ).withOpacity(0.3),
                                 child: Center(
                                   child: Column(
                                     mainAxisAlignment:
@@ -864,7 +953,14 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   valueColor:
                                                       const AlwaysStoppedAnimation<
                                                         Color
-                                                      >(Color(0xFF3B82F6)),
+                                                      >(
+                                                        Color.fromARGB(
+                                                          255,
+                                                          222,
+                                                          63,
+                                                          27,
+                                                        ),
+                                                      ),
                                                   backgroundColor: Colors.white,
                                                 ),
                                               ),
@@ -872,32 +968,115 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(
-                                        width: 150,
-                                        child: Card(
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadiusGeometry.circular(
-                                                  6,
+                                      Column(
+                                        children: [
+                                          SizedBox(
+                                            width: 150,
+                                            child: Card(
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                222,
+                                                63,
+                                                27,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
                                                 ),
-                                          ),
-                                          color: const Color(0xFF3B82F6),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              left: 12.0,
-                                              right: 12,
-                                              top: 5,
-                                              bottom: 5,
-                                            ),
-                                            child: HeadingTextW600(
-                                              text: "Rs $totalExpences",
-                                              centerAlign: true,
-                                              size: 20,
-                                              color: MyColors.white,
+                                                child: HeadingTextW600(
+                                                  text:
+                                                      "Others Rs $otherExpences (${otherExpencePercentage.round().toDouble()}%)",
+                                                  centerAlign: true,
+                                                  size: 14,
+                                                  color: MyColors.white,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
+                                          SizedBox(
+                                            width: 150,
+                                            child: Card(
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                222,
+                                                63,
+                                                27,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
+                                                ),
+                                                child: Column(
+                                                  children: [
+                                                    HeadingTextW500(
+                                                      text:
+                                                          "Trainer Commissions",
+                                                      centerAlign: true,
+                                                      size: 10.5,
+                                                      color: MyColors.white,
+                                                    ),
+                                                    HeadingTextW600(
+                                                      text:
+                                                          "Rs $commissionExpences (${trainerCommissionPercentage.round().toDouble()}%)",
+                                                      centerAlign: true,
+                                                      size: 15,
+                                                      color: MyColors.white,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: 150,
+                                            child: Card(
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              color: const Color.fromARGB(
+                                                255,
+                                                222,
+                                                63,
+                                                27,
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 12.0,
+                                                  right: 12,
+                                                  top: 5,
+                                                  bottom: 5,
+                                                ),
+                                                child: HeadingTextW600(
+                                                  text: "Rs $totalExpences",
+                                                  centerAlign: true,
+                                                  size: 20,
+                                                  color: MyColors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -909,7 +1088,12 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: Card(
-                                color: const Color(0xFFFFCC00).withOpacity(0.4),
+                                color: const Color.fromARGB(
+                                  255,
+                                  23,
+                                  190,
+                                  46,
+                                ).withOpacity(0.4),
                                 child: Center(
                                   child: Column(
                                     mainAxisAlignment:
@@ -959,7 +1143,14 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                                   valueColor:
                                                       const AlwaysStoppedAnimation<
                                                         Color
-                                                      >(Color(0xFFFFCC00)),
+                                                      >(
+                                                        Color.fromARGB(
+                                                          255,
+                                                          23,
+                                                          190,
+                                                          46,
+                                                        ),
+                                                      ),
                                                   backgroundColor: Colors.white,
                                                 ),
                                               ),
@@ -970,14 +1161,18 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                                       SizedBox(
                                         width: 150,
                                         child: Card(
-                                          elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadiusGeometry.circular(
                                                   6,
                                                 ),
                                           ),
-                                          color: const Color(0xFFFFCC00),
+                                          color: const Color.fromARGB(
+                                            255,
+                                            23,
+                                            190,
+                                            46,
+                                          ),
                                           child: Padding(
                                             padding: const EdgeInsets.only(
                                               left: 12.0,
@@ -1000,127 +1195,130 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                               ),
                             ),
                           ),
-                          Column(
-                            children: [
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(12.0),
-                                  child: PieChartWidget(
-                                    data: [
-                                      PieData(
-                                        percentage: expencePercentage / 100,
-                                        color: const Color(0xFF3B82F6),
-                                      ),
-                                      PieData(
-                                        percentage: profitPercentage / 100,
-                                        color: const Color(0xFFFFCC00),
-                                      ),
-                                      PieData(
-                                        percentage: salesPercentage / 100,
-                                        color: const Color.fromARGB(
-                                          255,
-                                          243,
-                                          142,
-                                          34,
-                                        ),
-                                      ),
-                                    ],
-                                    diameter: 238,
-                                    enableAnimation: true,
-                                    animationDuration: const Duration(
-                                      seconds: 2,
-                                    ),
-                                    strokeWidth: 27,
-                                    gap: 2,
-                                    isRTL: false,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        const Text(
-                                          'Total Monthly \nIncome',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            fontFamily: 'Poppins',
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFF757575),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          'Rs $totalCollectedIncome',
-                                          style: const TextStyle(
-                                            fontSize: 22,
-                                            fontFamily: 'Poppins',
-                                            fontWeight: FontWeight.w900,
-                                            color: Color(0xFF1C1C1E),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      color: const Color(0xFF3B82F6),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const HeadingTextW500(
-                                    text: "Expence",
-                                    centerAlign: false,
-                                    size: 14,
-                                    color: MyColors.black,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      color: const Color.fromARGB(
-                                        255,
-                                        243,
-                                        142,
-                                        34,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const HeadingTextW500(
-                                    text: "Sale",
-                                    centerAlign: false,
-                                    size: 14,
-                                    color: MyColors.black,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      color: const Color(0xFFFFCC00),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const HeadingTextW500(
-                                    text: "Profit",
-                                    centerAlign: false,
-                                    size: 14,
-                                    color: MyColors.black,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                          // Column(
+                          //   children: [
+                          //     Expanded(
+                          //       child: Padding(
+                          //         padding: const EdgeInsets.all(12.0),
+                          //         child: PieChartWidget(
+                          //           data: [
+                          //             PieData(
+                          //               percentage: (expencePercentage / 100)
+                          //                   .clamp(0.0, 1.0),
+                          //               color: const Color(0xFF3B82F6),
+                          //             ),
+                          //             PieData(
+                          //               percentage: (profitPercentage / 100)
+                          //                   .clamp(0.0, 1.0),
+                          //               color: const Color(0xFFFFCC00),
+                          //             ),
+                          //             PieData(
+                          //               percentage: (salesPercentage / 100)
+                          //                   .clamp(0.0, 1.0),
+                          //               color: const Color.fromARGB(
+                          //                 255,
+                          //                 243,
+                          //                 142,
+                          //                 34,
+                          //               ),
+                          //             ),
+                          //           ],
+                          //           diameter: 238,
+                          //           enableAnimation: true,
+                          //           animationDuration: const Duration(
+                          //             seconds: 3,
+                          //           ),
+                          //           strokeWidth: 27,
+                          //           gap: 2,
+                          //           isRTL: false,
+                          //           child: Column(
+                          //             mainAxisSize: MainAxisSize.min,
+                          //             crossAxisAlignment:
+                          //                 CrossAxisAlignment.center,
+                          //             children: [
+                          //               const Text(
+                          //                 'Total Monthly \nIncome',
+                          //                 textAlign: TextAlign.center,
+                          //                 style: TextStyle(
+                          //                   fontFamily: 'Poppins',
+                          //                   fontSize: 22,
+                          //                   fontWeight: FontWeight.bold,
+                          //                   color: Color(0xFF757575),
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(height: 8),
+                          //               Text(
+                          //                 'Rs $totalCollectedIncome',
+                          //                 style: const TextStyle(
+                          //                   fontSize: 22,
+                          //                   fontFamily: 'Poppins',
+                          //                   fontWeight: FontWeight.w900,
+                          //                   color: Color(0xFF1C1C1E),
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //         ),
+                          //       ),
+                          //     ),
+                          //     Row(
+                          //       children: [
+                          //         Container(
+                          //           width: 20,
+                          //           height: 20,
+                          //           decoration: BoxDecoration(
+                          //             borderRadius: BorderRadius.circular(20),
+                          //             color: const Color(0xFF3B82F6),
+                          //           ),
+                          //         ),
+                          //         const SizedBox(width: 6),
+                          //         const HeadingTextW500(
+                          //           text: "Expence",
+                          //           centerAlign: false,
+                          //           size: 14,
+                          //           color: MyColors.black,
+                          //         ),
+                          //         const SizedBox(width: 12),
+                          //         Container(
+                          //           width: 20,
+                          //           height: 20,
+                          //           decoration: BoxDecoration(
+                          //             borderRadius: BorderRadius.circular(20),
+                          //             color: const Color.fromARGB(
+                          //               255,
+                          //               243,
+                          //               142,
+                          //               34,
+                          //             ),
+                          //           ),
+                          //         ),
+                          //         const SizedBox(width: 6),
+                          //         const HeadingTextW500(
+                          //           text: "Sale",
+                          //           centerAlign: false,
+                          //           size: 14,
+                          //           color: MyColors.black,
+                          //         ),
+                          //         const SizedBox(width: 12),
+                          //         Container(
+                          //           width: 20,
+                          //           height: 20,
+                          //           decoration: BoxDecoration(
+                          //             borderRadius: BorderRadius.circular(20),
+                          //             color: const Color(0xFFFFCC00),
+                          //           ),
+                          //         ),
+                          //         const SizedBox(width: 6),
+                          //         const HeadingTextW500(
+                          //           text: "Profit",
+                          //           centerAlign: false,
+                          //           size: 14,
+                          //           color: MyColors.black,
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   ],
+                          // ),
                         ],
                       ),
                     ),
@@ -1415,4 +1613,7 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
       },
     );
   }
+
+  double safeDivide(int numerator, int denominator) =>
+      denominator == 0 ? 0.0 : (numerator / denominator) * 100;
 }

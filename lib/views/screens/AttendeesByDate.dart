@@ -83,7 +83,6 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                 Padding(
                   padding: const EdgeInsets.all(6.0),
                   child: Card(
-                    elevation: 0,
                     color: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadiusGeometry.circular(10),
@@ -178,7 +177,6 @@ class _AttendeesByDateState extends State<AttendeesByDate> {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Card(
-                      elevation: 0,
                       color: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadiusGeometry.circular(10),

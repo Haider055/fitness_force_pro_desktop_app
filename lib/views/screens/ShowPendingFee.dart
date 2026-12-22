@@ -1,3 +1,5 @@
+import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
+import 'package:fitness_force_desktop_app/models/Settings.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:intl/intl.dart';
 
 import 'package:photo_viewer/photo_viewer.dart';
 
@@ -41,7 +44,7 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
   String monthDropdownvalue = 'Month';
   var monthDropDitems = [
     'January',
-    'Febuary',
+    'February',
     'March',
     'April',
     'May',
@@ -119,11 +122,21 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              keepGenderSensitive
+                  ? Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: HeadingTextW500(
+                        text: "Gender Sensitive Mode is Active",
+                        centerAlign: true,
+                        size: 13,
+                        color: MyColors.redColor,
+                      ),
+                    )
+                  : const SizedBox(),
               Row(
                 children: [
                   Padding(
@@ -261,6 +274,9 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                           monthDropdownvalue,
                           yearDropDownvalue,
                         );
+                        for (var i = 0; i < aLLStudents.length; i++) {
+                          aLLStudents.elementAt(i).feeStatus = false;
+                        }
                         if (allRecords.isNotEmpty) {
                           for (var i = 0; i < allRecords.length; i++) {
                             int index = aLLStudents.indexWhere(
@@ -290,6 +306,8 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                         }
                         pendingMembers = "Pending: $pendingNum";
                         paidMembers = "Paid: $paidNum";
+                        filtervalue = "All";
+                        filterStudents("All");
                         if (mounted) {
                           setState(() {
                             isLoadingData = false;
@@ -435,6 +453,69 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                         ],
                       ),
                     ),
+              Padding(
+                padding: EdgeInsets.only(top: 16.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Center(
+                        child: HeadingTextW500(
+                          text: "ID",
+                          centerAlign: true,
+                          size: 14,
+                          color: MyColors.grayColor2,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 3,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 12.0),
+                        child: HeadingTextW500(
+                          text: "Member",
+                          centerAlign: false,
+                          size: 14,
+                          color: MyColors.grayColor2,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Center(
+                        child: HeadingTextW500(
+                          text: "Due Date",
+                          centerAlign: true,
+                          size: 14,
+                          color: MyColors.grayColor2,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Center(
+                        child: HeadingTextW500(
+                          text: "Last Fee Date",
+                          centerAlign: true,
+                          size: 14,
+                          color: MyColors.grayColor2,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Center(
+                        child: HeadingTextW500(
+                          text: "status",
+                          centerAlign: true,
+                          size: 14,
+                          color: MyColors.grayColor2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
               isLoadingData
                   ? const Center(
@@ -449,7 +530,6 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: 5.0),
                           const SizedBox(height: 6.0),
                           Expanded(child: buildPosts(filteredStudents)),
                         ],
@@ -477,27 +557,22 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                     : const Color(MyColors.white),
                 width: double.maxFinite,
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: 20.0,
-                    top: 10,
-                    bottom: 10,
-                  ),
+                  padding: const EdgeInsets.only(top: 10, bottom: 10),
                   child: Row(
                     children: [
                       Expanded(
                         flex: 1,
+                        child: HeadingTextW500(
+                          text: student.localId!,
+                          centerAlign: true,
+                          size: 16,
+                          color: MyColors.black,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 3,
                         child: Row(
                           children: <Widget>[
-                            Text(
-                              student.localId!,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontFamily: 'Poppins',
-                                fontSize: 16.0,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
                             student.imageUrl != null
                                 ? SizedBox(
                                     height: 40,
@@ -553,23 +628,48 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
                           ],
                         ),
                       ),
-                      student.feeStatus!
-                          ? Padding(
-                              padding: const EdgeInsets.only(right: 16.0),
-                              child: SvgPicture.asset(
-                                "lib/assets/images/paidlightgreen.svg",
-                                width: 80,
-                                height: 32,
+                      Expanded(
+                        flex: 2,
+                        child: HeadingTextW500(
+                          text: student.comingFeeDate!,
+                          centerAlign: true,
+                          size: 16,
+                          color: student.feeStatus!
+                              ? MyColors.black
+                              : isBeforeToday(student.comingFeeDate!)
+                              ? MyColors.redColor
+                              : MyColors.black,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: HeadingTextW500(
+                          text: student.lastFeeDate!,
+                          centerAlign: true,
+                          size: 16,
+                          color: MyColors.black,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: student.feeStatus!
+                            ? Padding(
+                                padding: const EdgeInsets.only(right: 16.0),
+                                child: SvgPicture.asset(
+                                  "lib/assets/images/paidlightgreen.svg",
+                                  width: 80,
+                                  height: 32,
+                                ),
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.only(right: 16.0),
+                                child: SvgPicture.asset(
+                                  "lib/assets/images/pendinglightred.svg",
+                                  width: 80,
+                                  height: 32,
+                                ),
                               ),
-                            )
-                          : Padding(
-                              padding: const EdgeInsets.only(right: 16.0),
-                              child: SvgPicture.asset(
-                                "lib/assets/images/pendinglightred.svg",
-                                width: 80,
-                                height: 32,
-                              ),
-                            ),
+                      ),
                     ],
                   ),
                 ),
@@ -578,16 +678,48 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
           );
   }
 
+  bool keepGenderSensitive = false;
+
   void getAllStudents() async {
+    Settings? settings = await Dbfunctions.getSettings();
+    if (settings != null) {
+      keepGenderSensitive = settings.keepGenderSensitive == "1";
+    }
+
     filterList.add("All");
     filterList.add("Paid");
     filterList.add("Pending");
     aLLStudents = await controller.getAllStudentsByFeeRecordsList();
+    if (keepGenderSensitive) {
+      await runGenderQuery();
+    }
     filteredStudents = aLLStudents;
     if (mounted) {
       setState(() {
         isLoading = false;
       });
+    }
+  }
+
+  Future<void> runGenderQuery() async {
+    if (Commons.admin.gender == "Male") {
+      List<StudentByFeeRecord> list = [];
+      for (var i = 0; i < aLLStudents.length; i++) {
+        if (aLLStudents.elementAt(i).gender == 'Male') {
+          list.add(aLLStudents[i]);
+        }
+      }
+      aLLStudents.clear();
+      aLLStudents.addAll(list);
+    } else {
+      List<StudentByFeeRecord> list = [];
+      for (var i = 0; i < aLLStudents.length; i++) {
+        if (aLLStudents.elementAt(i).gender == 'Female') {
+          list.add(aLLStudents[i]);
+        }
+      }
+      aLLStudents.clear();
+      aLLStudents.addAll(list);
     }
   }
 
@@ -854,5 +986,17 @@ class _ShowpendingfeeState extends State<Showpendingfee> {
         );
       },
     );
+  }
+
+  bool isBeforeToday(String dateStr) {
+    final formatter = DateFormat('dd MMM, yyyy');
+
+    DateTime inputDate = formatter.parse(dateStr);
+    DateTime today = DateTime.now();
+
+    // Remove time part from today
+    DateTime todayOnly = DateTime(today.year, today.month, today.day);
+
+    return inputDate.isBefore(todayOnly);
   }
 }

@@ -24,4 +24,13 @@ class MyColors {
 
   static const int lightYellow = 0xFFfaf370;
   static const int calenderGrayColor = 0xFF9B9B9B;
+
+  // Design-system additions
+  static const int surfaceColor = 0xFFFFFFFF;
+  static const int borderColor = 0xFFECECEF;
+  static const int shadowColor = 0x14476EFA;
+  static const int themeColorLight = 0x1AB248B2;
+  static const int themeBlueColorLight = 0x1A476EFA;
+  static const int successColor = 0xFF2ECC71;
+  static const int successColorLight = 0x1A2ECC71;
 }

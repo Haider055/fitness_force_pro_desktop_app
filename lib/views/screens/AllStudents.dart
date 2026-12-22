@@ -1,3 +1,7 @@
+import 'package:fitness_force_desktop_app/Others/AppTheme.dart';
+import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
+import 'package:fitness_force_desktop_app/models/Settings.dart';
+import 'package:fitness_force_desktop_app/views/screens/SettingsScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
@@ -24,6 +28,7 @@ class _AllStudentsState extends State<AllStudents> {
   bool isLoading = true;
   List<Student> aLLStudents = [];
   int totalRecords = 0;
+  bool isGenderSensitive = false;
 
   Future<List<Student>> getListAsFutureList(List<Student> list) async {
     Iterable l = list;
@@ -215,8 +220,13 @@ class _AllStudentsState extends State<AllStudents> {
       key: ValueKey(filteredStudents.length),
       itemBuilder: (context, index) {
         final student = students[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            boxShadow: AppTheme.cardShadow,
+          ),
           child: Stack(
             children: [
               Padding(
@@ -618,21 +628,6 @@ class _AllStudentsState extends State<AllStudents> {
                         ),
                       ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(1.5),
-                      child: Container(
-                        height: 1, // Thickness of the line
-                        color: const Color.fromARGB(
-                          255,
-                          224,
-                          223,
-                          223,
-                        ), // Color of the line
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                        ), // Padding on both sides
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -645,8 +640,21 @@ class _AllStudentsState extends State<AllStudents> {
 
   void getStudentsList() async {
     try {
+      Settings? settings = await Dbfunctions.getSettings();
+      if (settings != null) {
+        if (settings.keepGenderSensitive != null) {
+          isGenderSensitive = settings.keepGenderSensitive == '1'
+              ? true
+              : false;
+        }
+      }
       aLLStudents = await controller.getAllStudentsList();
       aLLStudents = aLLStudents.reversed.toList();
+      if (isGenderSensitive) {
+        if (Commons.admin.gender == "Male") {
+          for (var i = 0; i < aLLStudents.length; i++) {}
+        }
+      }
       if (mounted) {
         setState(() {
           studentsFuture = getListAsFutureList(aLLStudents);

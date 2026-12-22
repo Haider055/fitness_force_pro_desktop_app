@@ -1,10 +1,15 @@
 import 'package:fitness_force_desktop_app/MyColors.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
+import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading1.dart';
 import 'package:fitness_force_desktop_app/Texts/Heading2.dart';
 import 'package:fitness_force_desktop_app/controllers/AllStudentsController.dart';
 import 'package:fitness_force_desktop_app/controllers/CheckFeeRecordsController.dart';
+import 'package:fitness_force_desktop_app/controllers/ExtarServicesController.dart';
+import 'package:fitness_force_desktop_app/models/AssignedServiceFee.dart';
+import 'package:fitness_force_desktop_app/models/ExtraServiceStudent.dart';
 import 'package:fitness_force_desktop_app/models/Pending.dart';
+import 'package:fitness_force_desktop_app/models/Settings.dart';
 import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:fitness_force_desktop_app/models/StudentFee.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
@@ -38,6 +43,9 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
   RxString selectedMemberFather = "".obs;
   String selectedMemberRecords = "";
   RxString selectedMemberImage = "".obs;
+  final ExtraServicesController extraServiceController = Get.put(
+    ExtraServicesController(),
+  );
 
   final CheckFeeRecordsController controller = Get.put(
     CheckFeeRecordsController(),
@@ -50,17 +58,50 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
   List<Student> filteredStudents = [];
   bool showSuggessions = false;
   List<Student> aLLStudents = [];
+  List<AssignedServiceFee> extraServiceFeeRecords = [];
   bool isLoading = true;
   bool isLoadingItems = false;
+  bool keepGenderSensitive = false;
 
   Future<void> getAlltudentsFunc() async {
+    Settings? settings = await Dbfunctions.getSettings();
+    if (settings != null) {
+      keepGenderSensitive = settings.keepGenderSensitive == "1";
+    }
+
     controller.searchController.value.text = "";
     aLLStudents = await allStudentsController.getAllStudentsList();
+    if (keepGenderSensitive) {
+      await runGenderQuery();
+    }
+
     filteredStudents.addAll(aLLStudents);
     if (mounted) {
       setState(() {
         isLoading = false;
       });
+    }
+  }
+
+  Future<void> runGenderQuery() async {
+    if (Commons.admin.gender == "Male") {
+      List<Student> list = [];
+      for (var i = 0; i < aLLStudents.length; i++) {
+        if (aLLStudents.elementAt(i).gender == 'Male') {
+          list.add(aLLStudents[i]);
+        }
+      }
+      aLLStudents.clear();
+      aLLStudents.addAll(list);
+    } else {
+      List<Student> list = [];
+      for (var i = 0; i < aLLStudents.length; i++) {
+        if (aLLStudents.elementAt(i).gender == 'Female') {
+          list.add(aLLStudents[i]);
+        }
+      }
+      aLLStudents.clear();
+      aLLStudents.addAll(list);
     }
   }
 
@@ -70,9 +111,8 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
 
   @override
   void initState() {
-    // it will call when frontend view is ready and shown
     super.initState();
-    getAlltudentsFunc(); //check if has need to call
+    getAlltudentsFunc();
   }
 
   void filterStudents(String query) {
@@ -113,7 +153,6 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -255,7 +294,6 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
 
                     const SizedBox(height: 10),
 
-                    // 💰 Fee Records
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.all(9.0),
@@ -279,13 +317,284 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                   ),
                                 ),
                               )
-                            : buildPostsStudentFee(studentFeeList),
+                            : SingleChildScrollView(
+                                // 👈 wrap both lists
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // ── Section 1 ──
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.0,
+                                        horizontal: 4,
+                                      ),
+                                      child: Text(
+                                        "Monthly Fee",
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                    buildPostsStudentFee(studentFeeList),
+
+                                    const SizedBox(height: 20),
+
+                                    // ── Section 2 ──
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.0,
+                                        horizontal: 4,
+                                      ),
+                                      child: Text(
+                                        "Others Fee",
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                    buildExtraServicesFeeList(
+                                      extraServiceFeeRecords,
+                                    ),
+                                  ],
+                                ),
+                              ),
                       ),
                     ),
                   ],
                 ),
         ),
       ),
+    );
+  }
+
+  Widget buildExtraServicesFeeList(List<AssignedServiceFee> list) {
+    if (list.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(8.0),
+        child: Text(
+          "No extra service records found",
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            color: Colors.black45,
+            fontSize: 14,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: list.length,
+      itemBuilder: (context, index) {
+        final record = list[index];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3.0),
+          child: Card(
+            color: index % 2 == 0
+                ? const Color(MyColors.appbackgroundColor)
+                : const Color(MyColors.white),
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Row(
+                      children: [
+                        Text(
+                          "${record.month ?? "Service"} ",
+                          style: const TextStyle(
+                            //    to match your model
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Text(
+                          "${record.year ?? "Service"}",
+                          style: const TextStyle(
+                            //    to match your model
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Row(
+                      children: [
+                        Text(
+                          "Service: ",
+                          style: const TextStyle(
+                            //    to match your model
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Text(
+                          "${record.serviceName ?? "Service"}",
+                          style: const TextStyle(
+                            //    to match your model
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Row(
+                      children: [
+                        const Text(
+                          "Amount: ",
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Text(
+                          "Rs ${record.amount ?? "0"}", // 👈 adjust to your model
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Row(
+                      children: [
+                        const Text(
+                          "Date: ",
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Text(
+                          record.receiveDate ?? "",
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Center(
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(
+                            "lib/assets/icons/paidpurplebox.svg",
+                            width: 100,
+                            height: 29,
+                          ),
+                          PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black,
+                            ),
+                            onSelected: (value) async {
+                              List<Pending> pendingslist = await controller
+                                  .getPendingofFeeRecord(record.id!, context);
+                              String pending = "0";
+                              if (pendingslist.isNotEmpty) {
+                                if (pendingslist.length > 1) {
+                                  for (
+                                    int i = 0;
+                                    i < pendingslist.length;
+                                    i++
+                                  ) {
+                                    if (pendingslist.elementAt(i).regarding !=
+                                        null) {
+                                      if (pendingslist.elementAt(i).regarding !=
+                                              'Monthly Fee Pending' &&
+                                          pendingslist.elementAt(i).regarding !=
+                                              "Admission Fee Pending") {
+                                        pending = int.parse(
+                                          pendingslist
+                                              .elementAt(i)
+                                              .pendingAmount!,
+                                        ).toString();
+                                        break;
+                                      }
+                                    }
+                                  }
+                                } else {
+                                  pending = pendingslist
+                                      .elementAt(0)
+                                      .pendingAmount!;
+                                }
+                              }
+                              showFeeSubmittedDialog(
+                                context,
+                                record.id!,
+                                record.studentId!,
+                                record.name!,
+                                record.fatherName!,
+                                record.amount!,
+                                record.month!,
+                                record.year!,
+                                record.receiveDate!,
+                                record.receiveDate!,
+                                pending,
+                              );
+                            },
+                            itemBuilder: (BuildContext context) =>
+                                <PopupMenuEntry<String>>[
+                                  const PopupMenuItem<String>(
+                                    value: 'print',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.print,
+                                          color: Color(MyColors.themeColor),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text("View Slip"),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -304,7 +613,6 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: Card(
-                elevation: 0,
                 color: const Color(MyColors.appbackgroundColor),
                 child: Padding(
                   padding: const EdgeInsets.all(5.0),
@@ -398,6 +706,12 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                                         student.name!,
                                         context,
                                       );
+                                  extraServiceFeeRecords =
+                                      await extraServiceController
+                                          .getMemberExtraServicesFeeRecords(
+                                            student.localId!,
+                                          );
+
                                   isLoadingItems = false;
                                   if (mounted) {
                                     setState(() {
@@ -461,6 +775,8 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
     studentFeeList = studentFeeList.reversed.toList();
     return ListView.builder(
       itemCount: studentFeeList.length,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       key: ValueKey(studentFeeList.length),
       itemBuilder: (context, index) {
         final student = studentFeeList[index];
@@ -470,7 +786,6 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
             color: index % 2 == 0
                 ? const Color(MyColors.appbackgroundColor)
                 : const Color(MyColors.white),
-            elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(12.0),
               child: Row(
@@ -521,7 +836,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text(
-                            "Amount Recieved: ",
+                            "Amount: ",
                             style: TextStyle(
                               color: Colors.black,
                               fontFamily: 'Poppins',
@@ -553,7 +868,7 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Text(
-                            "Submitted at: ",
+                            "date: ",
                             style: TextStyle(
                               color: Colors.black,
                               fontFamily: 'Poppins',
@@ -620,58 +935,74 @@ class _CheckFeeRecordsState extends State<CheckFeeRecords> {
                             width: 100,
                             height: 29,
                           ),
-                          Commons.admin.type! == "1"
-                              ? PopupMenuButton<String>(
-                                  icon: const Icon(
-                                    Icons.more_vert,
-                                    color: Colors.black,
-                                  ),
-                                  onSelected: (value) async {
-                                    List<Pending> pendingslist =
-                                        await controller.getPendingofFeeRecord(
-                                          student.id!,
-                                          context,
-                                        );
-                                    String pending = "0";
-                                    if (pendingslist.isNotEmpty) {
-                                      pending = pendingslist
-                                          .elementAt(0)
-                                          .pendingAmount!;
+                          PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert,
+                              color: Colors.black,
+                            ),
+                            onSelected: (value) async {
+                              List<Pending> pendingslist = await controller
+                                  .getPendingofFeeRecord(student.id!, context);
+                              String pending = "0";
+                              if (pendingslist.isNotEmpty) {
+                                if (pendingslist.length > 1) {
+                                  for (
+                                    int i = 0;
+                                    i < pendingslist.length;
+                                    i++
+                                  ) {
+                                    if (pendingslist.elementAt(i).regarding !=
+                                        null) {
+                                      if (pendingslist.elementAt(i).regarding ==
+                                              'Monthly Fee Pending' ||
+                                          pendingslist.elementAt(i).regarding ==
+                                              "Admission Fee Pending") {
+                                        pending = int.parse(
+                                          pendingslist
+                                              .elementAt(i)
+                                              .pendingAmount!,
+                                        ).toString();
+                                        break;
+                                      }
                                     }
-                                    showFeeSubmittedDialog(
-                                      context,
-                                      student.id!,
-                                      student.studentId!,
-                                      student.name!,
-                                      student.fatherName!,
-                                      student.amount!,
-                                      student.month!,
-                                      student.year!,
-                                      student.recieveDate!,
-                                      student.recievedBy!,
-                                      pending,
-                                    );
-                                  },
-                                  itemBuilder: (BuildContext context) =>
-                                      <PopupMenuEntry<String>>[
-                                        const PopupMenuItem<String>(
-                                          value: 'print',
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.print,
-                                                color: Color(
-                                                  MyColors.themeColor,
-                                                ),
-                                              ),
-                                              SizedBox(width: 8),
-                                              Text("View Slip"),
-                                            ],
-                                          ),
+                                  }
+                                } else {
+                                  pending = pendingslist
+                                      .elementAt(0)
+                                      .pendingAmount!;
+                                }
+                              } else {}
+                              showFeeSubmittedDialog(
+                                context,
+                                student.id!,
+                                student.studentId!,
+                                student.name!,
+                                student.fatherName!,
+                                student.amount!,
+                                student.month!,
+                                student.year!,
+                                student.recieveDate!,
+                                student.recievedBy!,
+                                pending,
+                              );
+                            },
+                            itemBuilder: (BuildContext context) =>
+                                <PopupMenuEntry<String>>[
+                                  const PopupMenuItem<String>(
+                                    value: 'print',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.print,
+                                          color: Color(MyColors.themeColor),
                                         ),
+                                        SizedBox(width: 8),
+                                        Text("View Slip"),
                                       ],
-                                )
-                              : SizedBox(),
+                                    ),
+                                  ),
+                                ],
+                          ),
                         ],
                       ),
                     ),

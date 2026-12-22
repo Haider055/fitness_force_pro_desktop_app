@@ -24,7 +24,6 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -59,6 +58,69 @@ class _MakeSubAdminState extends State<MakeSubAdmin> {
                     fieldController: controller.passwordFieldController(),
                   ),
                 ),
+                // Add this widget where you want the gender field
+                Obx(
+                  () => SizedBox(
+                    width: 500,
+                    child: Row(
+                      children: [
+                        const Text(
+                          "Gender:",
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: controller.gender.value == 'Male',
+                              activeColor: const Color(MyColors.themeColor),
+                              onChanged: (val) {
+                                if (val == true)
+                                  controller.gender.value = 'Male';
+                              },
+                            ),
+                            const Text(
+                              "Male",
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(width: 20),
+
+                        // Female
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: controller.gender.value == 'Female',
+                              activeColor: const Color(MyColors.themeColor),
+                              onChanged: (val) {
+                                if (val == true)
+                                  controller.gender.value = 'Female';
+                              },
+                            ),
+                            const Text(
+                              "Female",
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 24.0),
                 ElevatedButton(
                   onPressed: () {

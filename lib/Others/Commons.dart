@@ -37,9 +37,8 @@ class Commons {
     String date = "";
     try {
       DateTime dateToday = DateTime.now();
-      date = dateToday.toString().substring(0, 10);
       date = DateFormat("dd MMM, yyyy").format(dateToday);
-      date ??= "";
+      return date;
     } catch (e) {
       e.toString();
     }

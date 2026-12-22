@@ -25,6 +25,11 @@ class Student {
   String? comingFeeDate;
   String? password;
   String? isActive;
+  String? trainerName;
+  String? trainerFee;
+  String? trainerId;
+  String? gender;
+  String? fingerprintTemplate;
 
   Student({
     this.id,
@@ -53,6 +58,11 @@ class Student {
     this.comingFeeDate,
     this.password,
     this.isActive,
+    this.trainerName,
+    this.trainerFee,
+    this.trainerId,
+    this.gender,
+    this.fingerprintTemplate,
   });
 
   factory Student.fromJson(Map<String, dynamic> json) {
@@ -83,6 +93,11 @@ class Student {
       comingFeeDate: json['coming_fee_date'] ?? '',
       password: json['password'] ?? '',
       isActive: json['isActive'] ?? '',
+      trainerName: json['trainer_name'] ?? '',
+      trainerFee: json['trainer_fee'] ?? '',
+      trainerId: json['trainer_id'] ?? 'none',
+      gender: json['gender'] ?? '',
+      fingerprintTemplate: json['fingerprint_template'] ?? '',
     );
   }
 
@@ -105,6 +120,7 @@ class Student {
       'package': package,
       'purpose': purpose,
       'fee': fee,
+      'last_fee_date': lastFeeDate,
       'admission_fee': admissionFee,
       'total': total,
       'due_fee': dueFee,
@@ -113,6 +129,11 @@ class Student {
       'coming_fee_date': comingFeeDate,
       'password': password,
       'isActive': isActive,
+      'trainer_name': password,
+      'trainer_fee': isActive,
+      'trainer_id': trainerId,
+      'gender': gender,
+      'fingerprint_template': fingerprintTemplate,
     };
   }
 }

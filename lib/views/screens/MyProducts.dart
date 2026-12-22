@@ -92,7 +92,6 @@ class _MyProductsState extends State<MyProducts> {
       padding: const EdgeInsets.only(left: 17.0, right: 17.0, top: 5.0),
       child: Card(
         color: const Color(MyColors.appbackgroundColor),
-        elevation: 0,
         shape: const RoundedRectangleBorder(
           side: BorderSide(color: Color(MyColors.midGrayColor), width: 0.5),
           borderRadius: BorderRadius.all(Radius.circular(12)),

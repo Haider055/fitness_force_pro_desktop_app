@@ -111,7 +111,7 @@ class Dbfunctions {
   // settings
 
   static Future<Box<Settings>> _openBox() async {
-    return Hive.box<Settings>('settings');;
+    return Hive.box<Settings>('settings');
   }
 
   /// Insert or update settings at position 0 / id 0

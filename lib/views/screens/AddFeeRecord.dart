@@ -2,8 +2,12 @@ import 'dart:math';
 
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
+import 'package:fitness_force_desktop_app/Others/DBFunctions.dart';
+import 'package:fitness_force_desktop_app/controllers/AssignServiceController.dart';
 import 'package:fitness_force_desktop_app/controllers/CheckFeeRecordsController.dart';
+import 'package:fitness_force_desktop_app/models/ExtraServiceStudent.dart';
 import 'package:fitness_force_desktop_app/models/Pending.dart';
+import 'package:fitness_force_desktop_app/models/Settings.dart';
 import 'package:fitness_force_desktop_app/views/screens/CheckFeeRecords.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW500.dart';
 import 'package:fitness_force_desktop_app/views/widgets/HeadingTextW600.dart';
@@ -22,7 +26,6 @@ import 'package:http/http.dart' as http;
 import 'package:photo_viewer/photo_viewer.dart';
 import 'dart:convert';
 
-
 class AddFeeRecord extends StatefulWidget {
   const AddFeeRecord({super.key});
 
@@ -37,17 +40,29 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
   final AllStudentsController allStudentsController = Get.put(
     AllStudentsController(),
   );
+
   List<Student> filteredStudents = [];
   bool showSuggessions = false;
   List<Student> aLLStudents = [];
   final _formKey = GlobalKey<FormState>();
   bool isLoading = true;
   String selectedStudentImage = "";
+  List<dynamic> feeTypesList = [];
+  List<String> feeTypesNams = [];
+  List<int> feeTypesFocus = [];
+  AssignServiceController assignServiceController = Get.put(
+    AssignServiceController(),
+  );
+  List<ExtraServiceStudent> extraServicesRecords = [];
+  Student? selectedStudent;
+  ExtraServiceStudent? extraServiceStudent;
+  bool checkExtraServicesWhenAddFee = false;
+  bool keepGenderSensitive = false;
 
   String monthDropdownvalue = 'Month';
   var monthDropDitems = [
     'January',
-    'Febuary',
+    'February',
     'March',
     'April',
     'May',
@@ -91,7 +106,16 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
   ];
 
   Future<void> getAlltudentsFunc() async {
+    Settings? settings = await Dbfunctions.getSettings();
+    if (settings != null) {
+      checkExtraServicesWhenAddFee =
+          settings.checkExtraServicesWhenAddFee == "1";
+      keepGenderSensitive = settings.keepGenderSensitive == "1";
+    }
     aLLStudents = await allStudentsController.getAllStudentsList();
+    if (keepGenderSensitive) {
+      await runGenderQuery();
+    }
     filteredStudents.addAll(aLLStudents);
     if (mounted) {
       setState(() {
@@ -117,13 +141,34 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
     getAlltudentsFunc(); //check if has need to call
   }
 
+  Future<void> runGenderQuery() async {
+    if (Commons.admin.gender == "Male") {
+      List<Student> list = [];
+      for (var i = 0; i < aLLStudents.length; i++) {
+        if (aLLStudents.elementAt(i).gender == 'Male') {
+          list.add(aLLStudents[i]);
+        }
+      }
+      aLLStudents.clear();
+      aLLStudents.addAll(list);
+    } else {
+      List<Student> list = [];
+      for (var i = 0; i < aLLStudents.length; i++) {
+        if (aLLStudents.elementAt(i).gender == 'Female') {
+          list.add(aLLStudents[i]);
+        }
+      }
+      aLLStudents.clear();
+      aLLStudents.addAll(list);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(6),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),
@@ -161,6 +206,113 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                       key: _formKey,
                                       child: Column(
                                         children: [
+                                          feeTypesNams.isNotEmpty
+                                              ? SizedBox(
+                                                  height: 50,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          4.0,
+                                                        ),
+                                                    child: ListView.builder(
+                                                      scrollDirection:
+                                                          Axis.horizontal,
+                                                      itemCount:
+                                                          feeTypesNams.length,
+                                                      key: ValueKey(
+                                                        filteredStudents.length,
+                                                      ),
+                                                      itemBuilder: (context, index) {
+                                                        final name =
+                                                            feeTypesNams
+                                                                .elementAt(
+                                                                  index,
+                                                                );
+                                                        final key = feeTypesNams
+                                                            .elementAt(index);
+                                                        return GestureDetector(
+                                                          onTap: () {
+                                                            for (
+                                                              var i = 0;
+                                                              i <
+                                                                  feeTypesFocus
+                                                                      .length;
+                                                              i++
+                                                            ) {
+                                                              feeTypesFocus[i] =
+                                                                  0;
+                                                            }
+                                                            feeTypesFocus[index] =
+                                                                1;
+                                                            if (index == 0) {
+                                                              extraServiceStudent =
+                                                                  null;
+                                                              selectedStudent =
+                                                                  feeTypesList
+                                                                      .elementAt(
+                                                                        0,
+                                                                      );
+                                                              controller
+                                                                      .feeFieldController()
+                                                                      .text =
+                                                                  selectedStudent!
+                                                                      .fee!;
+                                                            } else {
+                                                              selectedStudent =
+                                                                  null;
+                                                              extraServiceStudent =
+                                                                  feeTypesList
+                                                                      .elementAt(
+                                                                        index,
+                                                                      );
+                                                              controller
+                                                                      .feeFieldController()
+                                                                      .text =
+                                                                  extraServiceStudent!
+                                                                      .fee!;
+                                                            }
+                                                            setState(() {});
+                                                          },
+                                                          child: Card(
+                                                            color: Color(
+                                                              feeTypesFocus.elementAt(
+                                                                        index,
+                                                                      ) ==
+                                                                      1
+                                                                  ? MyColors
+                                                                        .themeBlueColor10Transparent
+                                                                  : MyColors
+                                                                        .appbackgroundColor,
+                                                            ),
+                                                            child: Padding(
+                                                              padding:
+                                                                  const EdgeInsets.all(
+                                                                    6.0,
+                                                                  ),
+                                                              child: HeadingTextW500(
+                                                                text: name,
+                                                                centerAlign:
+                                                                    true,
+                                                                size: 15,
+                                                                color:
+                                                                    feeTypesFocus.elementAt(
+                                                                          index,
+                                                                        ) ==
+                                                                        1
+                                                                    ? MyColors
+                                                                          .white
+                                                                    : MyColors
+                                                                          .black,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    ),
+                                                  ),
+                                                )
+                                              : const SizedBox(),
+
                                           SizedBox(
                                             width: MediaQuery.of(
                                               context,
@@ -281,201 +433,6 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                           Row(
                                             children: [
                                               const SizedBox(width: 20.0),
-                                              // Expanded(
-                                              //   child: Row(
-                                              //     children: [
-                                              //       SizedBox(
-                                              //         height: 50.0,
-                                              //         width: 150.0,
-                                              //         child: DropdownButtonFormField<String>(
-                                              //           value:
-                                              //               monthDropdownvalue,
-                                              //           decoration: const InputDecoration(
-                                              //             labelText:
-                                              //                 "", // Optional label
-                                              //             labelStyle: TextStyle(
-                                              //               color: Color(
-                                              //                 MyColors
-                                              //                     .themeBlueColor,
-                                              //               ),
-                                              //               fontSize: 14,
-                                              //             ),
-                                              //             enabledBorder: OutlineInputBorder(
-                                              //               borderRadius:
-                                              //                   BorderRadius.all(
-                                              //                     Radius.circular(
-                                              //                       10,
-                                              //                     ),
-                                              //                   ),
-                                              //               borderSide: BorderSide(
-                                              //                 width: 2.0,
-                                              //                 color: Color(
-                                              //                   MyColors
-                                              //                       .themeBlueColor,
-                                              //                 ),
-                                              //               ),
-                                              //             ),
-                                              //             focusedBorder: OutlineInputBorder(
-                                              //               borderRadius:
-                                              //                   BorderRadius.all(
-                                              //                     Radius.circular(
-                                              //                       10,
-                                              //                     ),
-                                              //                   ),
-                                              //               borderSide: BorderSide(
-                                              //                 width: 2.0,
-                                              //                 color: Color(
-                                              //                   MyColors
-                                              //                       .themeBlueColor,
-                                              //                 ),
-                                              //               ),
-                                              //             ),
-
-                                              //             filled: true,
-                                              //             fillColor: Color(
-                                              //               MyColors
-                                              //                   .themeBlueColor,
-                                              //             ), // Background color
-                                              //           ),
-                                              //           iconEnabledColor:
-                                              //               Colors.white,
-                                              //           dropdownColor: const Color(
-                                              //             MyColors
-                                              //                 .themeBlueColor,
-                                              //           ), // Dropdown menu background color
-                                              //           items: monthDropDitems.map((
-                                              //             String option,
-                                              //           ) {
-                                              //             return DropdownMenuItem<
-                                              //               String
-                                              //             >(
-                                              //               value: option,
-                                              //               child: Text(
-                                              //                 option,
-                                              //                 style: const TextStyle(
-                                              //                   color: Colors
-                                              //                       .white,
-                                              //                 ),
-                                              //               ),
-                                              //             );
-                                              //           }).toList(),
-                                              //           onChanged:
-                                              //               (
-                                              //                 String?
-                                              //                 newValue,
-                                              //               ) {
-                                              //                 if (mounted) {
-                                              //                   setState(() {
-                                              //                     monthDropdownvalue =
-                                              //                         newValue!;
-                                              //                   });
-                                              //                 }
-                                              //               },
-                                              //           validator: (value) =>
-                                              //               value == null
-                                              //               ? "Please select an option"
-                                              //               : null,
-                                              //         ),
-                                              //       ),
-                                              //       const SizedBox(
-                                              //         width: 12.0,
-                                              //       ),
-                                              //       SizedBox(
-                                              //         height: 50.0,
-                                              //         width: 150.0,
-                                              //         child: DropdownButtonFormField<String>(
-                                              //           value:
-                                              //               yearDropDownvalue,
-                                              //           decoration: const InputDecoration(
-                                              //             labelText:
-                                              //                 "mohtin", // Optional label
-                                              //             labelStyle: TextStyle(
-                                              //               color: Color(
-                                              //                 MyColors
-                                              //                     .themeBlueColor,
-                                              //               ),
-                                              //               fontSize: 14,
-                                              //             ),
-                                              //             enabledBorder: OutlineInputBorder(
-                                              //               borderRadius:
-                                              //                   BorderRadius.all(
-                                              //                     Radius.circular(
-                                              //                       10,
-                                              //                     ),
-                                              //                   ),
-                                              //               borderSide: BorderSide(
-                                              //                 width: 2.0,
-                                              //                 color: Color(
-                                              //                   MyColors
-                                              //                       .themeBlueColor,
-                                              //                 ),
-                                              //               ),
-                                              //             ),
-                                              //             focusedBorder: OutlineInputBorder(
-                                              //               borderRadius:
-                                              //                   BorderRadius.all(
-                                              //                     Radius.circular(
-                                              //                       10,
-                                              //                     ),
-                                              //                   ),
-                                              //               borderSide: BorderSide(
-                                              //                 width: 2.0,
-                                              //                 color: Color(
-                                              //                   MyColors
-                                              //                       .themeBlueColor,
-                                              //                 ),
-                                              //               ),
-                                              //             ),
-
-                                              //             filled: true,
-                                              //             fillColor: Color(
-                                              //               MyColors
-                                              //                   .themeBlueColor,
-                                              //             ), // Background color
-                                              //           ),
-                                              //           iconEnabledColor:
-                                              //               Colors.white,
-                                              //           dropdownColor: const Color(
-                                              //             MyColors
-                                              //                 .themeBlueColor,
-                                              //           ), // Dropdown menu background color
-                                              //           items: yearDropDitems.map((
-                                              //             String option,
-                                              //           ) {
-                                              //             return DropdownMenuItem<
-                                              //               String
-                                              //             >(
-                                              //               value: option,
-                                              //               child: Text(
-                                              //                 option,
-                                              //                 style: const TextStyle(
-                                              //                   color: Colors
-                                              //                       .white,
-                                              //                 ),
-                                              //               ),
-                                              //             );
-                                              //           }).toList(),
-                                              //           onChanged:
-                                              //               (
-                                              //                 String?
-                                              //                 newValue,
-                                              //               ) {
-                                              //                 if (mounted) {
-                                              //                   setState(() {
-                                              //                     yearDropDownvalue =
-                                              //                         newValue!;
-                                              //                   });
-                                              //                 }
-                                              //               },
-                                              //           validator: (value) =>
-                                              //               value == null
-                                              //               ? "Please select an option"
-                                              //               : null,
-                                              //         ),
-                                              //       ),
-                                              //     ],
-                                              //   ),
-                                              // ),
                                               Expanded(
                                                 child: Row(
                                                   children: [
@@ -674,7 +631,6 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                           .isNotEmpty &&
                                                       yearDropDownvalue !=
                                                           "Year") {
-                                                    print("object");
                                                     String id = controller
                                                         .idFieldController()
                                                         .text;
@@ -721,20 +677,46 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                                     Commons.showProgressDialog(
                                                       context,
                                                     );
+                                                    if (extraServiceStudent !=
+                                                        null) {
+                                                      await controller
+                                                          .addServiceFee(
+                                                            context,
+                                                            extraServiceStudent!
+                                                                .serviceName!,
+                                                            id,
+                                                            name,
+                                                            fatherName,
+                                                            fee,
+                                                            monthDropdownvalue,
+                                                            yearDropDownvalue,
+                                                            date,
+                                                            selectedStudentImage,
+                                                            remaining,
+                                                          );
+                                                    } else if (selectedStudent !=
+                                                        null) {
+                                                      await controller
+                                                          .addStudentFee(
+                                                            context,
+                                                            id,
+                                                            name,
+                                                            fatherName,
+                                                            fee,
+                                                            monthDropdownvalue,
+                                                            yearDropDownvalue,
+                                                            date,
+                                                            selectedStudentImage,
+                                                            remaining,
+                                                            selectedStudent!
+                                                                .trainerId!,
+                                                            selectedStudent!
+                                                                .trainerName!,
+                                                            selectedStudent!
+                                                                .trainerFee!,
+                                                          );
+                                                    }
 
-                                                    await controller
-                                                        .addStudentFee(
-                                                          context,
-                                                          id,
-                                                          name,
-                                                          fatherName,
-                                                          fee,
-                                                          monthDropdownvalue,
-                                                          yearDropDownvalue,
-                                                          date,
-                                                          selectedStudentImage,
-                                                          remaining,
-                                                        );
                                                     List<Pending> pendingslist =
                                                         await checkFeeRecordsController
                                                             .getAllPendingofMember(
@@ -900,7 +882,6 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: Card(
-                elevation: 0,
                 color: const Color(MyColors.appbackgroundColor),
                 child: Padding(
                   padding: const EdgeInsets.all(5.0),
@@ -979,7 +960,7 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                             child: Padding(
                               padding: const EdgeInsets.all(4.0),
                               child: InkWell(
-                                onTap: () {
+                                onTap: () async {
                                   if (mounted) {
                                     setState(() {
                                       controller.searchController.value.text =
@@ -988,7 +969,36 @@ class _AddFeeRecordState extends State<AddFeeRecord> {
                                     });
                                   }
                                   controller.setValueToFeeForm(student);
+                                  selectedStudent = student;
                                   selectedStudentImage = student.imageUrl ?? "";
+                                  if (checkExtraServicesWhenAddFee) {
+                                    Commons.showProgressDialog(context);
+                                    feeTypesFocus.clear();
+                                    feeTypesList.clear();
+                                    feeTypesNams.clear();
+                                    extraServicesRecords.clear();
+                                    extraServicesRecords =
+                                        await assignServiceController
+                                            .fetchAssignedExtraServicesOfMember(
+                                              student.localId!,
+                                            );
+                                    Commons.hideProgressDialog();
+                                    feeTypesList.add(student);
+                                    feeTypesNams.add("Gym Fee");
+                                    feeTypesFocus.add(1);
+                                    for (
+                                      var i = 0;
+                                      i < extraServicesRecords.length;
+                                      i++
+                                    ) {
+                                      feeTypesList.add(extraServicesRecords[i]);
+                                      feeTypesNams.add(
+                                        extraServicesRecords[i].serviceName!,
+                                      );
+                                      feeTypesFocus.add(0);
+                                    }
+                                  }
+                                  setState(() {});
                                 },
                                 child: Container(
                                   decoration: BoxDecoration(

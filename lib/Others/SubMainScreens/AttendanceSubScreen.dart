@@ -34,7 +34,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
         child: Padding(
           padding: const EdgeInsets.all(4.0),
           child: Card(
-            elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadiusGeometry.circular(10),
             ),
@@ -82,7 +81,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                   color: focusNum.value == "1"
                                       ? const Color(MyColors.themeColor)
                                       : const Color(MyColors.white),
-                                  elevation: 0,
                                   child: Container(
                                     height:
                                         MediaQuery.of(context).size.height / 3,
@@ -101,7 +99,9 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                               fontFamily: 'Poppins',
                                               color: focusNum.value == "1"
                                                   ? const Color(MyColors.white)
-                                                  : const Color(MyColors.grayColor1),
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -118,7 +118,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                                     55,
                                                   ),
                                             ),
-                                            elevation: 0,
                                             color: focusNum.value == "1"
                                                 ? Colors.white
                                                 : const Color(0xFFE9E9E9),
@@ -191,7 +190,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                   color: focusNum.value == "2"
                                       ? const Color(MyColors.themeColor)
                                       : const Color(MyColors.white),
-                                  elevation: 0,
                                   child: Container(
                                     height:
                                         MediaQuery.of(context).size.height / 3,
@@ -210,7 +208,9 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                               fontFamily: 'Poppins',
                                               color: focusNum.value == "2"
                                                   ? const Color(MyColors.white)
-                                                  : const Color(MyColors.grayColor1),
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -227,7 +227,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                                     55,
                                                   ),
                                             ),
-                                            elevation: 0,
                                             color: focusNum.value == "2"
                                                 ? Colors.white
                                                 : const Color(0xFFE9E9E9),
@@ -298,7 +297,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                   color: focusNum.value == "3"
                                       ? const Color(MyColors.themeColor)
                                       : const Color(MyColors.white),
-                                  elevation: 0,
                                   child: Container(
                                     height:
                                         MediaQuery.of(context).size.height / 3,
@@ -317,7 +315,9 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                               fontFamily: 'Poppins',
                                               color: focusNum.value == "3"
                                                   ? const Color(MyColors.white)
-                                                  : const Color(MyColors.grayColor1),
+                                                  : const Color(
+                                                      MyColors.grayColor1,
+                                                    ),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -334,7 +334,6 @@ class _AttendanceSubScreenState extends State<AttendanceSubScreen> {
                                                     55,
                                                   ),
                                             ),
-                                            elevation: 0,
                                             color: focusNum.value == "3"
                                                 ? Colors.white
                                                 : const Color(0xFFE9E9E9),

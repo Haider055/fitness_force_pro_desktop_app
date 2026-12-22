@@ -83,6 +83,7 @@ class CheckFeeRecordsController extends GetxController {
       throw Exception(e);
     }
   }
+
   Future<List<Pending>> getAllPendingofMember(
     String id,
     BuildContext context,
@@ -189,13 +190,15 @@ class CheckFeeRecordsController extends GetxController {
     String regarding,
     String amount,
     String studentname,
+    String fathername,
+    String image,
     String adminName,
   ) async {
     try {
       String gymId = Commons.subscriber.id;
       final response = await http.get(
         Uri.parse(
-          "${Commons.host}/Test/updatePendingFee.php?id=$id&studentId=$studentId&amount=$amount&name=$studentname&admin=$adminName&regarding=$regarding&gymId=$gymId",
+          "${Commons.host}/Test/updatePendingFee.php?id=$id&studentId=$studentId&amount=$amount&name=$studentname&fathername=$fathername&image=$image&admin=$adminName&regarding=$regarding&gymId=$gymId",
         ),
         headers: {"Content-Type": "application/json"},
       );
@@ -275,13 +278,15 @@ class CheckFeeRecordsController extends GetxController {
     String regarding,
     String amount,
     String studentname,
+    String fathername,
+    String image,
     String adminName,
   ) async {
     try {
       String gymId = Commons.subscriber.id;
       final response = await http.get(
         Uri.parse(
-          "${Commons.host}/Test/deletePendingFee.php?id=$id&studentId=$studentId&amount=$amount&name=$studentname&admin=$adminName&regarding=$regarding&gymId=$gymId",
+          "${Commons.host}/Test/deletePendingFee.php?id=$id&studentId=$studentId&amount=$amount&name=$studentname&fathername=$fathername&image=$image&admin=$adminName&regarding=$regarding&gymId=$gymId",
         ),
         headers: {"Content-Type": "application/json"},
       );

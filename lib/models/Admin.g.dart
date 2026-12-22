@@ -22,13 +22,14 @@ class AdminAdapter extends TypeAdapter<Admin> {
       ..name = fields[2] as String?
       ..type = fields[3] as String?
       ..username = fields[4] as String?
-      ..password = fields[5] as String?;
+      ..password = fields[5] as String?
+      ..gender = fields[6] as String?;
   }
 
   @override
   void write(BinaryWriter writer, Admin obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -40,7 +41,9 @@ class AdminAdapter extends TypeAdapter<Admin> {
       ..writeByte(4)
       ..write(obj.username)
       ..writeByte(5)
-      ..write(obj.password);
+      ..write(obj.password)
+      ..writeByte(6)
+      ..write(obj.gender);
   }
 
   @override

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:fitness_force_desktop_app/Others/Commons.dart';
 import 'package:fitness_force_desktop_app/models/DashBoardData.dart';
+import 'package:fitness_force_desktop_app/models/Notify.dart';
+import 'package:fitness_force_desktop_app/models/Student.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
@@ -25,7 +27,7 @@ class MainScreenController extends GetxController {
         // then parse the JSON.
         dashboardData = DashboardData.fromJson(jsonData);
         return dashboardData;
-            } else {
+      } else {
         return dashboardData;
       }
     } catch (e) {
@@ -62,5 +64,65 @@ class MainScreenController extends GetxController {
       print("Error in getNotificationsCount: $e");
       return "0";
     }
+  }
+
+  Future<Notify?> getLastNotification() async {
+    try {
+      String gymId = Commons.subscriber.id;
+      Notify notify = Notify();
+      final response = await http.get(
+        Uri.parse('${Commons.host}/Test/getLastNotification.php?gymId=$gymId'),
+        headers: {'Content-Type': 'application/json; charset=UTF-8'},
+      );
+
+      print(response.body);
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+
+        // Safely extract "count" if present
+        if (jsonData.containsKey("data") && jsonData["data"] != null) {
+          notify = Notify.fromJson(jsonData["data"]);
+          return notify;
+        } else {
+          return null; // Return a default Notify instance
+        }
+      }
+      return notify; // Return a default Notify instance if status code is not 200
+    } catch (e) {
+      print("Error in getLastNotification: $e");
+    }
+    return null; // Return a default Notify instance
+  }
+
+  Future<Student?> getStudentById(String studentId) async {
+    try {
+      String gymId = Commons.subscriber.id;
+      Student student = Student();
+      final response = await http.get(
+        Uri.parse(
+          '${Commons.host}/Test/getStudentById.php?gymId=$gymId&studentId=$studentId',
+        ),
+        headers: {'Content-Type': 'application/json; charset=UTF-8'},
+      );
+
+      print(response.body);
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+
+        if (jsonData.containsKey("data") && jsonData["data"] != null) {
+          Iterable l = jsonData["data"];
+          student = List<Student>.from(
+            l.map((model) => Student.fromJson(model)),
+          )[0];
+          return student;
+        } else {
+          return null; // Return a default Student instance
+        }
+      }
+      return null;
+    } catch (e) {
+      print("Error in getStudentById: $e");
+    }
+    return null;
   }
 }

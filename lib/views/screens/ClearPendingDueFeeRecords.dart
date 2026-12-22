@@ -53,10 +53,9 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(10),
+            borderRadius: BorderRadius.circular(10), // Fixed
           ),
           child: Column(
             children: [
@@ -87,16 +86,13 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                                     onPressed: () async {
                                       if (studentFeeList.isNotEmpty) {
                                         showDeleteAllDialog(context);
-                                      } else {}
+                                      }
                                     },
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(
-                                        0xFFAA40E9,
-                                      ), // purple color
+                                      backgroundColor: const Color(0xFFAA40E9),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(6),
                                       ),
-                                      elevation: 0,
                                     ),
                                     child: const Text(
                                       "Clear All",
@@ -207,21 +203,18 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                               ],
                             ),
                           ),
-
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.all(9.0),
                               child: studentFeeList.isEmpty
-                                  ? const Expanded(
-                                      child: Center(
-                                        child: Text(
-                                          "No Records Found",
-                                          style: TextStyle(
-                                            fontFamily: 'Poppins',
-                                            color: Color(MyColors.black),
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 16.0,
-                                          ),
+                                  ? Center(
+                                      child: Text(
+                                        "No Records Found",
+                                        style: const TextStyle(
+                                          fontFamily: 'Poppins',
+                                          color: Color(MyColors.black),
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 16.0,
                                         ),
                                       ),
                                     )
@@ -486,7 +479,6 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            elevation: 0,
                           ),
                           child: const Text(
                             "Confirm",
@@ -602,6 +594,8 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                               record.regarding!,
                               record.amount!,
                               record.name!,
+                              record.fatherName!,
+                              record.image!,
                               Commons.admin.name!,
                             );
                             getPendingDuesList();
@@ -613,7 +607,6 @@ class _ClearPendingDueFeeRecordsState extends State<ClearPendingDueFeeRecords> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            elevation: 0,
                           ),
                           child: const Text(
                             "Delete",

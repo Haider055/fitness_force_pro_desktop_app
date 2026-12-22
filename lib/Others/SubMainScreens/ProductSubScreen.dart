@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:fitness_force_desktop_app/Buttons/MainScreenCards.dart';
 import 'package:get/get.dart';

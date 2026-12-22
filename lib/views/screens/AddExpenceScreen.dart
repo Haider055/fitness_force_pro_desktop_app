@@ -33,7 +33,7 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
   String monthDropdownvalue = 'Month';
   var monthDropDitems = [
     'January',
-    'Febuary',
+    'February',
     'March',
     'April',
     'May',
@@ -90,7 +90,6 @@ class _AddExpenceScreenState extends State<AddExpenceScreen> {
         child: SizedBox.expand(
           // ⭐ FIX: replace Expanded
           child: Card(
-            elevation: 0,
             color: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadiusGeometry.circular(10),

@@ -45,7 +45,6 @@ class _ResetGymFeeState extends State<ResetGymFee> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(10),

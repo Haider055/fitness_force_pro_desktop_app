@@ -18,17 +18,30 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     };
     return Settings(
       fields[0] as int,
-    )..allowAdminToChangeFee = fields[1] as String;
+      allowAdminToChangeFee: fields[1] as String?,
+      allowAdminToAssignTrainer: fields[2] as String?,
+      allowAdminToInputTrainerFee: fields[3] as String?,
+      keepGenderSensitive: fields[4] as String?,
+      checkExtraServicesWhenAddFee: fields[5] as String?,
+    );
   }
 
   @override
   void write(BinaryWriter writer, Settings obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.allowAdminToChangeFee);
+      ..write(obj.allowAdminToChangeFee)
+      ..writeByte(2)
+      ..write(obj.allowAdminToAssignTrainer)
+      ..writeByte(3)
+      ..write(obj.allowAdminToInputTrainerFee)
+      ..writeByte(4)
+      ..write(obj.keepGenderSensitive)
+      ..writeByte(5)
+      ..write(obj.checkExtraServicesWhenAddFee);
   }
 
   @override

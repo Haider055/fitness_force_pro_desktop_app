@@ -34,7 +34,6 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
           child: Padding(
             padding: const EdgeInsets.all(4.0),
             child: Card(
-              elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(10),
               ),
@@ -70,7 +69,6 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
                               color: onAddNewMember.value
                                   ? const Color(MyColors.themeColor)
                                   : const Color(MyColors.white),
-                              elevation: 0,
                               child: Container(
                                 height: MediaQuery.of(context).size.height / 3,
                                 padding: const EdgeInsets.all(16),
@@ -135,7 +133,6 @@ class _MemberSubScreenState extends State<MemberSubScreen> {
                               color: onViewMember.value
                                   ? const Color(MyColors.themeColor)
                                   : const Color(MyColors.white),
-                              elevation: 0,
                               child: Container(
                                 height: MediaQuery.of(context).size.height / 3,
                                 padding: const EdgeInsets.all(16),

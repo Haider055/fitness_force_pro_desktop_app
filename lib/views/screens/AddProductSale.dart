@@ -66,7 +66,6 @@ class _AddProductSaleState extends State<AddProductSale> {
       body: Padding(
         padding: const EdgeInsets.all(6.0),
         child: Card(
-          elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -380,7 +379,6 @@ class _AddProductSaleState extends State<AddProductSale> {
                                                     color: const Color(
                                                       MyColors.white,
                                                     ),
-                                                    elevation: 0,
                                                     shape: RoundedRectangleBorder(
                                                       borderRadius:
                                                           BorderRadius.circular(
@@ -855,7 +853,6 @@ class _AddProductSaleState extends State<AddProductSale> {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2.0),
               child: Card(
-                elevation: 0,
                 color: const Color(MyColors.appbackgroundColor),
                 child: Padding(
                   padding: const EdgeInsets.all(5.0),

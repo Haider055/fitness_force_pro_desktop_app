@@ -12,6 +12,8 @@ class StudentFee {
   String? month;
   String? year;
   String? recievedBy;
+  String? trainerName;
+  String? trainerFee;
   String host = Commons.host;
 
   StudentFee();
@@ -28,5 +30,7 @@ class StudentFee {
     month = json['month'];
     year = json['year'];
     recievedBy = json['takenBy'];
+    trainerName = json['trainer_name'];
+    trainerFee = json['trainer_fee'];
   }
 }

@@ -77,58 +77,6 @@ class UpdateSuperAdminPasswordController extends GetxController {
     }
   }
 
-  Future<bool> pleseUpdateUpcomingFeeDate() async {
-    try {
-      String res = "";
-      final response = await http.get(
-        Uri.parse(
-          'https://grey-spoonbill-449720.hostingersite.com/Test/updateUpComingFeeDate.php?id=${updateIdFieldController.value.text}&date=${updateDateFieldController.value.text}',
-        ),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-      );
-
-      Map<String, dynamic> jsonData = json.decode(response.body);
-
-      if (response.statusCode == 200) {
-        // If the server did return a 200 CREATED response,
-        // then parse the JSON.
-
-        if (jsonData['message'] == "Data Updated successfully") {
-          Get.snackbar(
-            "Date Updated successfully",
-            "",
-            colorText: Colors.white,
-            backgroundColor: Colors.green,
-          );
-          updateIdFieldController.value.text = "";
-          updateDateFieldController.value.text = "";
-          return true;
-        } else {
-          return false;
-        }
-      } else if (response.statusCode == 404) {
-        Get.snackbar(
-          "Member not found",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
-        return false;
-      } else {
-        Get.snackbar(
-          "Something went wrong",
-          "",
-          colorText: Colors.white,
-          backgroundColor: Colors.red,
-        );
-        return false;
-      }
-    } catch (e) {
-      throw Exception(e);
-    }
-  }
 
   void showWrongUsernameDialog(BuildContext context) {
     showDialog(
